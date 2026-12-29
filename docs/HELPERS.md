@@ -337,6 +337,10 @@ to change a line, change the KDoc.
   - `skinCard()`: A card or tile in a page: clipped to [shape] and filled with [fill], with the theme's light edge.
   - `skinPanelAround()`: The [skinPanel] of a list in its page (the guide's), drawn [out] around it: the list itself keeps its place and size.
   - `drawFocusGlow()`: The glow round a highlighted card, as rings that fade outwards: nothing is blurred.
+  - `BREATH_MS`: One breath of the highlight, in or out.
+  - `rememberBreath()`: How far the highlight has breathed in, 0 to 1.
+  - `skinBreathe()`: The theme's breathing glow behind a highlighted control that grows by [lift] itself; nothing in a theme without a glow.
+  - `skinSheen()`: The light falling on a piece of glass, over its fill; nothing in a theme without it.
   - `skinControlBorder()`: The edge of a small control (tab, tile, top bar button): the theme's light rim, or [classic].
   - `skinRestFill()`: Fill of a resting button or tile drawn in see-through white: the theme's raised surface, or [classic].
   - `skinFocusFill()`: Fill of a highlighted button, row or tile whose own look only gains a ring: the theme's highlight, or [classic].

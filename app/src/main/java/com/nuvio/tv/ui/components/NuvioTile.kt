@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
@@ -92,6 +93,7 @@ fun Modifier.nuvioTileLook(
     val grown = animateFloatAsState(if (lit && lift) 1f else 0f, NuvioMotion.focusTween(), label = "tileLift") // theme-check: ok: an animation name, not shown
     val ring = NuvioTheme.focusRing.brush()
     val glow = if (lit) nuvioTileGlow() else null
+    val breath = rememberBreath(glow != null)
     val parts = NuvioTheme.skin.parts
     val nuvio = LocalNuvioDensity.current // The ring is as wide on a page laid out at another scale
     return this
@@ -103,7 +105,7 @@ fun Modifier.nuvioTileLook(
             scaleY = by
         }
         .drawWithContent {
-            if (glow != null) drawFocusGlow(glow) { by -> outsideOutline(shape, size, layoutDirection, this, by) }
+            if (glow != null) drawFocusGlow(glow, breath.value) { by -> outsideOutline(shape, size, layoutDirection, this, by) }
             drawContent()
             if (lit) drawOutline(shape.createOutline(size, layoutDirection, this), ring, style = Stroke((nuvio ?: this).run { parts.tileRing.toPx() }))
         }
@@ -126,10 +128,14 @@ fun NuvioTile(
     var width by remember { mutableStateOf(0.dp) }
     val density = LocalDensity.current
     val phone = rememberIsPhoneDevice()
+    var focused by remember { mutableStateOf(false) }
+    val lift = if (phone) 1f else nuvioTileLift(width, NuvioTheme.skin.parts.tileLift)
     Card(
         onClick = onClick,
         onLongClick = onLongClick,
         modifier = modifier.knownToMenu()
+            .onFocusChanged { focused = it.isFocused }
+            .skinBreathe(focused && ownGlow == null, shape, lift)
             .onSizeChanged { width = with(density) { it.width.toDp() } }
             .mobileTap(onClick = onClick, onLongPress = onLongClick),
         shape = CardDefaults.shape(shape),
@@ -139,11 +145,11 @@ fun NuvioTile(
             pressedContainerColor = fill, pressedContentColor = NuvioTheme.colors.TextPrimary
         ),
         border = CardDefaults.border(focusedBorder = if (phone) Border.None else nuvioTileRing(shape)),
-        scale = CardDefaults.scale(focusedScale = if (phone) 1f else nuvioTileLift(width, NuvioTheme.skin.parts.tileLift)),
+        scale = CardDefaults.scale(focusedScale = lift),
         glow = CardDefaults.glow(
             focusedGlow = when {
                 phone -> Glow.None
-                else -> ownGlow ?: nuvioCardGlow()
+                else -> ownGlow ?: Glow.None // The theme's own breathes (skinBreathe)
             }
         ),
         content = content

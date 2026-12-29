@@ -7,6 +7,9 @@ import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -186,6 +189,7 @@ private fun buildLightweightCardModifier(
                 hasEligibleGlow = hasEligibleGlow,
                 glowBlurRadiusPx = glowBlurRadiusPx,
                 glowColor = glowColor,
+                breathes = skinGlow,
                 focusedScale = focusedScale,
                 suppressFocusChrome = suppressFocusChrome
             )
@@ -352,6 +356,7 @@ private data class LightweightCardVisualElement(
     val hasEligibleGlow: Boolean,
     val glowBlurRadiusPx: Float,
     val glowColor: Color,
+    val breathes: Boolean,
     val focusedScale: Float,
     val suppressFocusChrome: State<Boolean>?
 ) : ModifierNodeElement<LightweightCardVisualNode>() {
@@ -362,6 +367,7 @@ private data class LightweightCardVisualElement(
         hasEligibleGlow = hasEligibleGlow,
         glowBlurRadiusPx = glowBlurRadiusPx,
         glowColor = glowColor,
+        breathes = breathes,
         focusedScale = focusedScale,
         suppressFocusChrome = suppressFocusChrome
     )
@@ -374,6 +380,7 @@ private data class LightweightCardVisualElement(
             hasEligibleGlow = hasEligibleGlow,
             glowBlurRadiusPx = glowBlurRadiusPx,
             glowColor = glowColor,
+            breathes = breathes,
             focusedScale = focusedScale,
             suppressFocusChrome = suppressFocusChrome
         )
@@ -391,6 +398,7 @@ private class LightweightCardVisualNode(
     private var hasEligibleGlow: Boolean,
     private var glowBlurRadiusPx: Float,
     private var glowColor: Color,
+    private var breathes: Boolean,
     private var focusedScale: Float,
     private var suppressFocusChrome: State<Boolean>?
 ) : LayoutModifierNode,
@@ -411,6 +419,9 @@ private class LightweightCardVisualNode(
     private val glowOutlineCache = OutlineCache()
     private val borderOutlineCache = OutlineCache()
     private var borderStroke: Stroke? = null
+    /** How far the theme's glow has breathed in (SkinSurfaces.kt); read only while drawing. */
+    private var breath: Animatable<Float, AnimationVector1D>? = null
+    private var breathJob: Job? = null
 
     override val shouldAutoInvalidate: Boolean = false
 
@@ -427,6 +438,7 @@ private class LightweightCardVisualNode(
         hasEligibleGlow: Boolean,
         glowBlurRadiusPx: Float,
         glowColor: Color,
+        breathes: Boolean,
         focusedScale: Float,
         suppressFocusChrome: State<Boolean>?
     ) {
@@ -449,6 +461,10 @@ private class LightweightCardVisualNode(
         this.hasEligibleGlow = hasEligibleGlow
         this.glowBlurRadiusPx = glowBlurRadiusPx
         this.glowColor = glowColor
+        if (this.breathes != breathes) {
+            this.breathes = breathes
+            breatheWhileFocused()
+        }
         this.focusedScale = focusedScale
         this.suppressFocusChrome = suppressFocusChrome
 
@@ -482,6 +498,17 @@ private class LightweightCardVisualNode(
         val frameworkPaint = paint.asFrameworkPaint()
         frameworkPaint.color = glowColor.copy(alpha = 0f).toArgb()
         frameworkPaint.setShadowLayer(glowBlurRadiusPx, 0f, 0f, glowColor.toArgb())
+    }
+
+    /** Starts the glow's breathing on the highlighted card, and stops it on any other. */
+    private fun breatheWhileFocused() {
+        breathJob?.cancel()
+        breathJob = null
+        if (!breathes || !focused || !isAttached) return
+        val anim = Animatable(1f).also { breath = it }
+        breathJob = coroutineScope.launch {
+            anim.animateTo(0f, infiniteRepeatable(tween(BREATH_MS, easing = FastOutSlowInEasing), RepeatMode.Reverse))
+        }
     }
 
     private fun applyZIndexTarget(nowFocused: Boolean) {
@@ -533,6 +560,7 @@ private class LightweightCardVisualNode(
         val stateChanged = focused != targetFocused || pressed != targetPressed
         focused = targetFocused
         pressed = targetPressed
+        breatheWhileFocused()
         if (stateChanged || targetFocused || targetPressed) {
             applyZIndexTarget(targetFocused)
             if (isAttached && (focusedScale != 1f || scaleAnimatable != null)) {
@@ -551,6 +579,8 @@ private class LightweightCardVisualNode(
         zIndexJob = null
         scaleJob?.cancel()
         scaleJob = null
+        breathJob?.cancel()
+        breathJob = null
         focused = false
         pressed = false
         bridge.clearInteractionState()
@@ -590,6 +620,7 @@ private class LightweightCardVisualNode(
         }
 
         applyZIndexTarget(nowFocused)
+        breatheWhileFocused()
 
         if (isAttached && (focusedScale != 1f || scaleAnimatable != null)) {
             val scaleTarget = if (nowFocused && !pressed) focusedScale else 1f
@@ -639,7 +670,9 @@ private class LightweightCardVisualNode(
         val showBorder = hasFocusOrPress && !suppressed && focusedBorder != Border.None
 
         if (showGlow) {
-            glowPaint?.let { drawGlowOutline(it) }
+            if (breathes) {
+                drawFocusGlow(glowColor.copy(alpha = 1f), breath?.value ?: 1f) { by -> outsideOutline(shape, size, layoutDirection, this, by) }
+            } else glowPaint?.let { drawGlowOutline(it) }
         }
 
         drawContent()

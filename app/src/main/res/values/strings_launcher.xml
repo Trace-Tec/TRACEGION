@@ -627,8 +627,8 @@
     <string name="appearance_settings_theme_subtitle">How the settings screens and their menus look</string>
     <string name="theme_classic">Classic</string>
     <string name="theme_classic_desc">Solid dark panels with a colored focus ring</string>
-    <string name="theme_glass">Glass</string>
-    <string name="theme_glass_desc">Frosted, see-through panels with soft highlights</string>
+    <string name="theme_glass">Liquid Glass</string>
+    <string name="theme_glass_desc">Clear glass with colored edges, and a highlight that breathes</string>
     <string name="theme_material">Material</string>
     <string name="theme_material_desc">Solid tonal surfaces and bold shapes in your accent color</string>
     <!-- Cameras (quick settings) -->

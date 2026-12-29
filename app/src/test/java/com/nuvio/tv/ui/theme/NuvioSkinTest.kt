@@ -18,9 +18,9 @@ class NuvioSkinTest {
     }
 
     @Test
-    fun `a saved theme this version does not have falls back to Classic`() {
-        assertEquals(AppSkin.CLASSIC, AppSkin.of(null))
-        assertEquals(AppSkin.CLASSIC, AppSkin.of("SOMETHING_NEWER"))
+    fun `a saved theme this version does not have falls back to the default`() {
+        assertEquals(AppSkin.DEFAULT, AppSkin.of(null))
+        assertEquals(AppSkin.DEFAULT, AppSkin.of("SOMETHING_NEWER"))
         assertEquals(AppSkin.GLASS, AppSkin.of("GLASS"))
     }
 

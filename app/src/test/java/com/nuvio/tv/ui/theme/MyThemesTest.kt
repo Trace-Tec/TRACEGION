@@ -48,12 +48,12 @@ class MyThemesTest {
     }
 
     @Test
-    fun `a theme that is gone, or that this version doesn't know, is Classic`() {
+    fun `a theme that is gone, or that this version doesn't know, is the default`() {
         val mine = MyTheme("a", theme("One"))
         assertEquals(mine, MyThemes.choice("mine:a", listOf(mine)))
-        assertEquals(AppSkin.CLASSIC, MyThemes.choice("mine:a", emptyList()))
+        assertEquals(AppSkin.DEFAULT, MyThemes.choice("mine:a", emptyList()))
         assertEquals(AppSkin.GLASS, MyThemes.choice("GLASS", listOf(mine)))
-        assertEquals(AppSkin.CLASSIC, MyThemes.choice(null, listOf(mine)))
+        assertEquals(AppSkin.DEFAULT, MyThemes.choice(null, listOf(mine)))
     }
 
     @Test

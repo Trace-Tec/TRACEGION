@@ -7,6 +7,11 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -20,6 +25,8 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -28,10 +35,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import com.nuvio.tv.mobile.rememberIsPhoneDevice
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.unit.Dp
@@ -140,18 +150,56 @@ fun Modifier.skinPanelAround(shape: Shape, out: PaddingValues): Modifier {
     }
 }
 
-/** The glow round a highlighted card, as rings that fade outwards: nothing is blurred. [outline] draws the card [by] px bigger. */
-fun DrawScope.drawFocusGlow(color: Color, outline: (by: Float) -> Outline) {
-    val step = GLOW_STEP.toPx()
+/**
+ * The glow round a highlighted card, as rings that fade outwards: nothing is blurred. [outline] draws the card [by] px
+ * bigger. [breath], 0 to 1, is how far the glow has breathed in: fainter and closer at 0.
+ */
+fun DrawScope.drawFocusGlow(color: Color, breath: Float = 1f, outline: (by: Float) -> Outline) {
+    val step = GLOW_STEP.toPx() * (0.75f + 0.25f * breath)
+    val strength = GLOW_ALPHA * (0.35f + 0.65f * breath)
     for (i in 1..GLOW_RINGS) {
         val fade = 1f - i / (GLOW_RINGS + 1f)
-        drawOutline(outline(step * i), color, alpha = GLOW_ALPHA * fade * fade, style = Stroke(step * 1.2f))
+        drawOutline(outline(step * i), color, alpha = strength * fade * fade, style = Stroke(step * 1.2f))
     }
 }
 
 private val GLOW_STEP = 1.5.dp
 private const val GLOW_RINGS = 7
 private const val GLOW_ALPHA = 0.5f
+
+/** One breath of the highlight, in or out. */
+internal const val BREATH_MS = 1_300
+
+/**
+ * How far the highlight has breathed in, 0 to 1. Stands still at 1 while it is not [on], in Performance Mode, and where
+ * Android's animations are off. Read it only while drawing: nothing is composed again as it moves.
+ */
+@Composable
+fun rememberBreath(on: Boolean): State<Float> {
+    if (!on || PerformanceMode.active.value) return remember { mutableFloatStateOf(1f) }
+    return rememberInfiniteTransition(label = "breath").animateFloat( // theme-check: ok: an animation name, not shown
+        initialValue = 1f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(tween(BREATH_MS, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "breath" // theme-check: ok: an animation name, not shown
+    )
+}
+
+/** The theme's breathing glow behind a highlighted control that grows by [lift] itself; nothing in a theme without a glow. */
+@Composable
+fun Modifier.skinBreathe(lit: Boolean, shape: Shape, lift: Float = 1f): Modifier {
+    if (!lit || !NuvioTheme.skin.glow || PerformanceMode.active.value || rememberIsPhoneDevice()) return this
+    val color = NuvioTheme.colors.FocusRing
+    val breath = rememberBreath(true)
+    return drawBehind {
+        scale(lift) { drawFocusGlow(color, breath.value) { by -> outsideOutline(shape, size, layoutDirection, this, by) } }
+    }
+}
+
+/** The light falling on a piece of glass, over its fill; nothing in a theme without it. */
+@Composable
+fun Modifier.skinSheen(shape: Shape = RectangleShape): Modifier =
+    NuvioTheme.skin.panel?.sheen?.takeUnless { NuvioTheme.colors.blackSurfaces }?.let { background(it, shape) } ?: this
 
 /** The edge of a small control (tab, tile, top bar button): the theme's light rim, or [classic]. */
 @Composable

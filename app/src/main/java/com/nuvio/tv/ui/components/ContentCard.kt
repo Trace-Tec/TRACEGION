@@ -656,8 +656,7 @@ fun ContentCard(
                     ContentCardCollapsedLabels(
                         name = item.name,
                         releaseInfo = item.releaseInfo,
-                        focused = isFocused,
-                        reserveExpandSpace = false
+                        focused = isFocused
                     )
                 } else {
                 androidx.compose.animation.Crossfade(
@@ -730,8 +729,7 @@ fun ContentCard(
                     ContentCardCollapsedLabels(
                         name = item.name,
                         releaseInfo = item.releaseInfo,
-                        focused = isFocused,
-                        reserveExpandSpace = true
+                        focused = isFocused
                     )
                 }
                 } // Crossfade
@@ -749,15 +747,16 @@ fun ContentCard(
 private fun ContentCardCollapsedLabels(
     name: String,
     releaseInfo: String?,
-    focused: Boolean,
-    reserveExpandSpace: Boolean
+    focused: Boolean
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        FocusMarqueeText(
+    // A long title takes a second line. Its room is always kept, so every card of a row is as tall.
+    Column(modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = LABELS_HEIGHT)) {
+        Text(
             text = name,
-            focused = focused,
-            style = MaterialTheme.typography.titleMedium,
-            color = NuvioTheme.colors.TextPrimary,
+            style = MaterialTheme.typography.titleSmall.copy(textDirection = name.contentTextDirection()),
+            color = if (focused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.clearAndSetSemantics {}, // The card above says it
         )
         releaseInfo?.let { info ->
@@ -769,11 +768,11 @@ private fun ContentCardCollapsedLabels(
                 color = NuvioTheme.extendedColors.textSecondary,
             )
         }
-        if (reserveExpandSpace) {
-            Spacer(modifier = Modifier.height(15.dp))
-        }
     }
 }
+
+/** Two lines of a title and the line under it. */
+private val LABELS_HEIGHT = 58.dp
 
 /**
  * Keys that should collapse an expanded poster so navigation can re-arm expand.

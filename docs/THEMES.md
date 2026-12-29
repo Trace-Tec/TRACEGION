@@ -1,8 +1,8 @@
 # Themes
 
 A theme decides how menus, buttons, panels and highlights are drawn. It never moves, renames or removes anything.
-There are three: **Classic** (the look the app always had), **Glass** (dark, neutral see-through panels with a soft
-rim, after Apple TV's side menu) and **Material** (solid tones of the accent, bolder headings, after m3-home). Settings › Appearance & Themes picks one for the launcher and one for Settings, apart from each
+There are three: **Classic** (the look the app always had), **Glass** (Liquid Glass, the default: clear navy panels whose
+edge runs through the accent's colours, and a highlight that breathes) and **Material** (solid tones of the accent, bolder headings, after m3-home). Settings › Appearance & Themes picks one for the launcher and one for Settings, apart from each
 other. Both are kept per profile (`launcher_skin`, `settings_skin` in `ThemeDataStore`).
 
 In the code a theme is a **skin** (`AppSkin`, `NuvioSkin`), because `AppTheme` is already the accent colour. The two
@@ -81,7 +81,7 @@ In Glass the tab you are on is outlined in the accent colour (`outlinedTabs`) in
 
 ## Glass's colour
 
-The glass itself has no colour: panels, cards and the page are neutral and nearly black. What colour there is comes from
+The glass itself is a very dark navy, and its edge has the accent and the colour a quarter round the wheel from it. What colour there is comes from
 behind it: a page's artwork, the highlighted show's picture in the guide, the highlighted game's team colours on Sports
 (`litPages`, `livetv/mui/MuiGlass.kt`). Live TV and Sports keep a background picked in their own settings.
 
@@ -100,7 +100,8 @@ keeps its solid bar.
 - No blur at all in Performance Mode (small boxes), before Android 8, over video, or for the side menu's pill: those are
   only see-through.
 - The guide's backdrop is the show's picture loaded 96 pixels wide and blurred once per show; none in Performance Mode.
-- The glow round a card is a few fading outlines, or a shadow for posters (off in Performance Mode).
+- The glow round a card is a few fading outlines, and it breathes (`rememberBreath`): only the highlighted card is drawn
+  again, and nothing is composed or measured. Still in Performance Mode, which has no glow, and where Android's animations are off.
 - The page's glow is one gradient painted in the page's own fill, so there is no extra layer.
 - With Glass on, the modern side menu's live blur is off.
 - Pure Black Surfaces stays black in every theme; only the rim is the theme's.

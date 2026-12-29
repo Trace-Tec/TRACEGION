@@ -138,6 +138,7 @@ fun InstalledAppCard(
             onLongClick = onLongClick,
             modifier = modifier.knownToMenu()
                 .onFocusChanged { focused = it.isFocused }
+                .skinBreathe(focused && !quietFocus, cardShape, if (moving) 1.14f else nuvioTileLift(width, NuvioTheme.skin.parts.tileLift))
                 .fillMaxSize()
                 .then(if (isPill && pillHeight != null) Modifier.height(pillHeight) else Modifier.aspectRatio(
                     when {
@@ -167,7 +168,7 @@ fun InstalledAppCard(
                 )
             ),
             scale = CardDefaults.scale(focusedScale = if (quietFocus) 1f else if (moving) 1.14f else nuvioTileLift(width, NuvioTheme.skin.parts.tileLift)),
-            glow = CardDefaults.glow(focusedGlow = if (quietFocus) Glow.None else nuvioCardGlow())
+            glow = CardDefaults.glow(focusedGlow = Glow.None) // The theme's own breathes (skinBreathe)
         ) {
             Box(Modifier.fillMaxSize().alpha(if (dimmed) DIMMED_ALPHA else 1f), contentAlignment = Alignment.Center) {
                 if (isPill) {
@@ -217,7 +218,7 @@ fun InstalledAppCard(
             text = app.label,
             style = MaterialTheme.typography.labelMedium,
             color = if (focused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
-            maxLines = if (nameOverflows) 1 else if (!showLabel && tileShape.usesIcon) 2 else 1,
+            maxLines = if (nameOverflows) 1 else 2, // A long name wraps before it is cut
             overflow = TextOverflow.Ellipsis,
             textAlign = if (tileShape.usesIcon) TextAlign.Center else TextAlign.Start,
             modifier = Modifier

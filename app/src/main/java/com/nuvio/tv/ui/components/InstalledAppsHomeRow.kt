@@ -113,12 +113,12 @@ fun InstalledAppsHomeRow(
     }
     if (apps.isEmpty()) return
 
-    Column(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp)) {
+    Column(Modifier.fillMaxWidth()) {
         Text(
             text = stringResource(R.string.apps_title),
             style = titleStyle ?: MaterialTheme.typography.headlineMedium,
             color = NuvioTheme.colors.TextPrimary,
-            modifier = Modifier.spokenHeading().padding(start = startPadding, bottom = 10.dp)
+            modifier = Modifier.spokenHeading().padding(start = startPadding, bottom = NuvioTheme.spacing.sm)
         )
         // The row eases into its end instead of stopping hard (rememberRowEndEase).
         androidx.compose.runtime.CompositionLocalProvider(
@@ -127,8 +127,8 @@ fun InstalledAppsHomeRow(
         ) {
             LazyRow(
                 state = listState,
-                contentPadding = PaddingValues(horizontal = startPadding, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                contentPadding = PaddingValues(horizontal = startPadding, vertical = NuvioTheme.spacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg),
                 modifier = Modifier.rowEdgeFade(listState, startPadding).appMoveKeys(move) { delta ->
                     val carried = apps.firstOrNull { it.packageName == move.carrying } ?: return@appMoveKeys
                     val step = clampedStep(apps.indexOf(carried), delta, apps.lastIndex)

@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.home
 
+import com.nuvio.tv.ui.components.pageBackground
 import com.nuvio.tv.ui.components.underSideMenu
 import com.nuvio.tv.livetv.home.LiveTvHomeDrawerHost
 import com.nuvio.tv.livetv.home.LiveTvHomeRow
@@ -13,7 +14,6 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import androidx.activity.compose.BackHandler
 import com.nuvio.tv.LocalContentFocusRequester
 import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -591,7 +591,7 @@ fun ClassicHomeContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(backgroundColor)
+            .pageBackground()
     ) {
     if (heroVisible) {
         ClassicImmersiveHeroBackdrop(
@@ -604,7 +604,7 @@ fun ClassicHomeContent(
             .fillMaxSize()
             .underSideMenu()
             .drawBehind {
-                val coverAlpha = 1f - immersiveBackdropAlpha.value
+                val coverAlpha = if (heroVisible) 1f - immersiveBackdropAlpha.value else 0f
                 if (coverAlpha > 0f && coverAlpha < 1f) {
                     drawRect(color = backgroundColor, alpha = coverAlpha)
                 }

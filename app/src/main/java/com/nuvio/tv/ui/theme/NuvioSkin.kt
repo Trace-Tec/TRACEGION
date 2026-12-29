@@ -301,11 +301,15 @@ private fun fade(top: Long, bottom: Long) = SkinPaint(fixed(top), fixed(bottom))
 private val CLASSIC = SkinSpec()
 
 /**
- * Dark, clear glass, after Apple TV: a nearly black page with light in its corners, panels that show it blurred, a
- * soft white edge. The highlight is a white pill in lists and menus, and the accent's ring and glow on cards.
+ * Liquid glass: a nearly black page with deep blue light in its corners, clear navy panels that show it blurred, and an
+ * edge that runs from white through the accent to the colour beside it, as light does in thick glass. The highlight is a
+ * white pill in lists and menus, and on cards the accent's ring with a glow that breathes.
  */
 private val GLASS = run {
-    val panel = fixed(0xEB121316)
+    val panel = fixed(0xEB10131F)
+    // The accent, and the colour a quarter round the wheel from it: cyan and violet in Tracegion's own theme.
+    val edge = SkinTone.Accent
+    val edge2 = SkinTone.Hue(.80f, .72f, turn = 75f)
     val card = white(0.09f)
     val raised = white(0.14f)
     val line = white(0.14f)
@@ -326,13 +330,23 @@ private val GLASS = run {
         inset = white(0.07f),
         softRows = true,
         panel = SkinPanelSpec(
-            fill = fade(0xE01E1F23, 0xED0E0F11),
-            fillOverFrost = fade(0x8C17181B, 0xA60C0D0F),
-            fillResting = fade(0xA61E1F23, 0xB3101113),
-            fillInPage = fade(0x8C1A1B1E, 0x990E0F11),
-            // Brightest at the top left, where the light falls, and again at the far corner.
-            rim = SkinPaint(listOf(0f to fixed(0x99FFFFFF), 0.3f to fixed(0x40FFFFFF), 0.65f to fixed(0x29FFFFFF), 1f to fixed(0x66FFFFFF)), diagonal = true),
-            sheen = SkinPaint(listOf(0f to fixed(0x29FFFFFF), 0.18f to fixed(0x0AFFFFFF), 0.35f to SkinTone.Fixed(Color.Transparent), 1f to fixed(0x0AFFFFFF)), diagonal = true),
+            fill = fade(0xE01B2033, 0xED0C0F1A),
+            fillOverFrost = fade(0x80161B2C, 0xA60A0D17),
+            fillResting = fade(0xA61B2033, 0xB30D101B),
+            fillInPage = fade(0x8C171B2B, 0x990C0F19),
+            // Brightest at the top left, where the light falls, splitting into its colours on the way to the far corner.
+            rim = SkinPaint(
+                listOf(
+                    0f to fixed(0xB3FFFFFF), 0.22f to SkinTone.Clear(edge, 0.55f), 0.5f to fixed(0x24FFFFFF),
+                    0.8f to SkinTone.Clear(edge2, 0.50f), 1f to fixed(0x80FFFFFF)
+                ), diagonal = true
+            ),
+            sheen = SkinPaint(
+                listOf(
+                    0f to fixed(0x33FFFFFF), 0.16f to fixed(0x0FFFFFFF), 0.34f to SkinTone.Fixed(Color.Transparent),
+                    0.72f to SkinTone.Fixed(Color.Transparent), 1f to SkinTone.Clear(edge2, 0.12f)
+                ), diagonal = true
+            ),
             frost = true
         ),
         drawerScrim = 0.18f,
@@ -341,15 +355,16 @@ private val GLASS = run {
         navSelected = SkinNavSpec(fill = fixed(0x3DFFFFFF), content = SkinTone.Fixed(Color.White)),
         sideMenuPill = true,
         navIcon = fixed(0xE6FFFFFF),
-        overlayButton = fixed(0x991A1B1E),
+        overlayButton = fixed(0x8C1B2033),
         controlRim = fixed(0x24FFFFFF),
         controlFocusRing = SkinTone.Ring,
         glow = true,
         outlinedTabs = true,
         litPages = true,
         pages = SkinPagesSpec(card = card, raised = raised, focus = highlight, line = line, track = fixed(0x66B4BCCB)),
-        // Nearly black, a little lighter in two corners: the glass takes its colour from the artwork behind it.
-        pageLight = SkinPageLight(Color(0xFF3A3C42), listOf(0f to 0.75f, 0.40f to 0.22f, 0.70f to 0.08f, 1f to 0.50f))
+        // Nearly black, with blue light in two corners, so there is something for the glass to show.
+        pageLight = SkinPageLight(Color(0xFF26305E), listOf(0f to 0.80f, 0.38f to 0.22f, 0.68f to 0.06f, 1f to 0.55f)),
+        parts = SkinParts(overlayCorner = NuvioRadii.tokens.full, dialogCorner = 28.dp, tileRing = 3.dp, tileLift = 1.08f)
     )
 }
 

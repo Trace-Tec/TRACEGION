@@ -29,8 +29,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class ThemeSettingsUiState(
-    val launcherSkin: ThemeChoice = AppSkin.CLASSIC,
-    val settingsSkin: ThemeChoice = AppSkin.CLASSIC,
+    val launcherSkin: ThemeChoice = AppSkin.DEFAULT,
+    val settingsSkin: ThemeChoice = AppSkin.DEFAULT,
     val myThemes: List<MyTheme> = emptyList(),
     val themesLoaded: Boolean = false,
     val selectedTheme: AppTheme = com.nuvio.tv.domain.model.DEFAULT_APP_THEME,

@@ -1,0 +1,55 @@
+name: Tracegion look
+
+# Run by hand: draws the interface from the real code, and runs the tests of the themes, the shared parts and Home.
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: "Test classes, separated by spaces"
+        required: false
+        type: string
+        default: "com.nuvio.tv.ui.theme.* com.nuvio.tv.ui.components.* com.nuvio.tv.ui.screens.home.* com.nuvio.tv.ui.screens.settings.Theme* com.nuvio.tv.ui.screens.settings.TopBarEditorTest com.nuvio.tv.domain.model.* com.nuvio.tv.livetv.ui.GuideColorsTest com.nuvio.tv.SideMenuLayoutTest"
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/android-setup
+      - name: Draw and test
+        env:
+          LOOK_SHOTS: ${{ runner.temp }}/shots
+          TESTS: ${{ inputs.tests }}
+        run: |
+          touch local.properties local.dev.properties
+          key="$RUNNER_TEMP/look.jks"
+          keytool -genkeypair -keystore "$key" -storepass android -alias look -keypass android -dname "CN=Look" -keyalg RSA -keysize 2048 -validity 10000 >/dev/null 2>&1
+          export NUVIO_RELEASE_STORE_FILE="$key" NUVIO_RELEASE_KEY_ALIAS=look NUVIO_RELEASE_KEY_PASSWORD=android NUVIO_RELEASE_STORE_PASSWORD=android
+          args=()
+          set -f
+          for t in $TESTS; do args+=(--tests "$t"); done
+          ./gradlew :app:testFullDebugUnitTest "${args[@]}" --continue --console=plain
+      # Printed as text too, so they can be looked at from the log.
+      - name: Pictures
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          git ls-files --others --exclude-standard app/src/test/resources/theme-pictures | xargs -r -I{} cp {} "$RUNNER_TEMP/shots/"
+          cp app/build/theme-pictures/*.png "$RUNNER_TEMP/shots/" 2>/dev/null || true
+          cd "$RUNNER_TEMP/shots"
+          for f in *.png; do [ -f "$f" ] || continue; echo "PICTURE $f"; base64 -w 4000 "$f" | sed 's/^/B64 /'; echo "END $f"; done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: look
+          path: |
+            ${{ runner.temp }}/shots
+            app/build/reports/tests/testFullDebugUnitTest
+          if-no-files-found: ignore
+          retention-days: 7

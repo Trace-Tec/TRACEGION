@@ -15,7 +15,10 @@ enum class AppSkin : ThemeChoice {
     override val key get() = name
 
     companion object {
-        /** The theme saved as [name]; Classic for none, or one this version doesn't have. */
-        fun of(name: String?): AppSkin = entries.firstOrNull { it.name == name } ?: CLASSIC
+        /** The theme until another is picked. */
+        val DEFAULT = GLASS
+
+        /** The theme saved as [name]; [DEFAULT] for none, or one this version doesn't have. */
+        fun of(name: String?): AppSkin = entries.firstOrNull { it.name == name } ?: DEFAULT
     }
 }

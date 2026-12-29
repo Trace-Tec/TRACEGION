@@ -6,9 +6,15 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
@@ -32,7 +38,8 @@ fun overlayShape(inside: Dp = 0.dp): Shape = NuvioTheme.skin.parts.overlayCorner
 
 /** The line round them. */
 @Composable
-fun overlayEdge(): BorderStroke = BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.skin.overlayEdge)
+fun overlayEdge(): BorderStroke =
+    BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.skin.panel?.rim ?: SolidColor(NuvioTheme.skin.overlayEdge))
 
 /** One button. [bold]: a wider ring and a little growth, for one filled by a colourful picture, where a ring alone is easy to miss. */
 @Composable
@@ -42,23 +49,27 @@ fun NuvioOverlayButton(
     shape: Shape = overlayShape(),
     bold: Boolean = false,
     content: @Composable () -> Unit
-) = Surface(
-    onClick = onClick,
-    modifier = modifier.height(NUVIO_OVERLAY_HEIGHT).widthIn(min = NUVIO_OVERLAY_HEIGHT),
-    shape = ClickableSurfaceDefaults.shape(shape),
-    colors = ClickableSurfaceDefaults.colors(
-        containerColor = NuvioTheme.skin.overlayButton,
-        contentColor = NuvioTheme.skin.overlayInk,
-        focusedContainerColor = NuvioTheme.colors.FocusBackground,
-        focusedContentColor = NuvioTheme.skin.overlayInk,
-        pressedContainerColor = NuvioTheme.colors.FocusBackground,
-        pressedContentColor = NuvioTheme.skin.overlayInk
-    ),
-    scale = ClickableSurfaceDefaults.scale(focusedScale = if (bold) 1.12f else 1f),
-    border = ClickableSurfaceDefaults.border(
-        border = Border(overlayEdge(), shape = shape),
-        focusedBorder = Border(skinControlRing(if (bold) 3.dp else 2.dp, filled = bold), shape = shape)
-    )
 ) {
-    Box(Modifier.fillMaxHeight().widthIn(min = NUVIO_OVERLAY_HEIGHT), contentAlignment = Alignment.Center) { content() }
+    var focused by remember { mutableStateOf(false) }
+    val lift = if (bold) 1.12f else 1f
+    Surface(
+        onClick = onClick,
+        modifier = modifier.onFocusChanged { focused = it.hasFocus }.skinBreathe(focused, shape, lift).height(NUVIO_OVERLAY_HEIGHT).widthIn(min = NUVIO_OVERLAY_HEIGHT),
+        shape = ClickableSurfaceDefaults.shape(shape),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = NuvioTheme.skin.overlayButton,
+            contentColor = NuvioTheme.skin.overlayInk,
+            focusedContainerColor = NuvioTheme.colors.FocusBackground,
+            focusedContentColor = NuvioTheme.skin.overlayInk,
+            pressedContainerColor = NuvioTheme.colors.FocusBackground,
+            pressedContentColor = NuvioTheme.skin.overlayInk
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = lift),
+        border = ClickableSurfaceDefaults.border(
+            border = Border(overlayEdge(), shape = shape),
+            focusedBorder = Border(skinControlRing(if (bold) 3.dp else 2.dp, filled = bold), shape = shape)
+        )
+    ) {
+        Box(Modifier.fillMaxHeight().widthIn(min = NUVIO_OVERLAY_HEIGHT).skinSheen(), contentAlignment = Alignment.Center) { content() }
+    }
 }

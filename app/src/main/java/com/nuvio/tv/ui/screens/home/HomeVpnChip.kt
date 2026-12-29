@@ -4,6 +4,7 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.components.overlayShape
 import com.nuvio.tv.ui.components.NUVIO_OVERLAY_HEIGHT
 import com.nuvio.tv.ui.components.NuvioOverlayButton
+import com.nuvio.tv.ui.components.rememberBreath
 import com.nuvio.tv.R
 import android.content.Context
 import android.net.ConnectivityManager
@@ -33,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -123,11 +125,12 @@ fun HomeVpnChip() {
 @Composable
 private fun PiaLabel(connected: Boolean) {
     val tint = if (connected) VPN_ON else NuvioTheme.skin.overlayInk
+    val breath = rememberBreath(connected)
     Icon(
         imageVector = if (connected) Icons.Default.Lock else Icons.Default.LockOpen,
         contentDescription = null,
         tint = tint,
-        modifier = Modifier.size(15.dp)
+        modifier = Modifier.size(15.dp).graphicsLayer { alpha = 0.45f + 0.55f * breath.value }
     )
     Spacer(Modifier.width(6.dp))
     Text(
