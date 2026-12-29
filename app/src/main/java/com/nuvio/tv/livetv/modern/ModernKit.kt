@@ -97,10 +97,12 @@ internal object ModernPrefs {
     /** Live TV › Bar darkness, for the NuTube player's bar and pop-ups ("standard", "darker" or "solid"). */
     var barGlass by mutableStateOf("darker")
     var flags by mutableStateOf(true)
-    /** Interface size (accessibility): "compact", "default", "large" or "xlarge". */
+    /** Interface size (accessibility): one of [SIZES]. */
     var size by mutableStateOf("default")
     /** How much the redesigned Live TV and Sports are enlarged (1 = the design's own size). */
-    val sizeFactor: Float get() = when (size) { "compact" -> 0.9f; "large" -> 1.14f; "xlarge" -> 1.3f; else -> 1f }
+    val sizeFactor: Float get() = when (size) { "compact" -> 0.9f; "large" -> 1.14f; "xlarge" -> 1.3f; "huge" -> 1.5f; "max" -> 1.7f; else -> 1f }
+    /** Every size, smallest first: Settings goes through them. */
+    val SIZES = listOf("compact", "default", "large", "xlarge", "huge", "max")
 
     val animationsOn: Boolean get() = motion != "off"
     val scaleOn: Boolean get() = motion == "smooth"
@@ -135,6 +137,8 @@ internal fun modernOptionLabel(context: Context, value: String): String = when (
     "default" -> context.getString(R.string.iptv_settings_modern_size_default)
     "large" -> context.getString(R.string.iptv_settings_modern_size_large)
     "xlarge" -> context.getString(R.string.iptv_settings_modern_size_xlarge)
+    "huge" -> context.getString(R.string.iptv_settings_modern_size_huge)
+    "max" -> context.getString(R.string.iptv_settings_modern_size_max)
     else -> value
 }
 

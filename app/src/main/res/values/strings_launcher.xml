@@ -381,6 +381,9 @@
     <string name="launcher_settings_hidden_tiles_hint">Select one to show it again</string>
     <string name="home_top_bar_now_playing">Now Playing &amp; Scores</string>
     <string name="home_top_bar_vpn">VPN Badge</string>
+    <string name="home_vpn_on">VPN On</string>
+    <string name="home_vpn_off">VPN Off</string>
+    <string name="home_vpn_no_pia">Private Internet Access didn\'t open. Open it from your apps.</string>
     <string name="home_top_bar_profile_settings">Profile &amp; Settings</string>
     <string name="home_top_bar_clock">Clock</string>
     <string name="home_top_bar_weather">Weather</string>

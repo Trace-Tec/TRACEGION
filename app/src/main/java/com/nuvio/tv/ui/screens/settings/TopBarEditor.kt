@@ -77,6 +77,7 @@ import com.nuvio.tv.ui.screens.home.HomeTopBarItem
 import com.nuvio.tv.ui.screens.home.HomeTopBarOrder
 import com.nuvio.tv.ui.screens.home.HomeTopBarWeather
 import com.nuvio.tv.ui.screens.home.HomeVpnBadge
+import com.nuvio.tv.ui.screens.home.rememberPiaInstalled
 import com.nuvio.tv.ui.screens.home.HomeWeather
 import com.nuvio.tv.ui.screens.home.LauncherClockVisibility
 import com.nuvio.tv.ui.screens.home.LocalHomeProfile
@@ -102,7 +103,7 @@ internal fun TopBarEditor(onDone: () -> Unit) {
     val hidden = rememberHiddenClockSpots()
     val hasInputs = remember { loadPassthroughInputs(context).isNotEmpty() }
     val vpnOn = rememberVpnActive()
-    val hasVpn = rememberVpnConfigured() || vpnOn
+    val hasVpn = rememberVpnConfigured() || vpnOn || rememberPiaInstalled()
     val hasProfile = LocalHomeProfile.current != null
     val together = LauncherClockVisibility.Spot.PROFILE_AS_SETTINGS !in hidden
     val pieces = order.filter {

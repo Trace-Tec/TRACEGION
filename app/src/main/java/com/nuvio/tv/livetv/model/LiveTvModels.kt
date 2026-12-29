@@ -760,7 +760,7 @@ data class LiveTvSettings(
     val modernFullBar: String = "fade",
     /** Modern Interface: a country flag before each channel category that names a country. */
     val modernFlags: Boolean = true,
-    /** Modern Interface size for Live TV and Sports: "compact", "default", "large" or "xlarge". */
+    /** Modern Interface size for Live TV and Sports: "compact", "default", "large", "xlarge", "huge" or "max". */
     val modernSize: String = "default",
     /** Send Dolby / DTS audio untouched to the TV or speaker (off: the app decodes it). */
     val audioPassthrough: Boolean = true,

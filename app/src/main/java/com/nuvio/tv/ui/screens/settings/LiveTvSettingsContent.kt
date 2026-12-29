@@ -681,7 +681,7 @@ internal fun LiveTvSettingsContent(
                         title = context.getString(R.string.iptv_settings_modern_size),
                         subtitle = context.getString(R.string.iptv_settings_modern_size_summary),
                         value = com.nuvio.tv.livetv.modern.modernOptionLabel(context, s.modernSize),
-                        onClick = { update { it.copy(modernSize = com.nuvio.tv.livetv.modern.modernNext(it.modernSize, listOf("compact", "default", "large", "xlarge"))) } }
+                        onClick = { update { it.copy(modernSize = com.nuvio.tv.livetv.modern.modernNext(it.modernSize, com.nuvio.tv.livetv.modern.ModernPrefs.SIZES)) } }
                     )
                     SettingsActionRow(
                         title = context.getString(R.string.iptv_settings_modern_full_bar),

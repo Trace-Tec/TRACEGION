@@ -3,6 +3,8 @@ package com.nuvio.tv.ui.screens.home
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.components.overlayShape
 import com.nuvio.tv.ui.components.NUVIO_OVERLAY_HEIGHT
+import com.nuvio.tv.ui.components.NuvioOverlayButton
+import com.nuvio.tv.R
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,13 +34,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.tv.material3.MaterialTheme
 import com.nuvio.vpn.android.VpnPlaybackProtection
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private val VPN_ON = Color(0xFF4ADE80)
 
 /** True while a VPN network is up (this app's tunnel or any other VPN on the device). */
 @Composable
@@ -94,21 +101,52 @@ internal fun rememberVpnConfigured(): Boolean {
 /**
  * A small chip at the left of the Home top bar so it is obvious the VPN is on. Green "VPN" while a
  * tunnel is connected; blue "VPN - playback" when the VPN is on in settings but only connects while something
- * plays (nothing is connected on Home). Nothing is drawn when the VPN is off. Fork file; the top bar makes one call.
+ * plays (nothing is connected on Home). With PIA's app on the TV it is a button that is always there and switches PIA
+ * on and off ([PiaVpn]); without it, nothing is drawn when the VPN is off.
  */
 @Composable
 fun HomeVpnChip() {
     val connected = rememberVpnActive()
     val configured = rememberVpnConfigured()
+    val context = LocalContext.current
+    if (rememberPiaInstalled()) {
+        NuvioOverlayButton(onClick = { PiaVpn.switch(context, on = !connected) }) {
+            Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) { PiaLabel(connected) }
+        }
+        return
+    }
     if (!connected && !configured) return
     HomeVpnBadge(connected)
+}
+
+/** The PIA button's lock and words: green while a VPN is up. */
+@Composable
+private fun PiaLabel(connected: Boolean) {
+    val tint = if (connected) VPN_ON else NuvioTheme.skin.overlayInk
+    Icon(
+        imageVector = if (connected) Icons.Default.Lock else Icons.Default.LockOpen,
+        contentDescription = null,
+        tint = tint,
+        modifier = Modifier.size(15.dp)
+    )
+    Spacer(Modifier.width(6.dp))
+    Text(
+        text = stringResource(if (connected) R.string.home_vpn_on else R.string.home_vpn_off),
+        color = tint,
+        style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.Bold
+    )
 }
 
 /** The chip itself, also shown in Settings' preview of the bar. */
 @Composable
 internal fun HomeVpnBadge(connected: Boolean) {
-    val tint = if (connected) Color(0xFF4ADE80) else Color(0xFF60A5FA)
-    val label = if (connected) "VPN" else "VPN · playback"
+    val tint = if (connected) VPN_ON else Color(0xFF60A5FA)
+    val label = when {
+        connected -> "VPN"
+        rememberPiaInstalled() -> stringResource(R.string.home_vpn_off)
+        else -> "VPN · playback"
+    }
     Row(
         modifier = Modifier
             .height(NUVIO_OVERLAY_HEIGHT)

@@ -2,6 +2,11 @@
 
 One plain line per change, added in the commit that makes it. This is the source for each beta's "Everything new" page.
 
+## Tracegion
+
+- Home's top bar: with Private Internet Access installed, the VPN badge is a button that switches PIA on and off.
+- Live TV's Interface size goes up to Huge and Biggest.
+
 ## 1.3.0-beta.3
 
 Everything since 1.3.0-beta.2.
