@@ -1,0 +1,72 @@
+name: Build Tracegion Launcher
+
+# Run by hand from the Actions tab. Gives one APK that installs on any Android TV device.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up the Android build
+        uses: ./.github/actions/android-setup
+
+      - name: Write build settings
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          TRAKT_CLIENT_SECRET: ${{ secrets.TRAKT_CLIENT_SECRET }}
+        run: |
+          {
+            echo "DOVI_NATIVE_ENABLED=true"
+            echo "DOVI_EXTRACTOR_HOOK_READY=true"
+            echo "DOVI_ENABLE_REAL_LINK=true"
+            echo "DOVI_LIBDOVI_PREBUILT_ROOT=DV7/libdovi"
+            echo "INTRODB_API_URL=https://api.introdb.app/"
+            for key in TMDB_API_KEY TRAKT_CLIENT_ID TRAKT_CLIENT_SECRET; do
+              if [ -n "${!key}" ]; then echo "$key=${!key}"; fi
+            done
+          } > local.properties
+          cp local.properties local.dev.properties
+
+      # Android only updates an app in place when the new APK has the same key.
+      - name: Signing
+        env:
+          KEYSTORE: ${{ secrets.TRACEGION_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.TRACEGION_KEYSTORE_PASSWORD }}
+        run: |
+          store="$RUNNER_TEMP/tracegion.jks"
+          if [ -n "$KEYSTORE" ]; then
+            printf '%s' "$KEYSTORE" | base64 --decode > "$store"
+          else
+            echo "::warning::No TRACEGION_KEYSTORE_BASE64 secret: signed with a one-time key, so the next build can't update this one in place."
+            PASSWORD=android
+            keytool -genkeypair -keystore "$store" -storepass android -keypass android -alias tracegion \
+              -dname "CN=Tracegion Test" -keyalg RSA -keysize 2048 -validity 10000
+          fi
+          {
+            echo "NUVIO_RELEASE_STORE_FILE=$store"
+            echo "NUVIO_RELEASE_KEY_ALIAS=tracegion"
+            echo "NUVIO_RELEASE_KEY_PASSWORD=$PASSWORD"
+            echo "NUVIO_RELEASE_STORE_PASSWORD=$PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build
+        run: ./gradlew --console=plain :app:assembleFullDebug --stacktrace -PlivetvBuildNumber=${{ github.run_number }}
+
+      - run: mv app/build/outputs/apk/full/debug/app-full-universal-debug.apk tracegion-launcher.apk
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: tracegion-launcher.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 14

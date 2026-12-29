@@ -11,7 +11,7 @@
 # build or com.nuvio.livetv for a debug build.
 
 param(
-    [string]$Package = "com.nuvio.tv.launcher",
+    [string]$Package = "com.tracegion.launcher",
     [string]$Serial = $env:ANDROID_SERIAL,
     [string]$Adb = $env:ADB
 )

@@ -13,11 +13,11 @@
 #   ADB             path to adb (default: adb)
 #   ANDROID_SERIAL  device serial or ip:port when more than one device is connected
 #
-# The package defaults to the release build. Use com.nuvio.tv.launcher.test for a test
-# build or com.nuvio.livetv for a debug build.
+# The package defaults to the release build. Use com.tracegion.launcher.test for a test
+# build.
 set -uo pipefail
 
-PACKAGE="${1:-com.nuvio.tv.launcher}"
+PACKAGE="${1:-com.tracegion.launcher}"
 ADB="${ADB:-adb}"
 SERIAL="${ANDROID_SERIAL:-}"
 
