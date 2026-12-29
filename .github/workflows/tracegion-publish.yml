@@ -1,0 +1,53 @@
+name: Publish Tracegion Launcher
+
+# Run by hand: posts the APK of a finished "Build Tracegion Launcher" run on the Releases page. The file keeps its name,
+# so releases/latest/download/tracegion-launcher.apk is always the newest one.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "The number at the end of the build run's address"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.run_id }}
+    steps:
+      - name: Fetch the APK
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "run_id must be a number" >&2; exit 1; }
+          run=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID")
+          [ "$(jq -r .path <<<"$run" | cut -d@ -f1)" = ".github/workflows/tracegion-build.yml" ] || { echo "Not a Tracegion build" >&2; exit 1; }
+          [ "$(jq -r .conclusion <<<"$run")" = "success" ] || { echo "That build did not succeed" >&2; exit 1; }
+          echo "SHA=$(jq -r .head_sha <<<"$run")" >> "$GITHUB_ENV"
+          echo "NUMBER=$(jq -r .run_number <<<"$run")" >> "$GITHUB_ENV"
+          id=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/artifacts" -q '.artifacts[] | select(.name == "tracegion-launcher.apk") | .id')
+          gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > tracegion-launcher.apk
+
+      - name: Check the APK
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs tracegion-launcher.apk
+          "$tools/aapt2" dump badging tracegion-launcher.apk > badging.txt
+          grep -E "^package|^application-label:|^minSdk|^sdkVersion|native-code|leanback" badging.txt
+          grep -q "^package: name='com.tracegion.launcher'" badging.txt
+          grep -q "^application-label:'Tracegion Launcher'" badging.txt
+          ls -l tracegion-launcher.apk; sha256sum tracegion-launcher.apk
+
+      - name: Post it
+        run: |
+          {
+            echo "A personal build, with no support. Source: commit $SHA of this repository (GPL-3.0)."
+            echo
+            echo "Modified from [Nuvio Launcher](https://github.com/Br0ck25/NuvioTVLauncher); not affiliated with it."
+          } > notes.md
+          gh release create "tracegion-$NUMBER" tracegion-launcher.apk --target "$SHA" --title "Tracegion Launcher, build $NUMBER" --notes-file notes.md --latest
