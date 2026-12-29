@@ -29,12 +29,14 @@ fun BoxScope.LauncherHomeOverlays(
     var showSettingsDrawer by rememberSaveable { mutableStateOf(false) }
     var showNotificationsDrawer by rememberSaveable { mutableStateOf(false) }
     var settingsDrawerInApps by remember { mutableStateOf(false) }
+    var settingsDrawerInCameras by remember { mutableStateOf(false) }
     // A remote button mapped to "Open Apps": the panel opens on its apps list.
     val gearRequested by com.nuvio.tv.core.launcher.GearPanelRequest.pending.collectAsState()
     LaunchedEffect(gearRequested) {
         val opens = gearRequested ?: return@LaunchedEffect
         com.nuvio.tv.core.launcher.GearPanelRequest.consume()
         showNotificationsDrawer = false
+        settingsDrawerInCameras = false
         settingsDrawerInApps = opens == com.nuvio.tv.core.launcher.GearPanelRequest.Opens.APPS
         showSettingsDrawer = true
     }
@@ -51,7 +53,8 @@ fun BoxScope.LauncherHomeOverlays(
     if (!showHomeLoader && !com.nuvio.tv.mobile.rememberIsMobileView()) { // No top bar in the mobile view
         HomeTopBarHeader(
             onNotificationsClick = { showNotificationsDrawer = true },
-            onSettingsClick = { settingsDrawerInApps = false; showSettingsDrawer = true },
+            onSettingsClick = { settingsDrawerInApps = false; settingsDrawerInCameras = false; showSettingsDrawer = true },
+            onCamerasClick = { settingsDrawerInApps = false; settingsDrawerInCameras = true; showSettingsDrawer = true },
             modifier = Modifier.align(Alignment.TopEnd)
         )
     }
@@ -59,8 +62,9 @@ fun BoxScope.LauncherHomeOverlays(
     if (!showHomeLoader && !showSettingsDrawer) WarmGearPins()
     if (showSettingsDrawer) {
         HomeSettingsDrawer(
-            onDismiss = { showSettingsDrawer = false; settingsDrawerInApps = false },
+            onDismiss = { showSettingsDrawer = false; settingsDrawerInApps = false; settingsDrawerInCameras = false },
             startInApps = settingsDrawerInApps,
+            startInCameras = settingsDrawerInCameras,
             onOpenNuvioSettings = onNavigateToSettings,
             onOpenLibrary = onOpenLibrary,
             onOpenWatchParty = onOpenWatchParty,

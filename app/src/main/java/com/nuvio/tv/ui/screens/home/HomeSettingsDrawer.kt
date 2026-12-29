@@ -74,6 +74,8 @@ fun HomeSettingsDrawer(
     onOpenLibrary: () -> Unit = {},
     /** Open straight on the apps list (a remote button mapped to "Open Apps"). */
     startInApps: Boolean = false,
+    /** Open straight on the cameras (their button in Home's top bar); Back then closes the panel. */
+    startInCameras: Boolean = false,
     /** Watch with the party, from Watch Party in the panel. */
     onOpenWatchParty: (ActiveParty) -> Unit = {},
     /** Opened on Home, whose top bar already has the Now Playing card. */
@@ -86,13 +88,15 @@ fun HomeSettingsDrawer(
     val allApps by appsViewModel.apps.collectAsStateWithLifecycle()
     // Apps hidden from this panel are listed in Settings > Hidden apps, where they're brought back.
     val apps = remember(allApps) { allApps.filterNot { it.hiddenInGear } }
-    var mode by remember(startInApps) { mutableStateOf(if (startInApps) DrawerMode.APPS else DrawerMode.MENU) }
+    var mode by remember(startInApps, startInCameras) {
+        mutableStateOf(if (startInCameras) DrawerMode.CAMERAS else if (startInApps) DrawerMode.APPS else DrawerMode.MENU)
+    }
     var actionsFor by remember { mutableStateOf<InstalledApp?>(null) }
     var cameFrom by remember { mutableStateOf<HomeQuickTile?>(null) }
     val move = rememberAppMoveState()
     val first = remember { FocusRequester() }
 
-    val handleBack = { if (mode != DrawerMode.MENU) mode = DrawerMode.MENU else onDismiss() }
+    val handleBack = { if (mode != DrawerMode.MENU && !startInCameras) mode = DrawerMode.MENU else onDismiss() }
 
     Dialog(
         onDismissRequest = handleBack,

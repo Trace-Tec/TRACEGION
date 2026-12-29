@@ -335,6 +335,7 @@
     <string name="theme_color_graphite">Graphite</string>
     <string name="theme_color_crimson">Crimson</string>
     <string name="theme_color_ocean">Ocean</string>
+    <string name="theme_color_tracegion" translatable="false">Tracegion</string>
     <string name="theme_color_violet">Violet</string>
     <string name="theme_color_emerald">Emerald</string>
     <string name="theme_color_amber">Amber</string>

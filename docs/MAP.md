@@ -835,7 +835,7 @@ shared helpers: `docs/HELPERS.md`.
 - `HomeSize.kt`: HomeSize, HomeSizeScope()
 - `HomeSportsCard.kt`: HomeSportsEntryPoint, HomeSportsScores, homeDismissKey(), pickHomeGames(), HomeSportsTicker, HomeGoal, HomeSportsState, rememberHomeSportsState(), HomeSportsCardBody()
 - `HomeStartRow.kt`: isHomeStartRow(), homeStartRow()
-- `HomeTopBarHeader.kt`: HomeTopBarFocus, HomeTopBarScroll, ReportHomeContentScrolled(), downFromHomeTopBar(), upToHomeTopBar(), HomeTopBarHeader(), BAR_GAP, barGap(), ScreensaverClock(), HomeTopBarClock(), +2
+- `HomeTopBarHeader.kt`: HomeTopBarFocus, HomeTopBarScroll, ReportHomeContentScrolled(), downFromHomeTopBar(), upToHomeTopBar(), HomeTopBarHeader(), BAR_GAP, UNDER_TOP_BAR, barGap(), ScreensaverClock(), +3
 - `HomeTopBarOrder.kt`: HomeProfile, LocalHomeProfile, HomeTopBarItem, HomeTopBarOrder, rememberHomeTopBarOrder()
 - `HomeTopBarPlayingSlot.kt`: HomeTopBarPlayingSlot()
 - `HomeTopBarWeather.kt`: HomeWeather, HomeWeatherRefresher(), HomeTopBarWeather(), HomeWeatherInline()
@@ -863,6 +863,7 @@ shared helpers: `docs/HELPERS.md`.
 - `ModernHomeRowItems.kt`: ModernContinueWatchingRowItem(), ModernCatalogRowItem()
 - `NotificationsDrawer.kt`: NotificationsDrawer(), NotificationAccessDialog(), NotificationsDrawerContent()
 - `PhoneHero.kt`: PhoneHeroTitle, PHONE_HERO_TITLES, phoneHeroTitles(), heroPreviewWith(), PhoneHero(), rememberPhoneCatalogsLate(), pickPhoneHeroRow()
+- `PiaVpn.kt`: PiaVpn, rememberPiaInstalled()
 - `SetupCompileCover.kt`: SetupCompileCover()
 
 ## tv/ui/screens/library
@@ -1542,6 +1543,7 @@ shared helpers: `docs/HELPERS.md`.
 - `HomeTopBarOrderTest.kt`: HomeTopBarTestApp, HomeTopBarOrderTest
 - `NotificationsDrawerTest.kt`: NotificationsDrawerTest
 - `PhoneHeroRowTest.kt`: PhoneHeroRowTest
+- `PiaVpnTest.kt`: PiaVpnTest
 
 ## app/src/test/java/com/nuvio/tv/ui/screens/player
 
@@ -2753,7 +2755,7 @@ shared helpers: `docs/HELPERS.md`.
 - `ExperienceMode.kt`: ExperienceMode
 - `FocusedPosterTrailerPlaybackTarget.kt`: FocusedPosterTrailerPlaybackTarget
 - `FolderViewMode.kt`: FolderViewMode
-- `HomeLayout.kt`: HomeLayout
+- `HomeLayout.kt`: HomeLayout, DEFAULT_HOME_LAYOUT
 - `ImdbRatingVisibility.kt`: HomeImdbRatingsVisibility, DetailImdbRatingsVisibility
 - `LibraryListTabLocalization.kt`: trackingSourceTitle(), localizedTitle(), titleRes, libraryToggleMessage()
 - `LibraryModels.kt`: LibraryEntry, LibrarySourceMode, LibraryListPrivacy, LibraryListTab, ListMembershipSnapshot, ListMembershipChanges, LibraryEntryInput
@@ -2777,7 +2779,7 @@ shared helpers: `docs/HELPERS.md`.
 - `SettingsUiStyle.kt`: SettingsUiStyle
 - `Stream.kt`: Stream, StreamBadge, StreamDebridCacheStatus, StreamDebridCacheState, AUDIO_DELAY_MIN_MS, AUDIO_DELAY_MAX_MS, toStreamAudioDelayMs(), toStreamAudioDelayLanguage(), toStreamClearKeys(), StreamBehaviorHints, +7
 - `Subtitle.kt`: Subtitle
-- `ThemeAccess.kt`: availableAppThemes(), resolveAppTheme(), resolveCustomThemeColors()
+- `ThemeAccess.kt`: DEFAULT_APP_THEME, availableAppThemes(), resolveAppTheme(), resolveCustomThemeColors()
 - `TmdbSettings.kt`: TmdbSettings
 - `TrackingAttribution.kt`: TrackingAttributedItem, TrackingAttribution, resolveTrackingAttribution()
 - `TraktCommentReview.kt`: TraktCommentReview

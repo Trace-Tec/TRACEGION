@@ -28,6 +28,7 @@ import com.nuvio.tv.domain.model.ContinueWatchingSortMode
 import com.nuvio.tv.domain.model.DEFAULT_CARD_DEPTH_EDGE_COVERAGE
 import com.nuvio.tv.domain.model.DEFAULT_CARD_DEPTH_EDGE_STRENGTH
 import com.nuvio.tv.domain.model.DEFAULT_CARD_DEPTH_SHEEN_STRENGTH
+import com.nuvio.tv.domain.model.DEFAULT_HOME_LAYOUT
 import com.nuvio.tv.domain.model.DiscoverLocation
 import com.nuvio.tv.domain.model.EpisodeOptionsOverlayStyle
 import com.nuvio.tv.domain.model.FocusedPosterTrailerPlaybackTarget
@@ -169,11 +170,11 @@ class LayoutPreferenceDataStore @Inject constructor(
         value?.takeIf { it > 0 } ?: defaultValue
 
     val selectedLayout: Flow<HomeLayout> = profileFlow { prefs ->
-        val layoutName = prefs[layoutKey] ?: HomeLayout.MODERN.name
+        val layoutName = prefs[layoutKey] ?: DEFAULT_HOME_LAYOUT.name
         try {
             HomeLayout.valueOf(layoutName)
         } catch (e: IllegalArgumentException) {
-            HomeLayout.MODERN
+            DEFAULT_HOME_LAYOUT
         }
     }
 
@@ -275,7 +276,8 @@ class LayoutPreferenceDataStore @Inject constructor(
     }
 
     val heroSectionEnabled: Flow<Boolean> = profileFlow { prefs ->
-        prefs[heroSectionEnabledKey] ?: true
+        // Classic starts with its rows, the apps first; the other layouts are made around the big picture.
+        prefs[heroSectionEnabledKey] ?: ((prefs[layoutKey] ?: DEFAULT_HOME_LAYOUT.name) != HomeLayout.CLASSIC.name)
     }
 
     val discoverLocation: Flow<DiscoverLocation> = com.nuvio.tv.mobile.PhoneOwnMenu.choose(profileFlow { prefs ->

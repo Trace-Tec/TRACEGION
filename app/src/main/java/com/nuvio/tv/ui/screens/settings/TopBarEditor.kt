@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -244,6 +245,7 @@ private fun HomeTopBarItem.note(hasProfile: Boolean, together: Boolean): Int? = 
     HomeTopBarItem.TV_INPUTS -> R.string.top_bar_editor_inputs_note
     HomeTopBarItem.WEATHER -> R.string.top_bar_editor_weather_note
     HomeTopBarItem.VPN -> R.string.top_bar_editor_vpn_note
+    HomeTopBarItem.CAMERAS -> R.string.top_bar_editor_cameras_note
     else -> null
 }
 
@@ -288,6 +290,7 @@ private fun Piece(piece: HomeTopBarItem, vpnOn: Boolean, together: Boolean) {
             Icon(Icons.Default.SkipNext, contentDescription = null, tint = NuvioTheme.skin.overlayInk, modifier = Modifier.size(16.dp))
         }
         HomeTopBarItem.VPN -> HomeVpnBadge(vpnOn)
+        HomeTopBarItem.CAMERAS -> PieceIcon(Icons.Default.Videocam)
         HomeTopBarItem.TV_INPUTS -> PieceIcon(Icons.Default.Tv)
         HomeTopBarItem.NOTIFICATIONS -> PieceIcon(Icons.Default.Notifications)
         HomeTopBarItem.PROFILE -> LocalHomeProfile.current?.let { PiecePicture(it) }

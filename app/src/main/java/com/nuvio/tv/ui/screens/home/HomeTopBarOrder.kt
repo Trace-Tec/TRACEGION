@@ -29,6 +29,8 @@ val LocalHomeProfile = compositionLocalOf<HomeProfile?> { null }
 internal enum class HomeTopBarItem(@StringRes val labelRes: Int, val hiddenBy: LauncherClockVisibility.Spot? = null) {
     NOW_PLAYING(R.string.home_top_bar_now_playing, LauncherClockVisibility.Spot.HOME_NOW_PLAYING),
     VPN(R.string.home_top_bar_vpn, LauncherClockVisibility.Spot.HOME_VPN_BADGE),
+    /** The cameras, one press from Home. */
+    CAMERAS(R.string.cameras_title, LauncherClockVisibility.Spot.HOME_CAMERAS),
     TV_INPUTS(R.string.profile_tv_inputs_label, LauncherClockVisibility.Spot.HOME_TV_INPUTS),
     WEATHER(R.string.home_top_bar_weather, LauncherClockVisibility.Spot.HOME_WEATHER),
     NOTIFICATIONS(R.string.top_bar_notifications, LauncherClockVisibility.Spot.NOTIFICATIONS_BUTTON),

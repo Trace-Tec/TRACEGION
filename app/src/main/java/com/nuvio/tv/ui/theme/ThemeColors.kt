@@ -26,7 +26,36 @@ data class ThemeColorPalette(
     val playerOverlay: Color = Color(0xCC000000)
 )
 
+/** The logo's colours, from cyan to violet. */
+private val tracegionGradient = listOf(
+    Color(0xFF55EFF7), // theme-check: ok: palette
+    Color(0xFF26AAD7), // theme-check: ok: palette
+    Color(0xFF6D5BD8), // theme-check: ok: palette
+    Color(0xFFB74DF5) // theme-check: ok: palette
+)
+
 object ThemeColors {
+    /** The app's own look: near-black, with the logo's cyan for what's picked and its violet beside it. */
+    val Tracegion = ThemeColorPalette(
+        secondary = Color(0xFF43D3E9), // theme-check: ok: palette
+        secondaryVariant = Color(0xFF7648D3), // theme-check: ok: palette
+        onSecondary = Color(0xFF07131A), // theme-check: ok: palette; white on cyan is too faint to read
+        onSecondaryVariant = NuvioPrimitives.white,
+        accentGradient = tracegionGradient,
+        focusRing = Color(0xFF55EFF7), // theme-check: ok: palette
+        focusRingGradient = tracegionGradient,
+        focusBackground = Color(0xFF1C2244), // theme-check: ok: palette
+        background = Color(0xFF080A12), // theme-check: ok: palette
+        backgroundElevated = Color(0xFF10131F), // theme-check: ok: palette
+        backgroundCard = Color(0xFF151928), // theme-check: ok: palette
+        surface = Color(0xFF121623), // theme-check: ok: palette
+        surfaceVariant = Color(0xFF1E2338), // theme-check: ok: palette
+        panel = Color(0xFF10131F), // theme-check: ok: palette
+        field = Color(0xFF181C2D), // theme-check: ok: palette
+        menu = Color(0xFF121623), // theme-check: ok: palette
+        modal = Color(0xFF10131F) // theme-check: ok: palette
+    )
+
     val Crimson = ThemeColorPalette(
         secondary = NuvioPrimitives.red500,
         secondaryVariant = NuvioPrimitives.red600,
@@ -98,6 +127,7 @@ object ThemeColors {
         customColors: CustomThemeColors = CustomThemeColors.Default
     ): ThemeColorPalette {
         return when (theme) {
+            AppTheme.TRACEGION -> Tracegion
             AppTheme.CUSTOM -> customColors.toColorPalette()
             AppTheme.GOLD -> SupporterThemeColors.Gold
             AppTheme.JADE -> SupporterThemeColors.Jade

@@ -27,6 +27,9 @@ internal object LauncherClockVisibility {
         /** The VPN badge in Home's top bar while the VPN is on. */
         HOME_VPN_BADGE("info_bar_hide_vpn"),
 
+        /** The cameras button in Home's top bar. Hidden, the gear panel still has their tile. */
+        HOME_CAMERAS("info_bar_hide_cameras"),
+
         /** The spot for Now Playing and the teams' score in Home's top bar. */
         HOME_NOW_PLAYING("info_bar_hide_now_playing"),
 

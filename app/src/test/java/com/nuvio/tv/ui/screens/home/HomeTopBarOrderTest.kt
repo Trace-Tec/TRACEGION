@@ -63,6 +63,7 @@ class HomeTopBarOrderTest {
 
     private val context get() = ApplicationProvider.getApplicationContext<Context>()
     private var switched = 0
+    private var cameras = 0
     private val profile = HomeProfile("Christopher", "#1E88E5", null) { switched++ }
     private val stock = HomeTopBarItem.entries.toList()
 
@@ -128,7 +129,7 @@ class HomeTopBarOrderTest {
     @Test fun `an updated app whose bar was never arranged keeps the old stock bar, and later changes stay`() {
         context.getSharedPreferences("info_bar_carry_over", Context.MODE_PRIVATE).edit().putBoolean("had_old_bar", true).commit()
         readAgain()
-        val old = listOf(NOW_PLAYING, HomeTopBarItem.VPN, HomeTopBarItem.TV_INPUTS, NOTIFICATIONS, HomeTopBarItem.PROFILE, SETTINGS, CLOCK, WEATHER)
+        val old = listOf(NOW_PLAYING, HomeTopBarItem.VPN, HomeTopBarItem.CAMERAS, HomeTopBarItem.TV_INPUTS, NOTIFICATIONS, HomeTopBarItem.PROFILE, SETTINGS, CLOCK, WEATHER)
         assertEquals(old, shown())
         LauncherClockVisibility.setShown(context, LauncherClockVisibility.Spot.NOTIFICATIONS_BUTTON, false)
         readAgain()
@@ -152,7 +153,7 @@ class HomeTopBarOrderTest {
         compose.setContent {
             NuvioTheme {
                 CompositionLocalProvider(LocalHomeProfile provides profile) {
-                    Box(Modifier.fillMaxSize()) { HomeTopBarHeader({}, {}, Modifier.align(Alignment.TopEnd)) }
+                    Box(Modifier.fillMaxSize()) { HomeTopBarHeader({}, {}, { cameras++ }, Modifier.align(Alignment.TopEnd)) }
                 }
             }
         }
@@ -193,6 +194,15 @@ class HomeTopBarOrderTest {
         assertTrue(bounds(picture).right < bounds(settings).left)
         compose.onNode(picture).performSemanticsAction(SemanticsActions.OnClick)
         compose.runOnIdle { assertEquals(1, switched) }
+    }
+
+    @Test fun `the cameras button opens the cameras, and can be hidden`() {
+        showBar(profile)
+        val button = hasContentDescription("Cameras") and hasClickAction()
+        compose.onNode(button).performSemanticsAction(SemanticsActions.OnClick)
+        compose.runOnIdle { assertEquals(1, cameras) }
+        compose.runOnIdle { LauncherClockVisibility.setShown(context, LauncherClockVisibility.Spot.HOME_CAMERAS, false) }
+        compose.onNode(button).assertDoesNotExist()
     }
 
     @Test fun `with one profile it stays the gear`() {

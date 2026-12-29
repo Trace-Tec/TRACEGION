@@ -8,8 +8,11 @@ private val supporterThemes = linkedMapOf(
     AppTheme.GRAPHITE to CosmeticEntitlement.GRAPHITE_THEME
 )
 
-private val standardThemes = listOf(AppTheme.WHITE) + AppTheme.entries.filterNot {
-    it == AppTheme.WHITE || it == AppTheme.CUSTOM || it in supporterThemes
+/** The theme until another is picked. */
+val DEFAULT_APP_THEME = AppTheme.TRACEGION
+
+private val standardThemes = listOf(DEFAULT_APP_THEME, AppTheme.WHITE) + AppTheme.entries.filterNot {
+    it == DEFAULT_APP_THEME || it == AppTheme.WHITE || it == AppTheme.CUSTOM || it in supporterThemes
 }
 
 fun availableAppThemes(entitlements: CosmeticEntitlements): List<AppTheme> {
@@ -24,17 +27,11 @@ fun resolveAppTheme(
     selectedTheme: AppTheme?,
     entitlements: CosmeticEntitlements
 ): AppTheme {
-    if (selectedTheme == null) {
-        return supporterThemes
-            .filterValues(entitlements::includes)
-            .keys
-            .firstOrNull()
-            ?: AppTheme.WHITE
-    }
+    if (selectedTheme == null) return DEFAULT_APP_THEME
     return if (selectedTheme in availableAppThemes(entitlements)) {
         selectedTheme
     } else {
-        AppTheme.WHITE
+        DEFAULT_APP_THEME
     }
 }
 

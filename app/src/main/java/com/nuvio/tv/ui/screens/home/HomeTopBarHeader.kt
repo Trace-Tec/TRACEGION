@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -132,6 +133,7 @@ fun Modifier.upToHomeTopBar(): Modifier = focusProperties {
 fun HomeTopBarHeader(
     onNotificationsClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onCamerasClick: () -> Unit,
     modifier: Modifier = Modifier,
     /** Nuvio One's Downloads button: shown first in the bar when set; [downloadsFocusRequester] is its focus target. */
     onDownloadsClick: (() -> Unit)? = null,
@@ -190,6 +192,7 @@ fun HomeTopBarHeader(
                         // What Spotify (or any other app) is playing, and your teams' score (HomeSportsCard).
                         HomeTopBarItem.NOW_PLAYING -> HomeTopBarPlayingSlot()
                         HomeTopBarItem.VPN -> HomeVpnChip()
+                        HomeTopBarItem.CAMERAS -> NuvioOverlayButton(onCamerasClick) { BarIcon(Icons.Default.Videocam, stringResource(R.string.cameras_title)) }
                         HomeTopBarItem.TV_INPUTS -> { // TV Inputs Button
                             if (tvInputs.isNotEmpty()) {
                                 NuvioOverlayButton(openTvInputs) { BarIcon(Icons.Default.Tv, stringResource(R.string.profile_tv_inputs_label)) }
@@ -294,6 +297,8 @@ private fun BarIcon(icon: ImageVector, label: String?) =
     Icon(icon, contentDescription = label, tint = NuvioTheme.skin.overlayInk, modifier = Modifier.size(18.dp))
 
 internal val BAR_GAP = 14.dp
+/** Where a Home without a big picture starts, so its first row is clear of the bar. */
+internal val UNDER_TOP_BAR = 28.dp + NUVIO_OVERLAY_HEIGHT + 12.dp
 /** Ends the bar in line with the fourth Continue Watching card at the stock card size. */
 private val BAR_END = 34.dp
 /** Beside the clock or the weather, which have no button around them: the same on either side of a button. */

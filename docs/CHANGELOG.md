@@ -6,6 +6,9 @@ One plain line per change, added in the commit that makes it. This is the source
 
 - Home's top bar: with Private Internet Access installed, the VPN badge is a button that switches PIA on and off.
 - Live TV's Interface size goes up to Huge and Biggest.
+- A Tracegion colour theme, near-black with the logo's cyan and violet, is the default.
+- Home starts in the Classic layout without the big picture, so your apps are at the top.
+- Home's top bar has a Cameras button.
 
 ## 1.3.0-beta.3
 

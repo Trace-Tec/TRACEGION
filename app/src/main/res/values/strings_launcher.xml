@@ -381,6 +381,7 @@
     <string name="launcher_settings_hidden_tiles_hint">Select one to show it again</string>
     <string name="home_top_bar_now_playing">Now Playing &amp; Scores</string>
     <string name="home_top_bar_vpn">VPN Badge</string>
+    <string name="top_bar_editor_cameras_note">Hidden, the cameras are still in Quick Settings.</string>
     <string name="home_vpn_on">VPN On</string>
     <string name="home_vpn_off">VPN Off</string>
     <string name="home_vpn_no_pia">Private Internet Access didn\'t open. Open it from your apps.</string>

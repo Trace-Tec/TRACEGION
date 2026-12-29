@@ -45,7 +45,7 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.data.local.ExperienceModeDataStore
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 import com.nuvio.tv.domain.model.ExperienceMode
-import com.nuvio.tv.domain.model.HomeLayout
+import com.nuvio.tv.domain.model.DEFAULT_HOME_LAYOUT
 import com.nuvio.tv.ui.util.spokenHeading
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -59,7 +59,7 @@ class ExperienceModeSelectionViewModel @Inject constructor(
     suspend fun choose(mode: ExperienceMode) {
         experienceModeDataStore.setMode(mode)
         if (mode == ExperienceMode.ESSENTIAL) {
-            layoutPreferenceDataStore.setLayout(HomeLayout.MODERN)
+            layoutPreferenceDataStore.setLayout(DEFAULT_HOME_LAYOUT)
         }
     }
 }
