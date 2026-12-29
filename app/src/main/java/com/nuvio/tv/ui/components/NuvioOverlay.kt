@@ -39,7 +39,7 @@ fun overlayShape(inside: Dp = 0.dp): Shape = NuvioTheme.skin.parts.overlayCorner
 /** The line round them. */
 @Composable
 fun overlayEdge(): BorderStroke =
-    BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.skin.panel?.rim ?: SolidColor(NuvioTheme.skin.overlayEdge))
+    BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.skin.panel?.takeIf { it.sheen != null }?.rim ?: SolidColor(NuvioTheme.skin.overlayEdge))
 
 /** One button. [bold]: a wider ring and a little growth, for one filled by a colourful picture, where a ring alone is easy to miss. */
 @Composable

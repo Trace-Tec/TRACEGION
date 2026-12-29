@@ -331,7 +331,7 @@ private val GLASS = run {
         softRows = true,
         panel = SkinPanelSpec(
             fill = fade(0xE01B2033, 0xED0C0F1A),
-            fillOverFrost = fade(0x80161B2C, 0xA60A0D17),
+            fillOverFrost = fade(0xA3141929, 0xBF0A0D17),
             fillResting = fade(0xA61B2033, 0xB30D101B),
             fillInPage = fade(0x8C171B2B, 0x990C0F19),
             // Brightest at the top left, where the light falls, splitting into its colours on the way to the far corner.
@@ -343,8 +343,8 @@ private val GLASS = run {
             ),
             sheen = SkinPaint(
                 listOf(
-                    0f to fixed(0x33FFFFFF), 0.16f to fixed(0x0FFFFFFF), 0.34f to SkinTone.Fixed(Color.Transparent),
-                    0.72f to SkinTone.Fixed(Color.Transparent), 1f to SkinTone.Clear(edge2, 0.12f)
+                    0f to fixed(0x24FFFFFF), 0.10f to fixed(0x0AFFFFFF), 0.24f to SkinTone.Fixed(Color.Transparent),
+                    0.72f to SkinTone.Fixed(Color.Transparent), 1f to SkinTone.Clear(edge2, 0.07f)
                 ), diagonal = true
             ),
             frost = true

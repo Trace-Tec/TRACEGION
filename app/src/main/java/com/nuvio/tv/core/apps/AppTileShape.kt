@@ -45,7 +45,7 @@ object AppTileShapeStore {
     private const val KEY = "shape"
     private const val KEY_MENU = "menu_shape"
 
-    private val _shape = MutableStateFlow(AppTileShape.CIRCLE)
+    private val _shape = MutableStateFlow(AppTileShape.BANNER)
     val shape: StateFlow<AppTileShape> = _shape.asStateFlow()
 
     private val _menuShape = MutableStateFlow(AppTileShape.PILL)
@@ -60,7 +60,7 @@ object AppTileShapeStore {
         synchronized(this) {
             if (loaded) return
             val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            _shape.value = prefs.getString(KEY, null)?.let { AppTileShape.fromKey(it) } ?: AppTileShape.CIRCLE
+            _shape.value = prefs.getString(KEY, null)?.let { AppTileShape.fromKey(it) } ?: AppTileShape.BANNER
             _menuShape.value = prefs.getString(KEY_MENU, null)?.let { AppTileShape.fromKey(it) } ?: AppTileShape.PILL
             loaded = true
         }

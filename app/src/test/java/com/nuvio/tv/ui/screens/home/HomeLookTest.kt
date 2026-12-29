@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -98,7 +99,7 @@ class HomeLookTest {
                     Column(Modifier.padding(top = UNDER_TOP_BAR), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xl)) {
                         Column {
                             Text("Apps", style = MaterialTheme.typography.headlineMedium, color = NuvioTheme.colors.TextPrimary, modifier = Modifier.padding(start = 48.dp, bottom = 12.dp))
-                            Row(Modifier.padding(start = 48.dp), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)) {
+                            Row(Modifier.padding(start = 48.dp).height(88.dp), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)) {
                                 apps.forEachIndexed { i, (entry, colour) ->
                                     InstalledAppCard(
                                         entry, { it, _ -> banner(it.label, colour) }, {}, {}, showLabel = false, width = 156.dp,
