@@ -1535,6 +1535,7 @@ shared helpers: `docs/HELPERS.md`.
 - `HeroLandingKeysTest.kt`: HeroLandingKeysTest
 - `HeroLandingLayoutTest.kt`: HeroLandingLayoutTest
 - `HeroLandingTest.kt`: HeroLandingTest
+- `HomeLookTest.kt`: HomeLookTest
 - `HomeMusicTilesLayoutTest.kt`: HomeMusicTilesLayoutTest
 - `HomeQuickTilesTest.kt`: HomeQuickTilesTest
 - `HomeRowTilesTest.kt`: HomeRowTilesTest
