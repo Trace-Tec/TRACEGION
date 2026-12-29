@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -128,7 +128,7 @@ class HomeLookTest {
 
     @Test fun `Liquid Glass`() {
         home(AppSkin.GLASS)
-        assertTrue(compose.onAllNodes(hasText("The Good, the Bad and the Ugly"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(compose.onAllNodes(hasContentDescription("The Good, the Bad and the Ugly"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
         shot("home-glass-1")
         compose.mainClock.advanceTimeBy(BREATH_MS.toLong() - 320)
         shot("home-glass-2")

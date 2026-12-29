@@ -54,6 +54,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.nuvio.tv.R
 import androidx.compose.ui.unit.dp
@@ -270,7 +274,16 @@ fun CatalogRowSection(
     val catalogTitle = remember(catalogRow.catalogName, typeLabel, showCatalogTypeSuffix) {
         val formattedName = catalogRow.catalogName.replaceFirstChar { it.uppercase() }
         if (formattedName.isBlank()) ""
-        else if (showCatalogTypeSuffix && typeLabel.isNotEmpty() && !com.nuvio.tv.livetv.home.SavedHomeIds.isSavedRow(catalogRow.addonId)) "$formattedName - $typeLabel" else formattedName
+        else if (showCatalogTypeSuffix && typeLabel.isNotEmpty() && !com.nuvio.tv.livetv.home.SavedHomeIds.isSavedRow(catalogRow.addonId)) "$formattedName  $typeLabel" else formattedName
+    }
+    // What kind of titles they are stands back from the row's name.
+    val quiet = NuvioTheme.colors.TextTertiary
+    val catalogHeading = remember(catalogTitle, typeLabel, quiet) {
+        buildAnnotatedString {
+            append(catalogTitle)
+            val at = catalogTitle.length - typeLabel.length
+            if (typeLabel.isNotEmpty() && at > 0 && catalogTitle.endsWith("  $typeLabel")) addStyle(SpanStyle(color = quiet, fontWeight = FontWeight.Normal), at, catalogTitle.length)
+        }
     }
 
     Column(modifier = modifier.fillMaxWidth().then(
@@ -291,7 +304,7 @@ fun CatalogRowSection(
             Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = catalogTitle.ifBlank { " " },
+                        text = if (catalogTitle.isBlank()) AnnotatedString(" ") else catalogHeading,
                         style = MaterialTheme.typography.headlineMedium.copy(
                             textDirection = catalogTitle.contentTextDirection()
                         ),
