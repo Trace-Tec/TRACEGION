@@ -51,6 +51,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,6 +69,9 @@ class WhatsNewTest {
 
     private val today = LocalDate.of(2026, 12, 30)
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
+
+    // Robolectric loads its drawing library the first time something needs it, and stops dead if that is on another thread.
+    @Before fun drawOnThisThreadFirst() { Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888); android.graphics.Typeface.DEFAULT }
 
     @Test fun `a service is found under its new number and not under a channel of it`() {
         val listed = mapOf(8 to "Netflix", 1899 to "HBO Max", 2999 to "HBO Max with Ads", 1825 to "HBO Max Amazon Channel", 43 to "Starz", 9000 to "Paramount Plus Basic")
