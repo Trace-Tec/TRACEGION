@@ -404,7 +404,10 @@ interface TmdbApi {
     @GET("watch/providers/{type}?watch_region=US")
     suspend fun getWatchProviders(@Path("type") type: String, @Query("api_key") apiKey: String): Response<TmdbWatchProvidersResponse>
 
-    /** Films that could first be watched at home between two days, on the services [providers] ("8|9"), not for rent or sale. */
+    /**
+     * Films that could first be watched at home between two days, on the services [providers] ("8|9"), not for rent or sale.
+     * [firstOut]: the day a film may have come out anywhere at the earliest, as TMDB also counts an old one's TV showing.
+     */
     @GET("discover/movie?sort_by=popularity.desc&region=US&watch_region=US&with_release_type=4%7C6&with_watch_monetization_types=flatrate%7Cfree%7Cads")
     suspend fun newStreamingMovies(
         @Query("api_key") apiKey: String,
@@ -412,7 +415,8 @@ interface TmdbApi {
         @Query("page") page: Int = 1,
         @Query("release_date.gte") from: String,
         @Query("release_date.lte") to: String,
-        @Query("with_watch_providers") providers: String
+        @Query("with_watch_providers") providers: String,
+        @Query("primary_release_date.gte") firstOut: String
     ): Response<TmdbDiscoverResponse>
 
     /** Shows on [providers] that began, or had an episode, between two days. No news, soaps or talk shows: those are new every day. */

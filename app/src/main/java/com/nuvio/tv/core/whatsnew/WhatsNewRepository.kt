@@ -74,7 +74,8 @@ class WhatsNewRepository @Inject constructor(
 
     private suspend fun movies(service: StreamingService, language: String, from: String, to: String): List<NewTitle> {
         val ids = service.idsIn(listed("movie").names()).joinToString("|")
-        return pages { page -> tmdbApi.newStreamingMovies(BuildConfig.TMDB_API_KEY, language, page, from, to, ids) }
+        val firstOut = LocalDate.parse(to).minusDays(FILM_DAYS).toString()
+        return pages { page -> tmdbApi.newStreamingMovies(BuildConfig.TMDB_API_KEY, language, page, from, to, ids, firstOut) }
             .mapNotNull { it.title(series = false, date = it.releaseDate?.takeIf { d -> d in from..to }) }
             .newestFirst()
     }
@@ -187,6 +188,9 @@ class WhatsNewRepository @Inject constructor(
 
     companion object {
         const val DAYS = 30L
+
+        /** From cinemas or a festival to home takes a film months; one older than this is only shown again. */
+        private const val FILM_DAYS = 365L
         private const val PAGES = 2
         private const val KEEP_MS = 6 * 60 * 60_000L
         /** Shown while newer titles load. */

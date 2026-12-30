@@ -44,9 +44,11 @@ def main():
         common = dict(sort_by="popularity.desc", watch_region="US", with_watch_monetization_types="flatrate|free|ads")
         shows = ask("discover/tv", with_watch_providers="|".join(map(str, ours(lists["tv"]) or known)), **{"air_date.gte": since, "air_date.lte": str(today)}, **common)
         films = ask("discover/movie", with_watch_providers="|".join(map(str, ours(lists["movie"]) or known)), region="US", with_release_type="4|6",
-                    **{"release_date.gte": since, "release_date.lte": str(today)}, **common)
+                    **{"release_date.gte": since, "release_date.lte": str(today), "primary_release_date.gte": str(today - datetime.timedelta(days=365))}, **common)
         print(f"{label}: {[(i, both[i]['provider_name']) for i in found]} logo from {logo and logo['provider_name']!r}, {got} bytes;"
-              f" films {films.get('total_results')}, shows on air {shows.get('total_results')}; e.g. {[r.get('title') for r in films.get('results', [])[:3]]}")
+              f" films {films.get('total_results')}, shows on air {shows.get('total_results')}")
+        for r in films.get('results', []):
+            print('   ', r.get('release_date'), r.get('title'), '' if r.get('backdrop_path') or r.get('poster_path') else '(no picture)')
 
 
 main()

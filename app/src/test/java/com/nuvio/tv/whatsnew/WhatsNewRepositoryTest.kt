@@ -47,7 +47,7 @@ class WhatsNewRepositoryTest {
         fun found(vararg all: TmdbDiscoverResult) = Response.success(TmdbDiscoverResponse(page = 1, results = all.toList(), totalPages = 1))
         val api = mockk<TmdbApi>()
         coEvery { api.getWatchProviders(any(), any()) } returns Response.success(TmdbWatchProvidersResponse(listOf(TmdbWatchProvider(8, "Netflix", "/n.jpg"))))
-        coEvery { api.newStreamingMovies(any(), any(), any(), any(), any(), any()) } returns found(
+        coEvery { api.newStreamingMovies(any(), any(), any(), any(), any(), any(), firstOut = "2025-12-30") } returns found(
             TmdbDiscoverResult(1, title = "Older", backdropPath = "/a.jpg", releaseDate = "2026-12-02"),
             TmdbDiscoverResult(2, title = "Newer", posterPath = "/b.jpg", releaseDate = "2026-12-28"),
             TmdbDiscoverResult(3, title = "No picture", releaseDate = "2026-12-28")
