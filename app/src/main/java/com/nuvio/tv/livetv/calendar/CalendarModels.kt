@@ -319,6 +319,7 @@ object SideMenuPages {
     const val SPORTS = "sports"
     const val ON_DEMAND = "ondemand"
     const val DISCOVER = "discover"
+    const val WHATS_NEW = "whatsnew"
     const val DOWNLOADS = "downloads"
     const val YOUTUBE = "youtube"
     const val MUSIC = "music"
@@ -331,11 +332,11 @@ object SideMenuPages {
     const val SETTINGS = "settings"
 
     val DEFAULT_ORDER = listOf(
-        HOME, DISCOVER, SEARCH, LIBRARY, APPS, CALENDAR, LIVE_TV, SPORTS, ON_DEMAND, RECORDINGS, DOWNLOADS, YOUTUBE, MUSIC, RADIO
+        HOME, WHATS_NEW, DISCOVER, SEARCH, LIBRARY, APPS, CALENDAR, LIVE_TV, SPORTS, ON_DEMAND, RECORDINGS, DOWNLOADS, YOUTUBE, MUSIC, RADIO
     )
 
     val NAMES = mapOf(
-        HOME to "Home", SEARCH to "Search", LIBRARY to "Library", CALENDAR to "Calendar", LIVE_TV to "Live TV",
+        HOME to "Home", WHATS_NEW to "What's New", SEARCH to "Search", LIBRARY to "Library", CALENDAR to "Calendar", LIVE_TV to "Live TV",
         SPORTS to "Sports", ON_DEMAND to "On Demand", DISCOVER to "Discover", RECORDINGS to "Recordings",
         DOWNLOADS to "Downloads", YOUTUBE to "nuTube", MUSIC to "Music", RADIO to "Radio", APPS to "Apps"
     )

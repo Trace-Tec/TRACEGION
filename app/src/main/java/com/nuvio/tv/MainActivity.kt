@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.VideoLibrary
@@ -1275,6 +1276,7 @@ open class MainActivity : ComponentActivity() {
                             add(Screen.Calendar.route)
                             add(Screen.DownloadsPage.route)
                             add(Screen.Search.route)
+                            add(Screen.WhatsNew.route)
                             add(Screen.Library.route)
                             add(Screen.Apps.route)
                             add(Screen.Settings.route)
@@ -1287,6 +1289,7 @@ open class MainActivity : ComponentActivity() {
                     val strNavHome = stringResource(R.string.nav_home)
                     val strNavDiscover = stringResource(R.string.nav_discover)
                     val strNavSearch = stringResource(R.string.nav_search)
+                    val strNavWhatsNew = stringResource(R.string.whats_new_title)
                     val strNavLibrary = stringResource(R.string.nav_library)
                     val strNavMusic = stringResource(R.string.music_nav_label)
                     val strNavCalendar = stringResource(R.string.nav_calendar)
@@ -1297,7 +1300,7 @@ open class MainActivity : ComponentActivity() {
                     // Home first and Settings at the bottom; the pages between in the
                     // order set in Settings → Sidebar, with a thin line above Live TV's own pages.
                     val drawerItems = remember(
-                        strNavHome, strNavDiscover,
+                        strNavHome, strNavDiscover, strNavWhatsNew,
                         strNavSearch,
                         strNavLibrary,
                         strNavMusic,
@@ -1325,6 +1328,7 @@ open class MainActivity : ComponentActivity() {
                             pages.DISCOVER -> if (discoverLocation == DiscoverLocation.IN_SIDEBAR) {
                                 DrawerItem(route = Screen.Discover.route, label = strNavDiscover, icon = Icons.Default.Explore)
                             } else null
+                            pages.WHATS_NEW -> if (com.nuvio.tv.core.whatsnew.WhatsNewFeature.available && id !in hiddenPages) DrawerItem(route = Screen.WhatsNew.route, label = strNavWhatsNew, icon = Icons.Default.NewReleases) else null
                             pages.SEARCH -> if (id !in hiddenPages) DrawerItem(route = Screen.Search.route, label = strNavSearch, iconRes = R.raw.sidebar_search) else null
                             pages.LIBRARY -> if (id !in hiddenPages) DrawerItem(route = Screen.Library.route, label = strNavLibrary, iconRes = R.raw.sidebar_library) else null
                             pages.APPS -> if (id !in hiddenPages) DrawerItem(route = Screen.Apps.route, label = strNavApps, icon = Icons.Default.Apps) else null

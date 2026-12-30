@@ -98,3 +98,7 @@ Lcom/nuvio/tv/ui/components/*SkinSurfaces*;
 HSPLcom/nuvio/tv/ui/components/*SkinSurfaces*;->**(**)**
 Lcom/nuvio/tv/ui/components/*SkinFrost*;
 HSPLcom/nuvio/tv/ui/components/*SkinFrost*;->**(**)**
+Lcom/nuvio/tv/core/whatsnew/**;
+HSPLcom/nuvio/tv/core/whatsnew/**;->**(**)**
+Lcom/nuvio/tv/ui/screens/whatsnew/**;
+HSPLcom/nuvio/tv/ui/screens/whatsnew/**;->**(**)**

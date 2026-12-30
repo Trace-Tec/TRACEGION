@@ -742,6 +742,10 @@ private fun PlaybackNavHost(
 
         rootComposable(Screen.Discover.route, margin = NuvioSpacing.tokens.screen.overscanHorizontal) { DiscoverMenuPage(navController, inMenu = discoverInMenu) }
 
+        rootComposable(Screen.WhatsNew.route) {
+            com.nuvio.tv.ui.screens.whatsnew.WhatsNewScreen(onOpenTitle = { id, type -> navController.navigate(Screen.Detail.createRoute(id, type, null)) })
+        }
+
         rootComposable(Screen.DiscoverMixes.route, margin = NuvioSpacing.tokens.screen.overscanHorizontal) { DiscoverMixesPage(navController) }
 
         composable(Screen.PlaylistDownloads.route) {

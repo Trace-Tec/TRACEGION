@@ -43,6 +43,22 @@
     <string name="mui_disp_artwork_note">Turn off for a larger preview</string>
     <string name="mui_disp_poster">Poster</string>
     <string name="mui_disp_poster_note">Off: channel logo</string>
+    <string name="whats_new_title">What\'s New</string>
+    <string name="whats_new_subtitle">Released in the last 30 days. From TMDB, with streaming information by JustWatch.</string>
+    <string name="whats_new_menu_note">New movies and shows on each streaming service</string>
+    <string name="whats_new_shows">New Shows</string>
+    <string name="whats_new_movies">New Movies</string>
+    <string name="whats_new_series">New Series</string>
+    <string name="whats_new_season">Season %1$d</string>
+    <string name="whats_new_today">Out today</string>
+    <string name="whats_new_yesterday">Out yesterday</string>
+    <plurals name="whats_new_days_ago">
+        <item quantity="one">Out %1$d day ago</item>
+        <item quantity="other">Out %1$d days ago</item>
+    </plurals>
+    <string name="whats_new_nothing">Nothing new on %1$s in the last 30 days</string>
+    <string name="whats_new_failed">Couldn\'t load what\'s new</string>
+    <string name="whats_new_failed_why">Check that the TV is online, then try again.</string>
     <string name="update_now">Update Now</string>
     <string name="update_installing">Installing update</string>
     <string name="update_downloading_next">It installs by itself when this reaches 100%.</string>

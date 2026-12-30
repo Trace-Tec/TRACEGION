@@ -113,6 +113,7 @@ object SidebarPageMenuRequest {
 
     private val PAGE_BY_ROUTE = mapOf(
         Screen.Home.route to SideMenuPages.HOME,
+        Screen.WhatsNew.route to SideMenuPages.WHATS_NEW,
         Screen.Discover.route to SideMenuPages.DISCOVER,
         Screen.Search.route to SideMenuPages.SEARCH,
         Screen.Library.route to SideMenuPages.LIBRARY,
@@ -163,6 +164,7 @@ fun SidebarPageMenu() {
     val name = when (id) {
         SideMenuPages.YOUTUBE -> com.nuvio.tv.NUTUBE_LABEL
         SideMenuPages.MUSIC -> stringResource(R.string.music_nav_label)
+        SideMenuPages.WHATS_NEW -> stringResource(R.string.whats_new_title)
         SideMenuPages.RADIO -> stringResource(R.string.radio_nav_label)
         else -> SideMenuPages.NAMES[id] ?: id
     }

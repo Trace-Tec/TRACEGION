@@ -11,7 +11,7 @@ import com.nuvio.tv.ui.navigation.Screen
 
 /** The menu pages that have no Back handling of their own, so Back used to fall through to Home. */
 private val MENU_ON_BACK = setOf(
-    Screen.Search.route, Screen.Library.route, Screen.Discover.route, Screen.Apps.route
+    Screen.Search.route, Screen.Library.route, Screen.Discover.route, Screen.Apps.route, Screen.WhatsNew.route
 )
 
 /**

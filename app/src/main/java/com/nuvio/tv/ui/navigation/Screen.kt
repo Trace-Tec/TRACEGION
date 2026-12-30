@@ -169,6 +169,8 @@ sealed class Screen(val route: String) {
     }
     data object Search : Screen("search")
     data object Discover : Screen("discover")
+    /** What came out on the streaming services this month. */
+    data object WhatsNew : Screen("whats_new")
     data object Library : Screen("library")
     /** Its own section, kept off Home. */
     data object YouTube : Screen("youtube")

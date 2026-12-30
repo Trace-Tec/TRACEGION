@@ -2415,6 +2415,11 @@ shared helpers: `docs/HELPERS.md`.
 - `PlaybackEvents.kt`: WebhookOptions, MediaKind, PlayingItem, ChapterMarker, PlaybackEvent, PlaybackEvents
 - `PlaybackHooks.kt`: HookConfig, PlaybackHooks, validWebhook(), webhookClient(), postWebhook()
 
+## tv/core/whatsnew
+
+- `StreamingService.kt`: WhatsNewFeature, StreamingService, NewTitle, NewOnService
+- `WhatsNewRepository.kt`: WhatsNewRepository
+
 ## tv/data/local
 
 - `AddonPreferences.kt`: AddonPreferences
@@ -2581,7 +2586,7 @@ shared helpers: `docs/HELPERS.md`.
 - `SeriesGraphApi.kt`: SeriesGraphEpisodeRatingDto, SeriesGraphSeasonRatingsDto, SeriesGraphApi
 - `SkipIntroApi.kt`: IntroDbApi, IntroDbSegmentsResponse, IntroDbSegment, AniSkipApi, AniSkipResponse, AniSkipResult, AniSkipInterval, AnimeSkipApi, AnimeSkipRequest, AnimeSkipResponse, +5
 - `SupportersApi.kt`: SupportersApi
-- `TmdbApi.kt`: TmdbApi, TmdbTvSearchResponse, TmdbTvSearchResult, TmdbMovieNamesResponse, TmdbTvNamesResponse, TmdbTranslationsResponse, TmdbTranslation, TmdbTranslationData, TmdbAlternativeTitlesResponse, TmdbAlternativeTitle, +52
+- `TmdbApi.kt`: TmdbApi, TmdbWatchProvidersResponse, TmdbWatchProvider, TmdbTvSearchResponse, TmdbTvSearchResult, TmdbMovieNamesResponse, TmdbTvNamesResponse, TmdbTranslationsResponse, TmdbTranslation, TmdbTranslationData, +54
 - `TorboxApi.kt`: TorboxApi
 - `TrailerApi.kt`: TrailerApi, TrailerResponse
 - `TraktApi.kt`: TraktApi
@@ -3995,6 +4000,11 @@ shared helpers: `docs/HELPERS.md`.
 - `TmdbEntityBrowseScreen.kt`: TmdbEntityBrowseScreen()
 - `TmdbEntityBrowseUiState.kt`: TmdbEntityBrowseUiState
 - `TmdbEntityBrowseViewModel.kt`: TmdbEntityBrowseViewModel
+
+## tv/ui/screens/whatsnew
+
+- `WhatsNewScreen.kt`: WhatsNewScreen(), WhatsNewPage(), daysAgo()
+- `WhatsNewViewModel.kt`: WhatsNewState, WhatsNewViewModel
 
 ## tv/ui/theme
 

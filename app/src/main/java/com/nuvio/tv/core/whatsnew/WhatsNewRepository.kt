@@ -1,0 +1,166 @@
+package com.nuvio.tv.core.whatsnew
+
+import android.content.Context
+import com.nuvio.tv.BuildConfig
+import com.nuvio.tv.data.local.TmdbSettingsDataStore
+import com.nuvio.tv.data.remote.api.TmdbApi
+import com.nuvio.tv.data.remote.api.TmdbDiscoverResponse
+import com.nuvio.tv.data.remote.api.TmdbDiscoverResult
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
+import java.time.LocalDate
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import retrofit2.Response
+
+/**
+ * What came out on each streaming service in the last [DAYS] days, from TMDB (which has it from JustWatch), for the United
+ * States. A film counts from the day it could be watched at home, a show from its first episode or a new season's first.
+ * Kept on the TV for [KEEP_MS], so the page opens at once and TMDB is asked a few times a day at most.
+ */
+@Singleton
+class WhatsNewRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val tmdbApi: TmdbApi,
+    private val tmdbSettings: TmdbSettingsDataStore
+) {
+    private class Kept(val at: Long, val day: String, val titles: NewOnService)
+
+    private val kept = mutableMapOf<StreamingService, Kept>()
+    private val providers = mutableMapOf<String, Map<Int, String>>()
+    private val providersLock = Mutex()
+    private val asking = Semaphore(4)
+    private val folder get() = File(context.cacheDir, "whats_new")
+
+    /** What was found last time, however old, unless it is from another month. */
+    suspend fun saved(service: StreamingService): NewOnService? = withContext(Dispatchers.IO) { keptFor(service)?.titles }
+
+    suspend fun isFresh(service: StreamingService): Boolean = withContext(Dispatchers.IO) {
+        keptFor(service)?.let { System.currentTimeMillis() - it.at in 0 until KEEP_MS && it.day == LocalDate.now().toString() } == true
+    }
+
+    suspend fun load(service: StreamingService, today: LocalDate = LocalDate.now()): Result<NewOnService> = withContext(Dispatchers.IO) {
+        try {
+            val language = tmdbSettings.settings.first().language
+            val from = today.minusDays(DAYS).toString()
+            val to = today.toString()
+            val titles = coroutineScope {
+                val movies = async { movies(service, language, from, to) }
+                val shows = async { shows(service, language, from, to) }
+                NewOnService(shows.await(), movies.await())
+            }
+            keep(service, Kept(System.currentTimeMillis(), to, titles))
+            Result.success(titles)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    private suspend fun movies(service: StreamingService, language: String, from: String, to: String): List<NewTitle> {
+        val ids = service.idsIn(listed("movie")).joinToString("|")
+        return pages { page -> tmdbApi.newStreamingMovies(BuildConfig.TMDB_API_KEY, language, page, from, to, ids) }
+            .mapNotNull { it.title(series = false, date = it.releaseDate?.takeIf { d -> d in from..to }) }
+            .newestFirst()
+    }
+
+    private suspend fun shows(service: StreamingService, language: String, from: String, to: String): List<NewTitle> = coroutineScope {
+        val ids = service.idsIn(listed("tv")).joinToString("|")
+        val fresh = async { pages { page -> tmdbApi.newStreamingShows(BuildConfig.TMDB_API_KEY, language, page, ids, firstFrom = from, firstTo = to) } }
+        val airing = async { pages { page -> tmdbApi.newStreamingShows(BuildConfig.TMDB_API_KEY, language, page, ids, airFrom = from, airTo = to) } }
+        val series = fresh.await().mapNotNull { it.title(series = true, date = it.firstAirDate, season = 1) }
+        val known = series.mapTo(mutableSetOf()) { it.tmdbId }
+        // A show with an episode this month is only new if the season began this month too.
+        val seasons = airing.await().filter { it.id !in known }.map { show ->
+            async {
+                val details = asking.withPermit { ask { tmdbApi.getTvDetails(show.id, BuildConfig.TMDB_API_KEY, language) } }
+                val season = details?.seasons.orEmpty()
+                    .filter { (it.seasonNumber ?: 0) >= 2 && it.airDate.orEmpty() in from..to }
+                    .maxByOrNull { it.seasonNumber ?: 0 } ?: return@async null
+                show.title(series = true, date = season.airDate, season = season.seasonNumber ?: 0)
+            }
+        }.awaitAll().filterNotNull()
+        (series + seasons).newestFirst()
+    }
+
+    /** The best known first from TMDB, so the pages asked for hold the titles people look for. */
+    private suspend fun pages(fetch: suspend (Int) -> Response<TmdbDiscoverResponse>): List<TmdbDiscoverResult> {
+        val first = asking.withPermit { fetch(1) }
+        val body = first.body() ?: error("TMDB answered ${first.code()}")
+        val more = (2..minOf(PAGES, body.totalPages ?: 1)).flatMap { page -> asking.withPermit { ask { fetch(page) } }?.results.orEmpty() }
+        return (body.results.orEmpty() + more).distinctBy { it.id }
+    }
+
+    /** An answer the page can do without. */
+    private suspend fun <T> ask(call: suspend () -> Response<T>): T? = try {
+        call().body()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+
+    private suspend fun listed(type: String): Map<Int, String> = providersLock.withLock {
+        providers[type] ?: ask { tmdbApi.getWatchProviders(type, BuildConfig.TMDB_API_KEY) }?.results.orEmpty()
+            .mapNotNull { p -> p.name?.let { p.id to it } }.toMap()
+            .also { if (it.isNotEmpty()) providers[type] = it }
+    }
+
+    private fun TmdbDiscoverResult.title(series: Boolean, date: String?, season: Int = 0): NewTitle? {
+        val shown = (if (series) name ?: originalName else title ?: originalTitle)?.takeIf { it.isNotBlank() } ?: return null
+        val picture = backdropPath?.let { "https://image.tmdb.org/t/p/w780$it" } ?: posterPath?.let { "https://image.tmdb.org/t/p/w500$it" }
+        // Without any picture it is an entry someone has only just begun.
+        return if (picture == null) null else NewTitle(id, series, shown, picture, date?.takeIf { it.isNotBlank() }, season)
+    }
+
+    private fun List<NewTitle>.newestFirst() = sortedByDescending { it.date.orEmpty() }
+
+    private fun keptFor(service: StreamingService): Kept? = synchronized(kept) {
+        kept[service] ?: runCatching { read(File(folder, "${service.name}.json").readText()) }.getOrNull()?.also { kept[service] = it }
+    }?.takeIf { System.currentTimeMillis() - it.at in 0 until SHOW_MS }
+
+    private fun keep(service: StreamingService, now: Kept) {
+        synchronized(kept) { kept[service] = now }
+        runCatching { folder.mkdirs(); File(folder, "${service.name}.json").writeText(write(now)) }
+    }
+
+    private fun write(k: Kept): String {
+        fun list(all: List<NewTitle>) = JSONArray(all.map { t ->
+            JSONObject().put("id", t.tmdbId).put("name", t.name).put("picture", t.picture).put("date", t.date).put("season", t.season)
+        })
+        return JSONObject().put("at", k.at).put("day", k.day).put("shows", list(k.titles.shows)).put("movies", list(k.titles.movies)).toString()
+    }
+
+    private fun read(text: String): Kept {
+        val json = JSONObject(text)
+        fun list(name: String, series: Boolean): List<NewTitle> {
+            val all = json.getJSONArray(name)
+            return (0 until all.length()).map { all.getJSONObject(it) }.map { t ->
+                NewTitle(t.getInt("id"), series, t.getString("name"), t.optString("picture").ifEmpty { null }, t.optString("date").ifEmpty { null }, t.optInt("season"))
+            }
+        }
+        return Kept(json.getLong("at"), json.getString("day"), NewOnService(list("shows", true), list("movies", false)))
+    }
+
+    companion object {
+        const val DAYS = 30L
+        private const val PAGES = 2
+        private const val KEEP_MS = 6 * 60 * 60_000L
+        /** Shown while newer titles load. */
+        private const val SHOW_MS = 7 * 24 * 60 * 60_000L
+    }
+}

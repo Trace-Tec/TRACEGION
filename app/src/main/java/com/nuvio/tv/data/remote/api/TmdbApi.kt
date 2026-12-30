@@ -400,6 +400,34 @@ interface TmdbApi {
         @Query("release_date.lte") regionalReleaseLte: String? = null
     ): Response<TmdbDiscoverResponse>
 
+    /** The streaming services TMDB knows in the United States, for "movie" or "tv" (What's New). */
+    @GET("watch/providers/{type}?watch_region=US")
+    suspend fun getWatchProviders(@Path("type") type: String, @Query("api_key") apiKey: String): Response<TmdbWatchProvidersResponse>
+
+    /** Films that could first be watched at home between two days, on the services [providers] ("8|9"), not for rent or sale. */
+    @GET("discover/movie?sort_by=popularity.desc&region=US&watch_region=US&with_release_type=4%7C6&with_watch_monetization_types=flatrate%7Cfree%7Cads")
+    suspend fun newStreamingMovies(
+        @Query("api_key") apiKey: String,
+        @Query("language") language: String? = null,
+        @Query("page") page: Int = 1,
+        @Query("release_date.gte") from: String,
+        @Query("release_date.lte") to: String,
+        @Query("with_watch_providers") providers: String
+    ): Response<TmdbDiscoverResponse>
+
+    /** Shows on [providers] that began, or had an episode, between two days. No news, soaps or talk shows: those are new every day. */
+    @GET("discover/tv?sort_by=popularity.desc&watch_region=US&without_genres=10763,10766,10767&with_watch_monetization_types=flatrate%7Cfree%7Cads")
+    suspend fun newStreamingShows(
+        @Query("api_key") apiKey: String,
+        @Query("language") language: String? = null,
+        @Query("page") page: Int = 1,
+        @Query("with_watch_providers") providers: String,
+        @Query("first_air_date.gte") firstFrom: String? = null,
+        @Query("first_air_date.lte") firstTo: String? = null,
+        @Query("air_date.gte") airFrom: String? = null,
+        @Query("air_date.lte") airTo: String? = null
+    ): Response<TmdbDiscoverResponse>
+
     /** Films and shows named [query], with names and descriptions in [language]. */
     @GET("search/movie")
     suspend fun searchMoviesIn(
@@ -417,6 +445,12 @@ interface TmdbApi {
         @Query("include_adult") includeAdult: Boolean = false
     ): Response<TmdbDiscoverResponse>
 }
+
+@JsonClass(generateAdapter = true)
+data class TmdbWatchProvidersResponse(@Json(name = "results") val results: List<TmdbWatchProvider>? = null)
+
+@JsonClass(generateAdapter = true)
+data class TmdbWatchProvider(@Json(name = "provider_id") val id: Int, @Json(name = "provider_name") val name: String? = null)
 
 @JsonClass(generateAdapter = true)
 data class TmdbTvSearchResponse(
