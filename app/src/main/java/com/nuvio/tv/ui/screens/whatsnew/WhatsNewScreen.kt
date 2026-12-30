@@ -3,8 +3,6 @@ package com.nuvio.tv.ui.screens.whatsnew
 import androidx.compose.foundation.background
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -190,7 +188,6 @@ private fun ServiceTile(service: StreamingService, logo: String?, selected: Bool
         onClick,
         modifier.selectedTabFocus(selected).size(SERVICE_TILE).semantics {
             contentDescription = name
-            role = Role.Tab
             this.selected = selected
         },
         shape = shape
