@@ -364,6 +364,7 @@ internal fun LiveTvPreferences.buildSettings(p: Preferences): LiveTvSettings {
         modernFlags = p[Keys.modernFlags] ?: d.modernFlags,
         // Guide Size was replaced by Interface size: a TV that never picked an Interface size
         // keeps the size it had picked for the guide.
+        guidePictures = p[Keys.guidePictures] ?: d.guidePictures,
         modernSize = p[Keys.modernSize] ?: when (p[Keys.guideSize]?.ifBlank { null } ?: if (p[Keys.compactRows] == true) "COMPACT" else "") {
             "COMPACT" -> "compact"
             "LARGE" -> "large"

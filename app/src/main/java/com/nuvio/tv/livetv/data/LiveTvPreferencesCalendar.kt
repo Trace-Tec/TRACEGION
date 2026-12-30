@@ -181,6 +181,7 @@ internal fun LiveTvPreferences.writeSettings(p: MutablePreferences, s: LiveTvSet
     p[Keys.modernFullBar] = s.modernFullBar
     p[Keys.modernFlags] = s.modernFlags
     p[Keys.modernSize] = s.modernSize
+    p[Keys.guidePictures] = s.guidePictures
     p[Keys.audioPassthrough] = s.audioPassthrough
     p[Keys.showPosters] = s.showPosters
     p[Keys.vodMergeDuplicates] = s.vodMergeDuplicates

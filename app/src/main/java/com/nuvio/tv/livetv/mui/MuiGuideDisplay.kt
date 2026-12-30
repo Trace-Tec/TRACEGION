@@ -182,6 +182,7 @@ internal fun MuiGuideDisplayPanel(
                     { m -> SwitchTile(stringResource(R.string.mui_disp_quality), stringResource(R.string.mui_disp_quality_note), settings.showQualityBadges, m) { vm.updateSettings { it.copy(showQualityBadges = !it.showQualityBadges) } } })
             }
             MuiDisplayTab.GUIDE -> {
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_pictures), stringResource(R.string.mui_disp_pictures_note), settings.guidePictures, m) { vm.updateSettings { it.copy(guidePictures = !it.guidePictures) } } })
                 Heading(stringResource(R.string.mui_disp_info_panel))
                 Two({ m -> SwitchTile(stringResource(R.string.mui_disp_show_info), stringResource(R.string.mui_disp_show_info_note), settings.showProgramDetails, m) { vm.updateSettings { it.copy(showProgramDetails = !it.showProgramDetails) } } },
                     { m -> SwitchTile(stringResource(R.string.mui_disp_artwork), stringResource(R.string.mui_disp_artwork_note), BarPart.POSTER !in hidden, m) { flip(BarPart.POSTER) } })

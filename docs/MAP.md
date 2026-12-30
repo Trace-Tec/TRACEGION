@@ -178,6 +178,7 @@ shared helpers: `docs/HELPERS.md`.
 ## tv/core/image
 
 - `DiscoverMixArt.kt`: DiscoverMixArt
+- `LightImages.kt`: LightImages
 - `ScrollAwareDecodeLock.kt`: RemoteScroll, ScrollAwareDecodeLock
 - `SizedArtworkUrl.kt`: sizedHomeArtworkUrl()
 
@@ -594,7 +595,7 @@ shared helpers: `docs/HELPERS.md`.
 - `LiveTvViewModelCatchup.kt`: playCatchup(), startCatchup(), warnZoneUnknown(), catchupPrefersHls(), followCatchup(), catchupStartPossible(), canWatchFromStart(), vmText(), restartLabel(), watchFromStart(), +4
 - `LiveTvViewModelChannels.kt`: previewGuideChannel(), preview(), previewBackup(), backupReturn(), startPreview(), isAdultChannel(), recentForPanel(), clearRecent(), removeFromRecent(), leaveLiveTv(), +15
 - `LiveTvViewModelControls.kt`: pictureShapeOf(), setPictureShape(), sameForLists(), selectGroup(), recordQuality(), toggleReminder(), parentalEnabled(), unlockGroup(), isGroupLockSet(), setGroupLocked(), +5
-- `LiveTvViewModelDetails.kt`: posterFor(), recordingPosterFor(), details(), channelAbout(), showNames247(), channelPoster(), findInNuvio(), rememberPriority(), renameChannel(), setChannelLogo(), +2
+- `LiveTvViewModelDetails.kt`: posterFor(), guideArt(), recordingPosterFor(), details(), channelAbout(), showNames247(), channelPoster(), findInNuvio(), rememberPriority(), renameChannel(), +3
 - `LiveTvViewModelEditing.kt`: toggleFavorite(), moveFavorite(), channelsInGroup(), saveFavorites(), hideChannel(), hideGroup(), refresh(), ensureEpgLists(), releaseEpgLists(), setChannelNumber(), +29
 - `LiveTvViewModelGuide.kt`: pastShows(), guideIsPartial, menuPrograms(), unassignedChannels(), loadChannelWindow(), requestSearchChannels(), ensureGuideRange(), requestGuidePage(), searchGuideAirings(), searchUpcomingGuide(), +23
 - `LiveTvViewModelRecording.kt`: toggleScheduled(), toggleSeries(), isSeries(), toggleRecording(), showEndStopMs()
@@ -2097,7 +2098,6 @@ shared helpers: `docs/HELPERS.md`.
 - `CustomPosterFallbackInterceptor.kt`: CustomPosterFallbackInterceptor
 - `HardwareBitmapSettingInterceptor.kt`: HardwareBitmapSettingInterceptor
 - `ImageInvalidationBus.kt`: ImageInvalidationBus
-- `LightImages.kt`: LightImages
 - `PlaybackDecodeGate.kt`: PlaybackDecodeGate
 - `PlaybackImageCache.kt`: PlaybackImageCache, PlaybackImageCacheBudget
 - `RememberImageRevalidationKey.kt`: rememberImageRevalidationKey()
@@ -2959,6 +2959,7 @@ shared helpers: `docs/HELPERS.md`.
 - `MuiGamePanel.kt`: MuiGamePanelCard()
 - `MuiGuide.kt`: MuiGuide(), MuiGuideShowMenu(), GuideProgramDescription(), guideRenderWindow(), archiveRenderWindow(), guideHistoryStart(), guideRowShows(), adjacentGuideShow(), canStepLeft(), GuideLeftRepeats, +5
 - `MuiGuideDisplay.kt`: MuiDisplayTab, MuiGuideDisplayPanel()
+- `MuiGuidePictures.kt`: PICTURE_ROW_H, asPictureGuide(), pictureNameWidth(), pictureMinuteWidth(), GuidePicture, GuidePictureFace(), GuidePictureChannel()
 - `MuiHighlights.kt`: HighlightsRow()
 - `MuiKit.kt`: MuiThemeColors, Mui, MuiScale(), LocalMuiK, LocalMuiScaled, MuiTopClock(), muiScreenBackground(), muiCard(), MuiMargin, MuiTopBarHeight, +55
 - `MuiLeagueBadge.kt`: LeagueBadgeWindow, LEAGUE_MARK_FRACTION, knownLeagueBadge(), loadBadge(), GameLeagueBadge()

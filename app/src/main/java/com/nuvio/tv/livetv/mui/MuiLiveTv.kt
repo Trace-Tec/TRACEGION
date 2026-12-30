@@ -198,7 +198,6 @@ internal fun MuiLiveTvScreen(
     }
     val ui by vm.uiState.collectAsStateWithLifecycle()
     val pb by vm.playbackState.collectAsStateWithLifecycle()
-    val settings = vm.settings.collectAsStateWithLifecycle().value.let { if (com.nuvio.tv.mobile.rememberIsCompact()) it.copy(smallHeader = true) else it } // A sideways phone is short
     val user by vm.userState.collectAsStateWithLifecycle()
     val programs by vm.programs.collectAsStateWithLifecycle()
     val now by vm.now.collectAsStateWithLifecycle()
@@ -242,6 +241,10 @@ internal fun MuiLiveTvScreen(
         else -> 1
     }
     var tab by rememberSaveable { mutableIntStateOf(openingTab()) }
+    val saved = vm.settings.collectAsStateWithLifecycle().value.let { if (com.nuvio.tv.mobile.rememberIsCompact()) it.copy(smallHeader = true) else it } // A sideways phone is short
+    // The guide with pictures has no preview window: OK on a channel opens it full screen there. Channels keeps its own.
+    val phoneDevice = com.nuvio.tv.mobile.rememberIsPhoneDevice()
+    val settings = remember(saved, phoneDevice, tab) { if (tab == 1) saved.asPictureGuide(phoneDevice) else saved }
     // Right after the app starts the saved settings may not be read yet: pick the opening tab again once they are.
     var tabFromSettings by rememberSaveable { mutableStateOf(vm.settingsLoaded.value) }
     val settingsLoaded by vm.settingsLoaded.collectAsStateWithLifecycle()
@@ -582,7 +585,7 @@ internal fun MuiLiveTvScreen(
                 // Last channel: back to the one before.
                 if (first && native.keyCode == android.view.KeyEvent.KEYCODE_LAST_CHANNEL) {
                     vm.previousChannel()?.let { ch ->
-                        if (!vm.settings.value.showPreview || vm.settings.value.openFullscreenOnSelect) goFull(ch) else vm.preview(ch)
+                        if (!settings.showPreview || settings.openFullscreenOnSelect) goFull(ch) else vm.preview(ch)
                     } ?: LiveTvNotice.show(noPrevious)
                     return@onPreviewKeyEvent true
                 }

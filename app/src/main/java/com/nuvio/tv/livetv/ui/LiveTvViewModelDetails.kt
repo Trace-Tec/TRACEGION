@@ -62,6 +62,27 @@ else if (channel != null && com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChan
 }
 
 /**
+ * A wide picture for a show in the guide with pictures: the guide's own, or else the show's from your addons (its poster when
+ * there is nothing wider). [broken]: a picture that didn't load, so it isn't given again.
+ */
+suspend fun LiveTvViewModel.guideArt(channel: LiveChannel, program: EpgProgram, broken: String? = null): String? {
+    if (!settings.value.showPosters) return null
+    fixFor(program.title)?.meta?.let { m -> (m.backdropUrl)?.takeIf { it != broken }?.let { return it } }
+    // Some guides give the channel's logo as every show's picture: that is already at the start of the row.
+    program.icon?.takeIf { it.isNotBlank() && it != channel.logo && it != broken }?.let { return it }
+    if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSports(channel, program)) return null
+    if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(channel, program)) {
+        return channelAbout(channel, program.title, urgent = false)?.backdropUrl
+    }
+    val full = details(channel.key, program)
+    return posterResolver.artFor(
+        program.title,
+        com.nuvio.tv.livetv.data.LiveTvPosterResolver.typeHint(full, channel),
+        com.nuvio.tv.livetv.data.LiveTvPosterResolver.Clues(year = full.year, people = full.people, description = full.description),
+    )
+}
+
+/**
  * The poster for a recording playing here, found the way Recordings finds it: from the
  * recording's own title, description and episode (not as a channel with no guide), and
  * none for sports (the channel's logo, as in Recordings).

@@ -43,6 +43,8 @@
     <string name="mui_disp_artwork_note">Turn off for a larger preview</string>
     <string name="mui_disp_poster">Poster</string>
     <string name="mui_disp_poster_note">Off: channel logo</string>
+    <string name="mui_disp_pictures">Pictures in the Guide</string>
+    <string name="mui_disp_pictures_note">Each show filled with its picture, with big logos and titles. Replaces the info panel and preview</string>
     <string name="mui_disp_smaller_top">Smaller top</string>
     <string name="mui_disp_smaller_top_note">One-line info panel</string>
     <string name="mui_disp_parts">Info panel parts</string>

@@ -288,6 +288,51 @@ class LiveTvPosterResolver @Inject constructor(
         return runCatching { job.await() }.getOrNull()
     }
 
+    /** The guide with pictures fills a screen of shows: a few at once, none of them in the highlighted show's way. */
+    private val artPermits = kotlinx.coroutines.sync.Semaphore(3)
+
+    /**
+     * A wide picture (backdrop) for a show, or its poster when there is none, found and remembered as [posterFor] does. Runs as part
+     * of the caller, so a block scrolled off the screen stops asking.
+     */
+    suspend fun artFor(programTitle: String, hint: TypeHint?, cluesIn: Clues): String? {
+        if (LiveTvRepository.isPlaceholderTitle(programTitle) || isGenericName(programTitle)) return null
+        val clues = if (cluesIn.year == null) LiveTvSearchBridge.yearInTitle(programTitle)?.let { cluesIn.copy(year = it) } ?: cluesIn else cluesIn
+        val query = LiveTvSearchBridge.cleanTitle(programTitle).ifBlank { programTitle.trim() }
+        if (query.length < 2) return null
+        val key = "art|" + normalize(query) + "|" + (hint?.kind ?: "any") + "|" + (clues.year ?: "") +
+            (if (hint?.kind != Kind.SERIES) descriptionKey(clues.description) else "")
+        cache[key]?.let { return it.poster }
+        withContext(kotlinx.coroutines.Dispatchers.IO) { store.get(key) }?.let { saved ->
+            return saved.ifEmpty { null }.also { cache[key] = Result(it) }
+        }
+        return artPermits.withPermit {
+            // The same show on the row above may have found it while this one waited.
+            cache[key]?.let { return@withPermit it.poster }
+            if (System.currentTimeMillis() < pausedUntil) return@withPermit null
+            val attempt = Attempt()
+            val shows = (showNameCandidates(programTitle, null) + listOfNotNull(colonShowName(programTitle, hint)))
+                .distinctBy { normalize(it) }.filter { normalize(it) != normalize(query) }.take(1)
+            var art: String? = null
+            for (q in if (hint?.kind == Kind.SERIES) shows + query else listOf(query) + shows) {
+                val hit = try {
+                    lookup(q, hint, if (q == query) clues else clues.copy(year = null), attempt)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                }
+                art = hit?.let { wideArt(it.meta) }
+                if (art != null) break
+            }
+            if (art != null || attempt.reached) {
+                cache[key] = Result(art)
+                withContext(kotlinx.coroutines.Dispatchers.IO) { store.put(key, art) }
+            }
+            art
+        }
+    }
+
     private suspend fun resolve(programTitle: String, query: String, hint: TypeHint?, clues: Clues, key: String): String? {
         cache[key]?.let { return it.poster }
         if (System.currentTimeMillis() < pausedUntil) return null
@@ -755,6 +800,17 @@ class LiveTvPosterResolver @Inject constructor(
     companion object {
         /** Catalogs searched per kind (movies / series) for one title. */
         private const val MAX_CATALOGS = 3
+
+        /** The widest picture a title has, in a copy small enough for a block in the guide. A search result often leaves the backdrop out. */
+        internal fun wideArt(meta: MetaPreview): String? {
+            val wide = meta.background?.takeIf { it.isNotBlank() } ?: meta.landscapePoster?.takeIf { it.isNotBlank() }
+            val imdb = (meta.imdbId ?: meta.id).takeIf { IMDB_ID.matches(it) }
+            return wide?.replace("/t/p/original/", "/t/p/w780/")
+                ?: imdb?.let { "https://images.metahub.space/background/medium/$it/img" }
+                ?: meta.poster?.takeIf { it.isNotBlank() }
+        }
+
+        private val IMDB_ID = Regex("""tt\d{5,}""")
         private val YEAR_PATTERN = Regex("""(19|20)\d{2}""")
         private val NON_WORD_PATTERN = Regex("""[^a-z0-9]+""")
 

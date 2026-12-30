@@ -77,6 +77,7 @@ private fun numberSlot(s: LiveTvSettings, marks: GuideNameMarks): Dp {
 /** The column's width: only what is switched on, and what this list has. [guideW] is the whole guide's width. */
 @Composable
 internal fun guideNameWidth(s: LiveTvSettings, marks: GuideNameMarks, guideW: Dp): Dp {
+    if (s.guidePictures) return pictureNameWidth(guideW)
     val detailed = s.showChannelNames && s.detailedGuideRows
     val ends = 30.dp + // padding
         (if (marks.star) 22.dp else 0.dp) +
@@ -111,6 +112,7 @@ internal fun GuideNameCell(
     playing: Boolean = false,
     quality: String? = null,
 ) {
+    if (s.guidePictures) return GuidePictureChannel(ch, s, rowSel, nameW, focused, favorite, playing)
     val nameColor = if (rowSel) Mui.Text else Mui.Text.copy(alpha = 0.86f)
     val accent = Mui.accent
     Row(

@@ -762,6 +762,8 @@ data class LiveTvSettings(
     val modernFlags: Boolean = true,
     /** Modern Interface size for Live TV and Sports: "compact", "default", "large", "xlarge", "huge" or "max". */
     val modernSize: String = "xlarge",
+    /** The guide's shows as blocks filled with their own picture, with big logos and titles; off: the plain grid with its info panel. */
+    val guidePictures: Boolean = true,
     /** Send Dolby / DTS audio untouched to the TV or speaker (off: the app decodes it). */
     val audioPassthrough: Boolean = true,
     /** Show posters for what's on; off: just the channel logo (no poster lookups at all). */

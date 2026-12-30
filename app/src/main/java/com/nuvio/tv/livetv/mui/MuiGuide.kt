@@ -205,7 +205,11 @@ internal fun MuiGuide(
     /** Hold OK on a playlist heading in the group list: that playlist's menu. */
     onPlaylistMenu: (String) -> Unit = {},
 ) {
-    val settings by vm.settings.collectAsState()
+    val saved = vm.settings.collectAsState().value
+    val phone = com.nuvio.tv.mobile.rememberIsPhoneDevice()
+    val settings = remember(saved, phone) { saved.asPictureGuide(phone) }
+    val pictures = settings.guidePictures
+    val rowH = if (pictures) PICTURE_ROW_H else ROW_H
     val okChannel: (LiveChannel) -> Unit = onChannelOk ?: onWatch
     val replayUnavailable = stringResource(R.string.mui_guide_replay_unavailable)
     // The guide fits whatever room it gets: the channel column is about a quarter of the width and the
@@ -221,7 +225,7 @@ internal fun MuiGuide(
     val favoriteKeys = remember(favoriteList) { favoriteList.toHashSet() }
     val marks = remember(channels, favoriteKeys) { GuideNameMarks.of(channels, favoriteKeys) }
     val nameW = guideNameWidth(settings, marks, wDp)
-    val ppm = if (wDp > 0.dp) ((wDp - nameW) / 195f).coerceIn(3.4.dp, 6.5.dp) else PPM
+    val ppm = if (wDp > 0.dp && pictures) pictureMinuteWidth(wDp - nameW) else if (wDp > 0.dp) ((wDp - nameW) / 195f).coerceIn(3.4.dp, 6.5.dp) else PPM
     // The current day opens around now. Other days open at local midnight, including DST changes.
     val zone = ZoneId.systemDefault()
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
@@ -248,7 +252,7 @@ internal fun MuiGuide(
     // Let LazyColumn use idle frame time to prepare nearby rows, including one for a
     // reversal. The cache is bounded in rows regardless of the size of the playlist.
     val listState = rememberLazyListState(
-        cacheWindow = remember { LazyLayoutCacheWindow(ahead = ROW_H * GUIDE_STEP_ROWS, behind = ROW_H) },
+        cacheWindow = remember(rowH) { LazyLayoutCacheWindow(ahead = if (pictures) rowH else rowH * GUIDE_STEP_ROWS, behind = rowH) },
     )
     var selected by remember { mutableStateOf<Pair<LiveChannel, EpgProgram?>?>(null) }
     // The group list on the left is showing (see openGroups below).
@@ -886,7 +890,7 @@ internal fun MuiGuide(
                                     ) { MuiText(label, size = 13, weight = FontWeight.Bold, color = Mui.Text) }
                                 } else if (now !in windowStart until windowEnd || kotlin.math.abs((x - nowX).value) > 68f) { // clear of the red clock
                                     MuiText(
-                                        label, size = 15, color = Mui.Dim, weight = FontWeight.SemiBold,
+                                        label, size = if (pictures) 18 else 15, color = if (pictures) Mui.Text else Mui.Dim, weight = FontWeight.SemiBold, strong = pictures,
                                         modifier = mark.padding(bottom = 8.dp),
                                     )
                                 }
@@ -896,8 +900,8 @@ internal fun MuiGuide(
                     ticks()
                     if (now in windowStart until windowEnd) Box(
                         Modifier.align(Alignment.BottomStart).offset(x = nowX - 28.dp).hiddenPastEdge(nowX).padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
-                            .background(Mui.Live).padding(horizontal = 10.dp, vertical = 2.dp)
-                    ) { MuiText(formatClock(now, use24h), size = 15, weight = FontWeight.Bold, color = Color.White) }
+                            .background(if (pictures) Mui.accent else Mui.Live).padding(horizontal = 10.dp, vertical = 2.dp)
+                    ) { MuiText(formatClock(now, use24h), size = if (pictures) 18 else 15, weight = FontWeight.Bold, strong = pictures, color = if (pictures) Mui.onAccent else Color.White) }
                 }
             }
         }
@@ -1085,7 +1089,7 @@ internal fun MuiGuide(
                             selected?.first?.key == ch.key
                         }
                     }
-                    Row(Modifier.fillMaxWidth().height(ROW_H)) {
+                    Row(Modifier.fillMaxWidth().height(rowH)) {
                         if (settings.browseByChannelName) {
                             // Browse by channel name: the name takes the highlight; OK plays the channel, Right goes to its shows.
                             MuiFocusBox(
@@ -1206,6 +1210,7 @@ internal fun MuiGuide(
                                         replay = replay,
                                         requester = reqFor(cellKey(ch, p)), scrollPx = { hScroll.value },
                                         moving = { holdingLeft },
+                                        picture = if (pictures) GuidePicture(vm, ch, p, now) else null,
                                         onFocus = {
                                             onName = false
                                             onChannelFocus(ch.key)
@@ -1238,7 +1243,8 @@ internal fun MuiGuide(
             if (settings.showNowLine) Canvas(Modifier.fillMaxSize()) {
                 val x = nameWPx + (now - windowStart) / 60_000f * ppmPx - hScroll.value
                 if (x >= nameWPx && x <= size.width) {
-                    drawRect(Mui.Live, Offset(x - 1.dp.toPx(), 0f), Size(2.dp.toPx(), size.height))
+                    val line = (if (pictures) 3.dp else 2.dp).toPx()
+                    drawRect(if (pictures) Mui.accent else Mui.Live, Offset(x - line / 2f, 0f), Size(line, size.height))
                 }
             }
         }
@@ -1609,6 +1615,8 @@ private fun GuideCell(
     onOk: () -> Unit,
     onLong: () -> Unit,
     onFocusChange: ((Boolean) -> Unit)? = null,
+    /** The guide with pictures: what fills the block instead of the plain cell. */
+    picture: GuidePicture? = null,
 ) {
     MuiFocusBox(
         Modifier.offset(x = x).width(w).fillMaxHeight().padding(vertical = 4.dp, horizontal = 3.dp),
@@ -1624,6 +1632,10 @@ private fun GuideCell(
     ) { focused ->
         // The outer focusable box keeps its exact width and position, including during fast-forward.
         if (!render && !focused) return@MuiFocusBox
+        if (picture != null) {
+            GuidePictureFace(picture, x, w, title, times, live, past, progress, replay, liveTag, newTag, focused, moving, scrollPx)
+            return@MuiFocusBox
+        }
         val accent = Mui.accent
         val fill = if (focused) Mui.Focus else if (live) accent.copy(alpha = 0.14f) else Mui.Sheer
         // Only the highlight and progress bars touch the edge. A rounded background

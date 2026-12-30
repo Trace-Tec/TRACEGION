@@ -253,6 +253,7 @@ class LiveTvPreferences @Inject internal constructor(
         val modernFullBar = stringPreferencesKey("modern_full_bar")
         val modernFlags = booleanPreferencesKey("modern_flags")
         val modernSize = stringPreferencesKey("modern_size")
+        val guidePictures = booleanPreferencesKey("guide_pictures")
         val audioPassthrough = booleanPreferencesKey("audio_passthrough")
         val showPosters = booleanPreferencesKey("show_posters")
         val vodMergeDuplicates = booleanPreferencesKey("vod_merge_duplicates")

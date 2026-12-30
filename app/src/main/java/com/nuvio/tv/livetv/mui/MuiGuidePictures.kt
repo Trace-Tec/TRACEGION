@@ -1,0 +1,296 @@
+package com.nuvio.tv.livetv.mui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceIn
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import com.nuvio.tv.R
+import com.nuvio.tv.livetv.model.EpgProgram
+import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.model.LiveTvSettings
+import com.nuvio.tv.livetv.ui.LiveTvViewModel
+import com.nuvio.tv.livetv.ui.guideArt
+import com.nuvio.tv.ui.components.pageCardShape
+import kotlinx.coroutines.delay
+
+/*
+ * The guide with pictures (Guide tools › Display › Pictures in the Guide): every show is a block filled with its own
+ * picture, with the title and time in big letters over it, and the channel's logo large at the start of the row. It has no
+ * info panel or preview window: the block itself says what is on, so there is room for tall rows.
+ *
+ * Light enough for a small TV stick: only the blocks on screen ask for a picture, one small copy each, and nothing here moves.
+ */
+
+internal val PICTURE_ROW_H = 108.dp
+private val PICTURE_NAME_W = 156.dp
+
+/** What the time axis shows across: two hours, so a half-hour show has room for its name. */
+private const val PICTURE_MINUTES = 120f
+
+/** The picture is this wide at most, at the start of the block: stretched over a three-hour film only a sliver of it would show. */
+private val PICTURE_W = 480.dp
+
+/** The size it is loaded at, whatever the block's: one copy a show, small enough for a stick with 1 GB. */
+private const val PICTURE_PX_W = 480
+private const val PICTURE_PX_H = 270
+
+/** Moving quickly through the channels asks for nothing: a picture is looked for once its block has stayed this long. */
+private const val PICTURE_WAIT_MS = 220L
+
+/** With pictures on, the parts the blocks take over are off in the guide. The saved settings stay as they are. */
+internal fun LiveTvSettings.asPictureGuide(phone: Boolean): LiveTvSettings =
+    if (!guidePictures) this
+    else if (phone) copy(guidePictures = false)
+    else copy(showPreview = false, showProgramDetails = false, showProgramTimes = true)
+
+internal fun pictureNameWidth(guideW: Dp): Dp = if (guideW <= 0.dp) PICTURE_NAME_W else (guideW * 0.2f).coerceIn(112.dp, PICTURE_NAME_W)
+
+internal fun pictureMinuteWidth(room: Dp): Dp = (room / PICTURE_MINUTES).coerceIn(4.dp, 9.dp)
+
+/** What a block needs besides its title and times. */
+internal class GuidePicture(val vm: LiveTvViewModel, val channel: LiveChannel, val program: EpgProgram, val now: Long)
+
+@Composable
+internal fun GuidePictureFace(
+    of: GuidePicture,
+    x: Dp,
+    w: Dp,
+    title: String,
+    times: String?,
+    live: Boolean,
+    past: Boolean,
+    progress: Float,
+    replay: Boolean,
+    liveTag: Boolean,
+    newTag: Boolean,
+    focused: Boolean,
+    moving: () -> Boolean,
+    scrollPx: () -> Int,
+) {
+    val accent = Mui.accent
+    val shape = pageCardShape(14.dp)
+    // On now stands out from what comes later, and what is over steps back.
+    val ground = (if (live) accent.copy(alpha = 0.16f) else Mui.Sheer).compositeOver(Mui.Bg)
+    Box(
+        Modifier.fillMaxSize().clip(shape).background(ground)
+            .drawWithContent {
+                drawContent()
+                if (live && progress > 0f) {
+                    val h = 5.dp.toPx()
+                    drawRect(Mui.Text.copy(alpha = 0.22f), Offset(0f, size.height - h), Size(size.width, h))
+                    drawRect(accent, Offset(0f, size.height - h), Size(size.width * progress.coerceIn(0f, 1f), h))
+                }
+                if (focused) {
+                    val line = 4.dp.toPx()
+                    drawOutlineOf(shape, accent, line)
+                }
+            },
+    ) {
+        // A show under way starts left of the screen: its picture and words keep to the part you can see.
+        Box(
+            Modifier.layout { measurable, constraints ->
+                val room = (constraints.maxWidth - 72.dp.roundToPx()).coerceAtLeast(0)
+                val shift = (scrollPx() - x.roundToPx()).coerceIn(0, room)
+                val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = constraints.maxWidth - shift))
+                layout(constraints.maxWidth, placeable.height) { placeable.placeRelative(shift, 0) }
+            },
+        ) {
+            GuideShowPicture(of, ground, live, past, focused)
+            // Too narrow for words (a few minutes): the picture alone.
+            if (w >= 56.dp) GuidePictureWords(of, w, title, times, live, past, replay, liveTag, newTag, focused, moving)
+        }
+    }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawOutlineOf(shape: androidx.compose.ui.graphics.Shape, color: Color, line: Float) {
+    // Twice as wide, half of it cut off by the block's own edge: the line follows the corners exactly.
+    when (val o = shape.createOutline(size, layoutDirection, this)) {
+        is androidx.compose.ui.graphics.Outline.Rounded -> drawRoundRect(color, cornerRadius = o.roundRect.topLeftCornerRadius, style = Stroke(line * 2f))
+        else -> drawRoundRect(color, cornerRadius = CornerRadius.Zero, style = Stroke(line * 2f))
+    }
+}
+
+@Composable
+private fun GuideShowPicture(of: GuidePicture, ground: Color, live: Boolean, past: Boolean, focused: Boolean) {
+    val (channel, program) = of.channel to of.program
+    // The guide's own picture didn't load: the show's from your addons is looked for instead.
+    var broken by remember(channel.key, program.startMs) { mutableStateOf<String?>(null) }
+    val art by produceState(GuideArtSeen.of(channel, program), channel.key, program.startMs, program.title, broken) {
+        if (broken == null && value != null) return@produceState
+        delay(PICTURE_WAIT_MS)
+        value = of.vm.guideArt(channel, program, broken)?.takeIf { it != broken }
+        GuideArtSeen.keep(channel, program, value)
+    }
+    val url = art ?: return
+    val context = LocalContext.current
+    val request = remember(url) { ImageRequest.Builder(context).data(url).size(PICTURE_PX_W, PICTURE_PX_H).build() }
+    // Dark under the words, clear at the picture's middle, and gone into the block at its end.
+    val dim = if (focused) 0f else if (live) 0.08f else if (past) 0.62f else 0.42f
+    AsyncImage(
+        model = request,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        alignment = PICTURE_FACES,
+        onError = { if (broken == null) broken = url },
+        modifier = Modifier.fillMaxHeight()
+            .layout { measurable, constraints ->
+                val wide = minOf(constraints.maxWidth, PICTURE_W.roundToPx())
+                val placeable = measurable.measure(constraints.copy(minWidth = wide, maxWidth = wide))
+                layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+            }
+            .drawWithCache {
+                val ends = size.width >= PICTURE_W.toPx() - 1f
+                val shade = Brush.horizontalGradient(
+                    0f to ground.copy(alpha = 0.9f), 0.45f to ground.copy(alpha = 0.62f), 0.78f to ground.copy(alpha = 0.18f),
+                    1f to ground.copy(alpha = if (ends) 1f else 0.1f),
+                )
+                onDrawWithContent {
+                    drawContent()
+                    drawRect(shade)
+                    if (dim > 0f) drawRect(ground, alpha = dim)
+                }
+            },
+    )
+}
+
+/** Faces are in the upper part of a picture: a wide, low block shows that part. */
+private val PICTURE_FACES = BiasAlignment(0f, -0.45f)
+
+@Composable
+private fun GuidePictureWords(
+    of: GuidePicture,
+    w: Dp,
+    title: String,
+    times: String?,
+    live: Boolean,
+    past: Boolean,
+    replay: Boolean,
+    liveTag: Boolean,
+    newTag: Boolean,
+    focused: Boolean,
+    moving: () -> Boolean,
+) {
+    val narrow = w < 170.dp
+    val twoLines = w < 330.dp
+    val quiet = if (past && !focused) Mui.Dim else Mui.Text
+    val slide = focused && !moving()
+    Column(
+        Modifier.fillMaxSize().padding(start = if (narrow) 10.dp else 16.dp, end = 10.dp, bottom = 3.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (replay) Icon(Icons.Filled.Replay, null, tint = if (focused) Mui.accent else Mui.Dim, modifier = Modifier.padding(end = 6.dp).size(18.dp))
+            MuiText(
+                title, size = if (narrow) 18 else 25, strong = true, weight = FontWeight.Bold, color = quiet,
+                maxLines = if (twoLines) 2 else 1, marquee = slide && !twoLines, modifier = Modifier.weight(1f, fill = false),
+            )
+            if (!twoLines) Tags(liveTag, newTag)
+        }
+        if (times != null) MuiText(times, size = if (narrow) 14 else 18, weight = FontWeight.SemiBold, color = quiet.copy(alpha = 0.88f))
+        // Under the highlight the show says what it is about; the others say what is left of them, or what kind they are.
+        if (!twoLines) {
+            val line = if (focused) about(of) else null
+            val left = if (live) stringResource(R.string.mpb_min_left, ((of.program.stopMs - of.now) / 60_000L).coerceAtLeast(0).toInt()) else null
+            val kind = of.program.category?.takeIf { it.isNotBlank() }
+            val under = line ?: listOfNotNull(left, kind).joinToString(" · ")
+            if (under.isNotBlank()) MuiText(under, size = 16, color = if (left != null && line == null) Mui.accent else quiet.copy(alpha = 0.78f), marquee = slide)
+        }
+    }
+}
+
+@Composable
+private fun Tags(live: Boolean, new: Boolean) {
+    if (live) GuideTitleTag(stringResource(R.string.home_hero_live), Mui.Live)
+    if (new) GuideTitleTag(stringResource(R.string.iptv_panel_new), Mui.accent)
+}
+
+@Composable
+private fun about(of: GuidePicture): String? =
+    rememberMuiShowInfo(of.vm, of.channel, of.program, pauseMs = 350L).description?.replace('\n', ' ')?.trim()?.takeIf { it.isNotEmpty() }
+
+/** The channel at the start of its row: the logo as large as the row allows, or its name in big letters when it has none. */
+@Composable
+internal fun GuidePictureChannel(ch: LiveChannel, s: LiveTvSettings, rowSel: Boolean, nameW: Dp, focused: Boolean, favorite: Boolean, playing: Boolean) {
+    val accent = Mui.accent
+    Column(
+        Modifier.width(nameW).fillMaxHeight().padding(top = 4.dp, bottom = 4.dp, end = 8.dp)
+            .clip(pageCardShape(14.dp))
+            .background(if (focused) Mui.Focus else if (rowSel) Mui.Raised else Mui.Sheer)
+            .drawBehind {
+                if (focused || rowSel) drawRect(accent, Offset.Zero, Size(5.dp.toPx(), size.height))
+                if (playing && s.markPlayingChannel && !focused) drawRoundRect(
+                    accent, style = Stroke(4.dp.toPx()), cornerRadius = CornerRadius(14.dp.toPx(), 14.dp.toPx()),
+                )
+            }
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        val logo = s.showChannelLogos && !ch.logo.isNullOrBlank()
+        if (logo) {
+            val h = 64.dp
+            MuiLogo(ch.logo, h, wide = ((nameW - 26.dp) / h).coerceAtLeast(1.01f), name = ch.name)
+        } else MuiText(ch.name, size = 18, strong = true, maxLines = if (s.showChannelNumbers) 2 else 3, align = TextAlign.Center)
+        if (s.showChannelNumbers || favorite) Row(verticalAlignment = Alignment.CenterVertically) {
+            if (s.showChannelNumbers) MuiText("${ch.number}", size = 15, color = Mui.Dim)
+            if (favorite) Icon(Icons.Filled.Star, null, tint = Mui.Star, modifier = Modifier.padding(start = 5.dp).size(14.dp))
+        }
+    }
+}
+
+/** The pictures found this session, so a block that comes back on screen has its picture in its first frame. */
+private object GuideArtSeen {
+    private const val MOST = 400
+    private val seen = object : LinkedHashMap<String, String>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > MOST
+    }
+
+    private fun key(ch: LiveChannel, p: EpgProgram) = ch.key + "|" + p.startMs + "|" + p.title
+
+    fun of(ch: LiveChannel, p: EpgProgram): String? = seen[key(ch, p)]
+
+    fun keep(ch: LiveChannel, p: EpgProgram, url: String?) {
+        if (url != null) seen[key(ch, p)] = url else seen.remove(key(ch, p))
+    }
+}
