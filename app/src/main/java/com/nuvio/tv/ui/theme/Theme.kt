@@ -5,7 +5,9 @@ import com.nuvio.tv.mobile.mobileSemanticTap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import com.nuvio.tv.core.performance.PerformanceMode
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -105,11 +107,12 @@ fun NuvioTheme(
     content: @Composable () -> Unit
 ) {
     val palette = remember(appTheme, customThemeColors) { ThemeColors.getColorPalette(appTheme, customThemeColors) }
-    val launcherColors = remember(palette, amoledMode, amoledSurfacesMode, launcherSkin) {
-        SkinColors(palette, amoledMode, amoledSurfacesMode, NuvioSkins.of(launcherSkin, palette))
+    val light = PerformanceMode.active.collectAsState().value
+    val launcherColors = remember(palette, amoledMode, amoledSurfacesMode, launcherSkin, light) {
+        SkinColors(palette, amoledMode, amoledSurfacesMode, NuvioSkins.of(launcherSkin, palette, light))
     }
-    val settingsColors = remember(palette, amoledMode, amoledSurfacesMode, settingsSkin) {
-        SkinColors(palette, amoledMode, amoledSurfacesMode, NuvioSkins.of(settingsSkin, palette))
+    val settingsColors = remember(palette, amoledMode, amoledSurfacesMode, settingsSkin, light) {
+        SkinColors(palette, amoledMode, amoledSurfacesMode, NuvioSkins.of(settingsSkin, palette, light))
     }
     val typography = buildNuvioTypography(getFontFamily(appFont))
 

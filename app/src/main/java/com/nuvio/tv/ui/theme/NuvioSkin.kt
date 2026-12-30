@@ -198,6 +198,23 @@ data class SkinSpec(
     val parts: SkinParts = SkinParts()
 )
 
+/**
+ * The same theme for a slow box (Performance Mode): the same colours and shapes, painted flat. No light in the page or on
+ * the panels, no glow, nothing blurred, so the graphics chip has far less to draw in every frame.
+ */
+internal fun SkinSpec.light(): SkinSpec {
+    fun SkinPaint.flat() = SkinPaint(stops.last().second)
+    return copy(
+        panel = panel?.run {
+            copy(fill = fill.flat(), fillOverFrost = fillOverFrost.flat(), fillResting = fillResting.flat(), fillInPage = fillInPage.flat(),
+                rim = if (rim.stops.size > 1) SkinPaint(border) else rim, sheen = null, frost = false)
+        },
+        glow = false,
+        litPages = false,
+        pageLight = null
+    )
+}
+
 object NuvioSkins {
     /** Every theme's values. */
     fun spec(id: AppSkin): SkinSpec = when (id) {
@@ -210,9 +227,11 @@ object NuvioSkins {
 
     fun classic(palette: ThemeColorPalette) = of(AppSkin.CLASSIC, palette)
 
-    fun of(choice: ThemeChoice, base: ThemeColorPalette): NuvioSkin = when (choice) {
-        is MyTheme -> resolve(AppSkin.CLASSIC, choice.theme.spec, base, checked = true)
-        else -> of(choice as? AppSkin ?: AppSkin.CLASSIC, base)
+    /** [light]: as Performance Mode draws it, see [SkinSpec.light]. */
+    fun of(choice: ThemeChoice, base: ThemeColorPalette, light: Boolean = false): NuvioSkin {
+        val id = if (choice is MyTheme) AppSkin.CLASSIC else choice as? AppSkin ?: AppSkin.CLASSIC
+        val spec = if (choice is MyTheme) choice.theme.spec else spec(id)
+        return resolve(id, if (light) spec.light() else spec, base, checked = choice is MyTheme)
     }
 
     /** [spec] worked out for one colour theme. [checked]: someone else's theme, whose colours are moved until they can be read. */

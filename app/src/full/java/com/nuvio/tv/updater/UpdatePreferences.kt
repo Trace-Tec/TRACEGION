@@ -83,11 +83,12 @@ class UpdatePreferences @Inject constructor(
     }
 
     /**
-     * Whether updates the user installs carry dex metadata, or go through the system installer screen instead. Off by
-     * default: an optimized install closes the app with nothing on screen for up to a minute, which reads as a crash.
+     * Whether updates the user installs carry dex metadata, or go through the system installer screen instead. On by
+     * default: without it Android runs the new version slowly for its first day. The app closes for up to a minute while
+     * it installs, and says so first.
      */
     val optimizeDuringInstall: Flow<Boolean> = dataStore.data.map { prefs ->
-        prefs[optimizeDuringInstallKey] ?: false
+        prefs[optimizeDuringInstallKey] ?: true
     }
 
     /** Whether the user confirmed the notice before an optimized install since the setting was last turned on. */

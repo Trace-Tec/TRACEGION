@@ -558,6 +558,7 @@ to change a line, change the KDoc.
   - `SkinNavSpec`
   - `SkinPagesSpec`
   - `SkinSpec`: A theme as plain values.
+  - `light()`: The same theme for a slow box (Performance Mode): the same colours and shapes, painted flat.
   - `NuvioSkins`
 - `PrimitiveTokens.kt`
   - `NuvioPrimitives`

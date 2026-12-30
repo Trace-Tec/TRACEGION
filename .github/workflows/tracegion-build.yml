@@ -70,31 +70,30 @@ jobs:
             echo "NUVIO_RELEASE_STORE_PASSWORD=$PASSWORD"
           } >> "$GITHUB_ENV"
 
-      # Packing the APK ran out of 6 GB once, and the compiler needs its full 8 GB (gradle.properties). Together that is
-      # more than the machine has, so: swap, then compile, hand the memory back, then pack with a bigger heap.
+      # The release build, as Nuvio Launcher's own release.yml makes it: R8 makes the code smaller and faster, and the
+      # developer's checks are out. A debug build stutters on a TV. R8 needs the memory, so: swap, and the compiler first.
       - name: More memory
         run: |
           sudo fallocate -l 10G /swap-tracegion && sudo chmod 600 /swap-tracegion
           sudo mkswap /swap-tracegion && sudo swapon /swap-tracegion
           free -h
 
-      - name: Compile
-        run: |
-          ./gradlew --console=plain --build-cache --stacktrace -PlivetvBuildNumber=${{ github.run_number }} -PlivetvVersionName="$VERSION" -PlivetvUpdateRepo="$GITHUB_REPOSITORY" \
-            :app:compileFullDebugKotlin
-          ./gradlew --stop
-          pkill -f KotlinCompileDaemon || true
-
       - name: Build
+        timeout-minutes: 100
+        env:
+          # Nuvio One's build refuses a release missing any of its keys; ours does not hold them all.
+          ALLOW_MISSING_RELEASE_KEYS: 'true'
         run: |
-          pack() {
-            ./gradlew --console=plain --build-cache --stacktrace --no-daemon --max-workers="$1" \
+          build() {
+            ./gradlew --console=plain "$@" --stacktrace --no-daemon --build-cache \
               -Dorg.gradle.jvmargs="-Xmx11g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" \
-              -PlivetvBuildNumber=${{ github.run_number }} -PlivetvVersionName="$VERSION" -PlivetvUpdateRepo="$GITHUB_REPOSITORY" :app:assembleFullDebug
+              -Pkotlin.compiler.execution.strategy=in-process \
+              -PlivetvBuildNumber=${{ github.run_number }} -PlivetvVersionName="$VERSION" -PlivetvUpdateRepo="$GITHUB_REPOSITORY"
           }
-          pack 2 || pack 1 # a second try does only what is left
+          build --max-workers=2 :app:transformFullReleaseClassesWithAsm :app:mergeFullReleaseJavaResource :app:lintVitalFullRelease
+          build --max-workers=1 :app:assembleFullRelease
 
-      - run: mv app/build/outputs/apk/full/debug/app-full-universal-debug.apk tracegion-launcher.apk
+      - run: mv app/build/outputs/apk/full/release/app-full-universal-release.apk tracegion-launcher.apk
 
       - uses: actions/upload-artifact@v7
         with:

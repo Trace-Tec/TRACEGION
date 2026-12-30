@@ -612,7 +612,7 @@
     <string name="launcher_settings_section_clock_weather_desc">What shows at the top of Home and in what order, and the clock and weather there and in Ambient Mode.</string>
     <string name="launcher_settings_section_now_playing_desc">What Home shows while something is playing.</string>
     <string name="performance_mode">Performance Mode</string>
-    <string name="performance_mode_desc">Makes Nuvio lighter on slower boxes: no blur, expanding posters, trailers on Home or moving artwork, smaller backdrops, and updates wait while you browse. Your own settings come back when it is off.</string>
+    <string name="performance_mode_desc">Makes the launcher lighter on slower boxes: no blur, glow or glass shine, expanding posters, trailers on Home or moving artwork, smaller backdrops, and updates wait while you browse. Your own settings come back when it is off.</string>
     <string name="performance_mode_automatic">Automatic</string>
     <string name="performance_mode_automatic_desc">On for boxes with 2 GB of memory or less, or when Home keeps stuttering.</string>
     <string name="performance_mode_automatic_on">Automatic (On)</string>

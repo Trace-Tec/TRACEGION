@@ -116,4 +116,17 @@ class NuvioSkinTest {
             assertEquals("$id accent", picked.secondary, checked.secondary)
         }
     }
+
+    @Test
+    fun `performance mode paints a theme flat and keeps its colours`() {
+        val full = NuvioSkins.of(AppSkin.GLASS, ThemeColors.Ocean)
+        val light = NuvioSkins.of(AppSkin.GLASS, ThemeColors.Ocean, light = true)
+        assertEquals(full.palette, light.palette)
+        assertEquals(null, light.panel?.sheen)
+        assertEquals(null, light.pageLight)
+        assertEquals(false, light.glow || light.litPages || light.panel!!.frost)
+        listOf(light.panel!!.fill, light.panel!!.fillResting, light.panel!!.fillInPage, light.panel!!.rim).forEach {
+            assertEquals(true, it is androidx.compose.ui.graphics.SolidColor)
+        }
+    }
 }
