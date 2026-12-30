@@ -17,6 +17,7 @@ import kotlinx.coroutines.delay
 
 /** Switched on but not even connecting after this many seconds (Android's permission was refused, say): not working. */
 private const val NOT_STARTED_S = 15
+private const val RECONNECT_MS = 25_000L
 
 /** What a press on Home's VPN button does. */
 internal enum class VpnPress { OWN_OFF, OWN_ON, SET_UP_LOGIN, OPEN_PIA }
@@ -71,6 +72,18 @@ internal class HomeVpnSwitch(context: Context) {
         if (switchOnAfterChoosing && !next.busy && next.profiles.any { it.selected }) {
             switchOnAfterChoosing = false
             controller.setMode(VpnSettingsController.MODE_APP)
+        }
+    }
+
+    /** Off, and on again once it has let go. */
+    suspend fun reconnect() {
+        if (!on) return
+        switch(false)
+        kotlinx.coroutines.withTimeoutOrNull(RECONNECT_MS) { while (state?.busy == true || on || VpnSettingsController.link() != VpnSettingsController.LINK_OFF) delay(250) }
+        delay(500)
+        switch(true)
+        kotlinx.coroutines.withTimeoutOrNull(RECONNECT_MS) {
+            while (VpnSettingsController.link().let { it != VpnSettingsController.LINK_CONNECTED && it != VpnSettingsController.LINK_FAILED }) delay(250)
         }
     }
 

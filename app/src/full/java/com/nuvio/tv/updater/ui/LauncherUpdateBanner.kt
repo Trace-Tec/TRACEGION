@@ -6,7 +6,6 @@ import android.os.Build
 import android.text.format.Formatter
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -66,8 +65,8 @@ private const val AUTO_DISMISS_MS = 20_000
  * An update as a Nuvio dialog in front of the page (it was a banner across the top, as in base Nuvio, that never
  * took the highlight: Up from the top of a page reached it, and backing out of a page under it could leave nothing
  * focused and the remote dead). Two kinds:
- *  - a new version: Download, then Install, with the highlight on it as it opens; Release notes; Close. Download
- *    progress shows as a bar. Back is Close (this version isn't offered again unless asked for in Settings; a
+ *  - a new version: Update Now, with the highlight on it as it opens; Release notes; Close. One press does it all: a
+ *    circle fills from 0 to 100% as it downloads, then it installs and the app closes. Back is Close (this version isn't offered again unless asked for in Settings; a
  *    finished download brings it back);
  *  - just updated ([justInstalled]): "Updated to …", Release notes and Dismiss, closing by itself after 20 seconds,
  *    with a thin bar running down. The time holds while its release notes are open.
@@ -88,11 +87,7 @@ internal fun LauncherUpdateBanner(
 ) {
     val context = LocalContext.current
     val downloading = state?.isDownloading == true
-    val progress by animateFloatAsState(
-        targetValue = if (downloading) (state?.downloadProgress ?: 0f).coerceIn(0f, 1f) else 0f,
-        animationSpec = tween(180),
-        label = "updateBannerProgress"
-    )
+    val installing = state?.isInstalling == true && !justInstalled
     val title = if (justInstalled) {
         stringResource(R.string.update_banner_updated_to, update.tag)
     } else {
@@ -101,10 +96,8 @@ internal fun LauncherUpdateBanner(
     val subtitle = when {
         justInstalled -> stringResource(R.string.update_banner_see_notes)
         state?.errorMessage != null -> state.errorMessage
-        downloading && state?.downloadProgress != null ->
-            stringResource(R.string.update_downloading_progress, ((state.downloadProgress ?: 0f) * 100).toInt().coerceIn(0, 100))
-        downloading -> stringResource(R.string.update_preparing_download)
-        state?.downloadedApkPath != null && state.optimizeDuringInstall && state.optimizeDuringInstallSupported ->
+        installing || downloading -> null
+        state?.downloadedApkPath != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && state.optimizeDuringInstall && state.optimizeDuringInstallSupported ->
             stringResource(if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) R.string.update_ready_closes_and_reopens else R.string.update_ready_closes)
         state?.downloadedApkPath != null -> stringResource(R.string.update_download_complete)
         else -> update.assetSizeBytes?.let { Formatter.formatShortFileSize(context, it) }
@@ -120,7 +113,7 @@ internal fun LauncherUpdateBanner(
         }
     }
     val first = remember { FocusRequester() }
-    LaunchedEffect(update.tag, justInstalled) { first.requestFocusAfterFrames() }
+    LaunchedEffect(update.tag, justInstalled, downloading) { if (!installing) first.requestFocusAfterFrames() }
     val accent = NuvioTheme.colors.Secondary
     NuvioDialog(
         onDismiss = onDismiss,
@@ -128,21 +121,26 @@ internal fun LauncherUpdateBanner(
         subtitle = subtitle,
         width = 560.dp
     ) {
-        if (downloading) Bar(progress, accent)
+        if (downloading || installing) {
+            UpdateProgress(if (installing) null else state?.downloadProgress ?: 0f, installing)
+            if (downloading && !installing) SettingsDialogActionButton(
+                text = stringResource(R.string.action_cancel),
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth().focusRequester(first)
+            )
+            return@NuvioDialog
+        }
         if (justInstalled) Bar(remaining.value, accent)
         if (!justInstalled && state != null) {
             SettingsDialogActionButton(
                 text = stringResource(
                     when {
-                        downloading -> R.string.update_downloading_ellipsis
-                        state.downloadedApkPath != null -> R.string.update_install
                         state.errorMessage != null -> R.string.action_retry
-                        else -> R.string.update_download
+                        else -> R.string.update_now
                     }
                 ),
                 onClick = {
                     when {
-                        downloading -> Unit
                         state.downloadedApkPath != null -> onInstall()
                         else -> onDownload()
                     }
@@ -166,7 +164,7 @@ internal fun LauncherUpdateBanner(
     }
 }
 
-/** A thin bar: download progress, or the time left before the "updated" notice closes. */
+/** A thin bar: the time left before the "updated" notice closes. */
 @Composable
 private fun Bar(fraction: Float, color: androidx.compose.ui.graphics.Color) {
     Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(NuvioTheme.colors.BackgroundCard)) {

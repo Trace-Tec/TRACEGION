@@ -46,6 +46,16 @@ class UpdatePreferences @Inject constructor(
     private val optimizeDuringInstallKey = booleanPreferencesKey("optimize_during_install")
     private val optimizedInstallNoticeShownKey = booleanPreferencesKey("optimized_install_notice_shown")
 
+    // Fork: UpdateOptimizeLater.
+    private val optimizeLaterTagKey = stringPreferencesKey("optimize_later_release_tag")
+
+    /** The update installed without its compiled profile, to be compiled while the TV is off. */
+    val optimizeLaterTag: Flow<String?> = dataStore.data.map { prefs -> prefs[optimizeLaterTagKey] }
+
+    suspend fun setOptimizeLaterTag(tag: String?) {
+        dataStore.edit { prefs -> if (tag == null) prefs.remove(optimizeLaterTagKey) else prefs[optimizeLaterTagKey] = tag }
+    }
+
     val ignoredTag: Flow<String?> = dataStore.data.map { prefs ->
         prefs[ignoredTagKey]
     }

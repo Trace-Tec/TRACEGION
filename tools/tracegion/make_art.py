@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 RES = "app/src/main/res/"
 FONT_FILE = sys.argv[1]
-BG = (13, 16, 29)
+BG = (4, 6, 13)
 OPTIONS = ["ORIGINAL", "ARCTIC_BLUE", "EMERALD", "ROSE_GOLD", "COPPER", "GRAPHITE"]
 
 

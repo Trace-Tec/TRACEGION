@@ -46,7 +46,9 @@ object ApkInstaller {
         context: Context,
         apkFile: File,
         background: Boolean,
-        withDexMetadata: Boolean = true
+        withDexMetadata: Boolean = true,
+        /** Fork: this version again, only to have it compiled (UpdateOptimizeLater). Not tried again if it fails. */
+        optimizeOnly: Boolean = false
     ) {
         val packageInstaller = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
@@ -59,15 +61,17 @@ object ApkInstaller {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 setPackageSource(PackageInstaller.PACKAGE_SOURCE_STORE)
             }
-            if (background && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Fork: also one the user started: they pressed Update Now, so Android needn't ask the same again.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
             }
         }
         val dexMetadata = if (withDexMetadata) {
-            UpdateDexMetadata.extract(apkFile, Build.VERSION.SDK_INT, File(apkFile.parentFile, "update.dm"))
+            UpdateDexMetadata.extract(apkFile, Build.VERSION.SDK_INT, File(context.cacheDir, "update.dm"))
         } else {
             null
         }
+        if (optimizeOnly && dexMetadata == null) return
         val sessionId = packageInstaller.createSession(params)
         try {
             packageInstaller.openSession(sessionId).use { session ->
@@ -80,7 +84,7 @@ object ApkInstaller {
                         sessionId = sessionId,
                         apkFile = apkFile,
                         background = background,
-                        withDexMetadata = dexMetadata != null
+                        withDexMetadata = dexMetadata != null && !optimizeOnly
                     ).intentSender
                 )
             }

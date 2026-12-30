@@ -49,7 +49,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val VPN_ON = Color(0xFF4ADE80)
+internal val VPN_ON = Color(0xFF4ADE80)
 
 /** True while a VPN network is up (this app's tunnel or any other VPN on the device). */
 @Composable
@@ -108,7 +108,7 @@ internal fun rememberVpnConfigured(): Boolean {
  * tunnel is connected; blue "VPN - playback" when the VPN is on in settings but only connects while something
  * plays (nothing is connected on Home). With a VPN profile saved in the app it is a button that is always there and
  * switches the app's own VPN on and off ([HomeVpnSwitch]). With only PIA's app on the TV the button opens that
- * ([PiaVpn]). With neither, nothing is drawn when the VPN is off.
+ * ([PiaVpn]). Holding OK on the button shows the VPN's IP number ([VpnIpDialog]). With neither, nothing is drawn when the VPN is off.
  */
 @Composable
 fun HomeVpnChip() {
@@ -118,7 +118,9 @@ fun HomeVpnChip() {
     val own = rememberHomeVpnSwitch()
     val openSettings = LocalAllSettings.current
     if (own.ready || rememberPiaInstalled()) {
-        NuvioOverlayButton(onClick = {
+        var checking by remember { mutableStateOf(false) }
+        if (checking) VpnIpDialog(own, onDismiss = { checking = false })
+        NuvioOverlayButton(onLongClick = { checking = true }, onClick = {
             when (vpnPress(own.ready, own.needsLogin, own.on, otherVpn = connected && !own.on)) {
                 VpnPress.OWN_OFF -> own.switch(false)
                 VpnPress.OWN_ON -> own.switch(true)

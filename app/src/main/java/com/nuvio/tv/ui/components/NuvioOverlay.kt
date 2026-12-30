@@ -48,12 +48,15 @@ fun NuvioOverlayButton(
     modifier: Modifier = Modifier,
     shape: Shape = overlayShape(),
     bold: Boolean = false,
+    /** Holding OK. */
+    onLongClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
     val lift = if (bold) 1.12f else 1f
     Surface(
         onClick = onClick,
+        onLongClick = onLongClick,
         modifier = modifier.onFocusChanged { focused = it.hasFocus }.skinBreathe(focused, shape, lift).height(NUVIO_OVERLAY_HEIGHT).widthIn(min = NUVIO_OVERLAY_HEIGHT),
         shape = ClickableSurfaceDefaults.shape(shape),
         colors = ClickableSurfaceDefaults.colors(

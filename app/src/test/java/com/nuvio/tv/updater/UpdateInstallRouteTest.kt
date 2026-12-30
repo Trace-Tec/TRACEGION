@@ -8,7 +8,7 @@ class UpdateInstallRouteTest {
     fun `Android 13 and newer never use the system installer`() {
         assertEquals(UpdateInstallRoute.SESSION, updateInstallRoute(sdkInt = 33, optimize = false))
         assertEquals(UpdateInstallRoute.SESSION, updateInstallRoute(sdkInt = 34, optimize = false))
-        assertEquals(UpdateInstallRoute.SESSION_OPTIMIZED, updateInstallRoute(sdkInt = 34, optimize = true))
+        assertEquals(UpdateInstallRoute.SESSION, updateInstallRoute(sdkInt = 34, optimize = true))
     }
 
     @Test

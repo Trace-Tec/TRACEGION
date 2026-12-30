@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -67,6 +68,7 @@ class GuidePicturesTest {
     @get:Rule val compose = createComposeRule()
 
     private lateinit var view: View
+    private var box: Rect? = null
     private val folder = File(System.getProperty("java.io.tmpdir"), "guide-pictures").apply { mkdirs() }
 
     @After fun back() { ModernPrefs.size = "default" }
@@ -96,7 +98,7 @@ class GuidePicturesTest {
     private fun save(name: String, b: Bitmap): String =
         File(folder, "$name.png").also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }.toURI().toString()
 
-    private fun guide(size: String) {
+    private fun guide(size: String, watching: Int? = null) {
         val app = ApplicationProvider.getApplicationContext<Application>()
         SingletonImageLoader.setUnsafe(ImageLoader.Builder(app).allowHardware(false).build())
         ModernPrefs.size = size
@@ -137,8 +139,8 @@ class GuidePicturesTest {
                         Box(Modifier.fillMaxSize().pageBackground().padding(start = 24.dp, end = 24.dp, top = 79.dp)) {
                             MuiGuide(
                                 vm = vm, channels = channels, programs = programs, loadingChannels = false, now = now, use24h = false,
-                                playingKey = null, groupTitle = "All", groupId = "g", onWatch = {}, onWatchArchive = {},
-                                onChannelMenu = {}, pickedDate = null, previewWidth = 0.dp,
+                                playingKey = watching?.let { channels[it].key }, playing = watching?.let { channels[it] }, groupTitle = "All", groupId = "g", onWatch = {}, onWatchArchive = {},
+                                onChannelMenu = {}, pickedDate = null, previewWidth = playingPictureWidth(watching?.let { channels[it] }), onPreviewRect = { box = it },
                                 groups = listOf(ChannelGroup("g", "All", 5)),
                             )
                         }
@@ -181,9 +183,29 @@ class GuidePicturesTest {
         shot("guide-max")
     }
 
-    @Test fun `the blocks take over the info panel and the preview`() {
+    @Test fun `the channel you are watching stays on screen in its box`() {
+        guide("xlarge", watching = 2)
+        on("The Harbor Lights")
+        compose.onNode(hasText("You're watching Movie Max")).assertExists()
+        shot("guide-watching")
+        val r = checkNotNull(box)
+        assertEquals(16f / 9f, r.width / r.height, 0.02f)
+        // At the top right, and whole.
+        assertTrue("$r", r.right > view.width * 0.9f && r.right <= view.width && r.top >= 0f)
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        on("City of Glass and Thunder")
+        assertEquals(r, box)
+    }
+
+    @Test fun `with nothing playing there is no box`() {
+        guide("xlarge")
+        assertEquals(null, box)
+    }
+
+    @Test fun `the blocks take over the info panel, not the preview`() {
         val s = LiveTvSettings()
-        assertEquals(Triple(false, false, true), s.asPictureGuide(false).let { Triple(it.showPreview, it.showProgramDetails, it.showProgramTimes) })
+        assertEquals(Triple(s.showPreview, false, true), s.asPictureGuide(false).let { Triple(it.showPreview, it.showProgramDetails, it.showProgramTimes) })
         assertEquals(s.copy(guidePictures = false), s.asPictureGuide(true))
         assertEquals(s.copy(guidePictures = false), s.copy(guidePictures = false).asPictureGuide(false))
     }

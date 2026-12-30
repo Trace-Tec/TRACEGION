@@ -32,6 +32,7 @@ private const val JOB_ID_CHECK = 10_020
 private const val JOB_ID_INSTALL = 10_021
 private const val JOB_ID_CHECK_NOW = 10_022
 private const val JOB_ID_STANDBY_INSTALL = 10_023 // fork: UpdateOnWake
+private const val JOB_ID_OPTIMIZE = 10_024 // fork: UpdateOptimizeLater
 private const val CHECK_INTERVAL_MS = 12 * 60 * 60_000L
 private const val EXTRA_MANUAL_CHECK = "manual_check"
 
@@ -50,6 +51,7 @@ class UpdateJobService : JobService() {
         fun updateRepository(): UpdateRepository
         fun updatePreferences(): UpdatePreferences
         fun updateDownloadStore(): UpdateDownloadStore
+        fun recorder(): com.nuvio.tv.livetv.record.LiveTvRecorder
     }
 
     private var jobScope: CoroutineScope? = null
@@ -72,6 +74,12 @@ class UpdateJobService : JobService() {
                     JOB_ID_INSTALL -> {
                         playbackPolicy.checkpoint()
                         installDownloaded(entryPoint, playbackPolicy)
+                    }
+                    JOB_ID_OPTIMIZE -> {
+                        playbackPolicy.checkpoint()
+                        UpdateOptimizeLater.run(applicationContext, entryPoint.updatePreferences()) {
+                            entryPoint.recorder().recordings.value.any { it.isRecording && !it.fromOtherTv }
+                        }
                     }
                     // Only while the TV is still off; woken meanwhile, the idle install is still waiting.
                     JOB_ID_STANDBY_INSTALL -> if (getSystemService(android.os.PowerManager::class.java)?.isInteractive == false) {
@@ -193,6 +201,16 @@ class UpdateJobService : JobService() {
             val job = JobInfo.Builder(JOB_ID_STANDBY_INSTALL, ComponentName(context, UpdateJobService::class.java))
                 .setMinimumLatency(60_000L)
                 .setOverrideDeadline(3 * 60_000L)
+                .build()
+            context.jobScheduler().scheduleSafely(job)
+        }
+
+        /** UpdateOptimizeLater: about two minutes into standby, so a TV switched straight back on isn't in it. */
+        fun scheduleOptimize(context: Context) {
+            if (!canInstallSilently(context)) return
+            val job = JobInfo.Builder(JOB_ID_OPTIMIZE, ComponentName(context, UpdateJobService::class.java))
+                .setMinimumLatency(2 * 60_000L)
+                .setOverrideDeadline(5 * 60_000L)
                 .build()
             context.jobScheduler().scheduleSafely(job)
         }

@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val TAG = "UpdateInstall"
+private const val READ_MS = 4_000L
 
 data class UpdateUiState(
     val isChecking: Boolean = false,
@@ -37,6 +38,8 @@ data class UpdateUiState(
     val isDownloading: Boolean = false,
     val downloadProgress: Float? = null,
     val downloadedApkPath: String? = null,
+    /** The update is being handed to Android, which then closes the app. */
+    val isInstalling: Boolean = false,
     val showBanner: Boolean = false,
     val showUnknownSourcesDialog: Boolean = false,
     val errorMessage: String? = null,
@@ -89,6 +92,11 @@ class UpdateViewModel @Inject constructor(
             syncBackgroundJobs()
             if (enabled && AppFeaturePolicy.inAppUpdatesEnabled) {
                 checkForUpdates(force = false, showNoUpdateFeedback = false)
+            }
+        }
+        viewModelScope.launch {
+            UpdateInstallEnded.ends.collect { end ->
+                _uiState.update { it.copy(isInstalling = false, showBanner = it.update != null, errorMessage = end.problem) }
             }
         }
         // Fork: again on waking from standby, and an install at standby (UpdateOnWake).
@@ -192,8 +200,16 @@ class UpdateViewModel @Inject constructor(
             context.getString(R.string.update_latest_version)
         }
 
+    /** Stops the download the user is watching. The update stays on offer. */
+    private fun cancelDownload() {
+        downloadJob?.cancel()
+        _uiState.update { it.copy(isDownloading = false, downloadProgress = null, showBanner = false) }
+    }
+
     fun dismissBanner() {
         val state = _uiState.value
+        if (state.isInstalling) return
+        if (state.isDownloading) return cancelDownload()
         _uiState.update {
             it.copy(
                 showBanner = false,
@@ -282,16 +298,15 @@ class UpdateViewModel @Inject constructor(
                 )
             }
 
-            val result = withContext(Dispatchers.IO) {
-                downloadStore.download(update) { downloaded, total ->
-                    val progress = if (total != null && total > 0) {
-                        (downloaded.toFloat() / total.toFloat()).coerceIn(0f, 1f)
-                    } else {
-                        null
-                    }
-                    _uiState.update { it.copy(downloadProgress = progress) }
-                }
+            val job = currentCoroutineContext()[Job]
+            // The background may already be downloading this release: its progress is shown then.
+            val watching = launch {
+                downloadStore.progress.collect { progress -> if (progress != null) _uiState.update { it.copy(downloadProgress = progress) } }
             }
+            val result = withContext(Dispatchers.IO) {
+                downloadStore.download(update) { _, _ -> job?.ensureActive() }
+            }
+            watching.cancel()
 
             currentCoroutineContext().ensureActive()
             if (_uiState.value.update != update) return@launch
@@ -339,7 +354,7 @@ class UpdateViewModel @Inject constructor(
             return
         }
 
-        _uiState.update { it.copy(showUnknownSourcesDialog = false) }
+        _uiState.update { it.copy(showUnknownSourcesDialog = false, errorMessage = null) }
         // Fork: see updateInstallRoute. Before Android 13, without dex metadata a session install gains nothing over
         // the system installer, whose screen stays up while the app is closed and offers to open it again.
         val route = updateInstallRoute(Build.VERSION.SDK_INT, _uiState.value.optimizeDuringInstall)
@@ -349,6 +364,11 @@ class UpdateViewModel @Inject constructor(
                 return@launch
             }
             if (route == UpdateInstallRoute.SESSION) {
+                _uiState.update { it.copy(isInstalling = true, showBanner = true) }
+                val shownAt = android.os.SystemClock.elapsedRealtime()
+                updatePreferences.setOptimizeLaterTag(_uiState.value.update?.tag)
+                // Long enough to read that the app is about to close.
+                kotlinx.coroutines.delay((READ_MS - (android.os.SystemClock.elapsedRealtime() - shownAt)).coerceAtLeast(0))
                 installWithoutProfile(apkFile)
                 return@launch
             }
@@ -398,6 +418,7 @@ class UpdateViewModel @Inject constructor(
     private fun launchSystemInstaller(apkFile: File) {
         runCatching { ApkInstaller.launchSystemInstaller(context, apkFile) }
             .onFailure { error -> Log.w(TAG, "System installer failed", error) }
+        _uiState.update { it.copy(isInstalling = false) }
     }
 
     // Shows the "updated" banner once after the idle job installed a release, then forgets it.

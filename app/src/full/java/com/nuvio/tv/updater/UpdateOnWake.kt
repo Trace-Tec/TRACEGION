@@ -24,6 +24,7 @@ internal object UpdateOnWake {
         StartPageReturn.screenOn.drop(1).collect { on ->
             val banner = preferences.updateBannerEnabled.first()
             val auto = preferences.autoInstallEnabled.first()
+            if (!on && !(auto && downloads.pendingInstall() != null) && UpdateOptimizeLater.isDue(preferences)) UpdateJobService.scheduleOptimize(context)
             if (!banner && !auto) return@collect
             if (on) {
                 val sinceLast = System.currentTimeMillis() - preferences.lastCheckAtMs.first()

@@ -33,6 +33,11 @@ class UpdateDownloadStore @Inject constructor(
     // The banner and the background job can ask for the same download; the second one waits and reuses the file.
     private val downloadMutex = Mutex()
 
+    private val _progress = kotlinx.coroutines.flow.MutableStateFlow<Float?>(null)
+
+    /** How far the running download is (0 to 1), whoever started it: the banner can join one begun in the background. */
+    val progress: kotlinx.coroutines.flow.StateFlow<Float?> = _progress
+
     fun destinationFor(update: AppUpdate): File {
         val safeName = update.assetName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
         return File(updatesDir, safeName)
@@ -61,7 +66,16 @@ class UpdateDownloadStore @Inject constructor(
     ): Result<File> = downloadMutex.withLock {
         downloadedFileFor(update)?.let { return@withLock Result.success(it) }
         val destination = destinationFor(update)
-        apkDownloader.download(update.assetUrl, destination, update.assetSha256, onProgress)
+        val result = try {
+            apkDownloader.download(update.assetUrl, destination, update.assetSha256) { downloaded, total ->
+                val size = total ?: update.assetSizeBytes
+                _progress.value = size?.takeIf { it > 0 }?.let { (downloaded.toFloat() / it).coerceIn(0f, 1f) }
+                onProgress(downloaded, total)
+            }
+        } finally {
+            _progress.value = null
+        }
+        result
             .onSuccess { file ->
                 updatesDir.listFiles()?.filter { it != file }?.forEach { it.delete() }
                 updatePreferences.setDownloadedUpdate(update.tag, file.absolutePath)

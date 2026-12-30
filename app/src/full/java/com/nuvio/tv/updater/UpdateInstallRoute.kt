@@ -16,10 +16,13 @@ internal enum class UpdateInstallRoute {
  * From Android 13 an update through Android's installer screen counts as a local file, which puts the
  * restricted-settings block back on the app and switches off the Home button override set up from the phone
  * (Chromecast, Google TV Streamer). The app's own session marks it as an update from its own releases
- * ([ApkInstaller.install]), so from Android 13 every update goes that way; Optimize only adds the profile.
+ * ([ApkInstaller.install]), so from Android 13 every update goes that way.
+ *
+ * Compiling the profile during the install kept the app closed for minutes on a TV stick, so from Android 13 the update
+ * goes in without it and [UpdateOptimizeLater] has it compiled once the TV is off. Older Android can't do that unasked.
  */
 internal fun updateInstallRoute(sdkInt: Int, optimize: Boolean): UpdateInstallRoute = when {
-    sdkInt >= Build.VERSION_CODES.P && optimize -> UpdateInstallRoute.SESSION_OPTIMIZED
     sdkInt >= Build.VERSION_CODES.TIRAMISU -> UpdateInstallRoute.SESSION
+    sdkInt >= Build.VERSION_CODES.P && optimize -> UpdateInstallRoute.SESSION_OPTIMIZED
     else -> UpdateInstallRoute.SYSTEM_INSTALLER
 }

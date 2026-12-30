@@ -1,0 +1,188 @@
+package com.nuvio.tv.ui.screens.home
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import com.nuvio.tv.R
+import com.nuvio.tv.ui.components.NuvioDialog
+import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
+import com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton
+import com.nuvio.tv.ui.theme.NuvioTheme
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
+
+/** What the check found. [ip]: the number websites see; [country]: where the VPN server is, as a name. */
+internal data class VpnIp(val state: State, val ip: String? = null, val country: String? = null) {
+    enum class State { CHECKING, RECONNECTING, OFF, PLAYBACK_ONLY, NO_IP, NO_NAMES, WORKING }
+}
+
+/**
+ * Asks, through the VPN itself and nothing else, which IP number the internet sees. A VPN can say it is connected without
+ * carrying anything, and then nothing answers here. Cloudflare's page is asked twice, by name and by number: only the
+ * second answering means the VPN has a number but can't look up websites.
+ */
+internal object VpnIpCheck {
+    private const val BY_NAME = "https://cloudflare.com/cdn-cgi/trace"
+    private const val BY_NUMBER = "https://1.1.1.1/cdn-cgi/trace"
+    private const val WAIT_MS = 7_000
+
+    suspend fun run(context: Context): VpnIp = withContext(Dispatchers.IO) {
+        val vpn = vpnNetwork(context) ?: return@withContext VpnIp(VpnIp.State.OFF)
+        coroutineScope {
+            val byName = async { ask(vpn, BY_NAME) }
+            val byNumber = async { ask(vpn, BY_NUMBER) }
+            found(byName.await(), byNumber.await())
+        }
+    }
+
+    internal fun found(byName: String?, byNumber: String?): VpnIp {
+        val named = byName?.let(::read)
+        val numbered = byNumber?.let(::read)
+        return when {
+            named?.first != null -> VpnIp(VpnIp.State.WORKING, named.first, countryName(named.second))
+            numbered?.first != null -> VpnIp(VpnIp.State.NO_NAMES, numbered.first, countryName(numbered.second))
+            else -> VpnIp(VpnIp.State.NO_IP)
+        }
+    }
+
+    /** "ip=" and "loc=" from the page's lines. */
+    internal fun read(page: String): Pair<String?, String?> {
+        fun line(name: String) = page.lineSequence().firstOrNull { it.startsWith("$name=") }?.substringAfter('=')?.trim()?.takeIf { it.isNotEmpty() }
+        return line("ip")?.takeIf { ip -> ip.all { it.isLetterOrDigit() || it == '.' || it == ':' } } to line("loc")
+    }
+
+    private fun countryName(code: String?): String? =
+        code?.takeIf { it.length == 2 }?.let { Locale("", it).displayCountry.takeIf { name -> name.isNotBlank() && name != it } }
+
+    @Suppress("DEPRECATION")
+    private fun vpnNetwork(context: Context): Network? {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return null
+        fun isVpn(n: Network) = cm.getNetworkCapabilities(n)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+        return cm.activeNetwork?.takeIf(::isVpn) ?: cm.allNetworks.firstOrNull(::isVpn)
+    }
+
+    private fun ask(vpn: Network, address: String): String? = try {
+        val connection = vpn.openConnection(URL(address)) as HttpURLConnection
+        connection.connectTimeout = WAIT_MS
+        connection.readTimeout = WAIT_MS
+        try {
+            if (connection.responseCode == 200) connection.inputStream.use { String(it.readNBytesUpTo(4_096), Charsets.US_ASCII) } else null
+        } finally {
+            connection.disconnect()
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun java.io.InputStream.readNBytesUpTo(most: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(1_024)
+        while (out.size() < most) {
+            val n = read(buffer)
+            if (n < 0) break
+            out.write(buffer, 0, n)
+        }
+        return out.toByteArray()
+    }
+}
+
+/** Holding OK on Home's VPN button: the VPN's IP number, or in plain words that it has none. */
+@Composable
+internal fun VpnIpDialog(own: HomeVpnSwitch, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    var result by remember { mutableStateOf(VpnIp(VpnIp.State.CHECKING)) }
+    var asked by remember { mutableIntStateOf(0) }
+    var reconnect by remember { mutableStateOf(false) }
+    LaunchedEffect(asked) {
+        if (reconnect) {
+            reconnect = false
+            result = VpnIp(VpnIp.State.RECONNECTING)
+            own.reconnect()
+        }
+        result = VpnIp(VpnIp.State.CHECKING)
+        val found = VpnIpCheck.run(context)
+        result = when {
+            found.state != VpnIp.State.OFF || !own.on -> found
+            own.playbackOnly -> VpnIp(VpnIp.State.PLAYBACK_ONLY)
+            // Switched on, and still nothing connected.
+            else -> VpnIp(VpnIp.State.NO_IP)
+        }
+    }
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { first.requestFocusAfterFrames() }
+    val busy = result.state == VpnIp.State.CHECKING || result.state == VpnIp.State.RECONNECTING
+    NuvioDialog(onDismiss = onDismiss, title = stringResource(R.string.vpn_ip_title)) {
+        VpnIpReport(result)
+        SettingsDialogActionButton(
+            text = stringResource(R.string.update_close), onClick = onDismiss, primary = true,
+            modifier = Modifier.fillMaxWidth().focusRequester(first),
+        )
+        SettingsDialogActionButton(
+            text = stringResource(R.string.vpn_ip_again), onClick = { if (!busy) asked++ }, modifier = Modifier.fillMaxWidth(),
+        )
+        if (own.on && !own.playbackOnly) SettingsDialogActionButton(
+            text = stringResource(R.string.vpn_ip_reconnect), onClick = { if (!busy) { reconnect = true; asked++ } }, modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+internal fun VpnIpReport(found: VpnIp) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(
+                when (found.state) {
+                    VpnIp.State.CHECKING -> R.string.vpn_ip_checking
+                    VpnIp.State.RECONNECTING -> R.string.vpn_ip_reconnecting
+                    VpnIp.State.OFF -> R.string.vpn_ip_off
+                    VpnIp.State.PLAYBACK_ONLY -> R.string.vpn_ip_playback
+                    VpnIp.State.NO_IP -> R.string.vpn_ip_none
+                    VpnIp.State.NO_NAMES -> R.string.vpn_ip_names
+                    VpnIp.State.WORKING -> R.string.vpn_ip_working
+                }
+            ),
+            style = MaterialTheme.typography.titleMedium,
+            color = if (found.state == VpnIp.State.NO_IP || found.state == VpnIp.State.NO_NAMES) NuvioTheme.colors.Error else NuvioTheme.colors.TextPrimary,
+            textAlign = TextAlign.Center,
+        )
+        found.ip?.let { ip ->
+            Text(
+                ip, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold,
+                // An IPv6 number is more than twice as long.
+                style = if (ip.length > 15) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displaySmall,
+                color = if (found.state == VpnIp.State.WORKING) VPN_ON else NuvioTheme.colors.TextPrimary,
+            )
+        }
+        found.country?.let { Text(it, style = MaterialTheme.typography.titleMedium, color = NuvioTheme.colors.TextSecondary) }
+    }
+}

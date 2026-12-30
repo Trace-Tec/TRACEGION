@@ -5,7 +5,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,6 +20,7 @@ import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -29,13 +35,16 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -59,7 +68,8 @@ import kotlinx.coroutines.delay
 /*
  * The guide with pictures (Guide tools › Display › Pictures in the Guide): every show is a block filled with its own
  * picture, with the title and time in big letters over it, and the channel's logo large at the start of the row. It has no
- * info panel or preview window: the block itself says what is on, so there is room for tall rows.
+ * info panel: the block itself says what is on, so there is room for tall rows. While a channel plays, its picture is in a
+ * box at the top right with what is on it beside it; with nothing playing the rows have that room too.
  *
  * Light enough for a small TV stick: only the blocks on screen ask for a picture, one small copy each, and nothing here moves.
  */
@@ -84,11 +94,45 @@ private const val PICTURE_WAIT_MS = 220L
 internal fun LiveTvSettings.asPictureGuide(phone: Boolean): LiveTvSettings =
     if (!guidePictures) this
     else if (phone) copy(guidePictures = false)
-    else copy(showPreview = false, showProgramDetails = false, showProgramTimes = true)
+    else copy(showProgramDetails = false, showProgramTimes = true)
 
 internal fun pictureNameWidth(guideW: Dp): Dp = if (guideW <= 0.dp) PICTURE_NAME_W else (guideW * 0.2f).coerceIn(112.dp, PICTURE_NAME_W)
 
 internal fun pictureMinuteWidth(room: Dp): Dp = (room / PICTURE_MINUTES).coerceIn(4.dp, 9.dp)
+
+/** The strip above the times while something plays; its picture also uses the height of the bar above, as the plain guide's does. */
+private val PLAYING_H = 76.dp
+
+/** How wide the playing channel's picture is: 0 with nothing playing. */
+internal fun playingPictureWidth(playing: LiveChannel?): Dp =
+    if (playing == null) 0.dp else (PLAYING_H + MuiTopBarRowHeight + 8.dp) * (16f / 9f)
+
+/** What you are watching while you look through the guide: its picture (the screen draws it into the box) and what is on it. */
+@Composable
+internal fun GuideNowPlaying(playing: LiveChannel?, program: EpgProgram?, now: Long, s: LiveTvSettings, width: Dp, onRect: (Rect?) -> Unit) {
+    if (playing == null || !s.showPreview || width <= 0.dp) {
+        SideEffect { onRect(null) }
+        Spacer(Modifier.height(4.dp))
+        return
+    }
+    Row(Modifier.fillMaxWidth().height(PLAYING_H), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (s.showChannelLogos && !playing.logo.isNullOrBlank()) MuiLogo(playing.logo, 52.dp, wide = 1.7f, name = playing.name)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            MuiText(stringResource(R.string.guide_you_are_watching, playing.name), size = 15, color = Mui.accent, weight = FontWeight.SemiBold)
+            MuiText(program?.title ?: playing.name, size = 23, strong = true, weight = FontWeight.Bold)
+            if (program != null && program.isLive(now)) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                MuiProgress(program.progress(now), Modifier.width(180.dp), height = 5.dp)
+                MuiText(stringResource(R.string.mpb_min_left, ((program.stopMs - now) / 60_000L).coerceAtLeast(0).toInt()), size = 15, color = Mui.Dim)
+            }
+        }
+        Box(
+            Modifier.width(width).fillMaxHeight().wrapContentHeight(Alignment.Bottom, unbounded = true)
+                .aspectRatio(16f / 9f).clip(pageCardShape(14.dp)).background(Color.Black) // theme-check: ok: behind the video, as in every player
+                .onGloballyPositioned { onRect(it.boundsInWindow()) }
+        )
+    }
+    Spacer(Modifier.height(6.dp))
+}
 
 /** What a block needs besides its title and times. */
 internal class GuidePicture(val vm: LiveTvViewModel, val channel: LiveChannel, val program: EpgProgram, val now: Long)

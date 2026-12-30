@@ -462,7 +462,7 @@ shared helpers: `docs/HELPERS.md`.
 - `MuiGamePageInfo.kt`: infoTab(), playersTab(), chanceTab()
 - `MuiGlass.kt`: MuiStage, GuideStageArt(), GuideBackdropArt(), teamLight(), guidePanel(), guideGroupsGap
 - `MuiGuideNameColumn.kt`: GuideNameMarks, guideNameWidth(), GuideNameCell()
-- `MuiGuidePictures.kt`: PICTURE_ROW_H, asPictureGuide(), pictureNameWidth(), pictureMinuteWidth(), GuidePicture, GuidePictureFace(), shortRange(), GuidePictureChannel()
+- `MuiGuidePictures.kt`: PICTURE_ROW_H, asPictureGuide(), pictureNameWidth(), pictureMinuteWidth(), playingPictureWidth(), GuideNowPlaying(), GuidePicture, GuidePictureFace(), shortRange(), GuidePictureChannel()
 - `MuiNuvioMenus.kt`: LocalInNuvioDialog, NuvioSize(), MuiItem, MuiMenu(), MuiDialogFrame(), MuiSidePanel(), NuvioDialogButton(), MuiNameDialog(), MuiTextPrompt(), MuiConfirmDialog(), +2
 - `MuiSportsBar.kt`: SportsTab, MuiSportsTopBar(), MuiSportsRow(), SportsRowState, MuiSportsRowMenus()
 - `MuiSportsPhone.kt`: UPRIGHT_EDGE, MuiSportsUprightBar()
@@ -851,7 +851,7 @@ shared helpers: `docs/HELPERS.md`.
 - `HomeViewModelNextUp.kt`: shouldUseAsCompletedSeed(), CompletedEpisodeSeed, shouldTreatAsActiveInProgressForNextUpSuppression(), logNextUpDecision(), shouldTraceNextUpSeries(), choosePreferredNextUpSeed(), buildLightweightNextUpItems(), buildNextUpItem(), buildNextUpSeedCacheKey(), toProgressSeed()
 - `HomeViewModelNextUpEpisodes.kt`: NextUpTmdbData, NextUpResolution, NextUpReleaseState, findNextUpEpisodeFromMetaSeed(), resolveNextUpVideoFromMeta(), CW_NEXT_UP_NEW_SEASON_UNAIRED_WINDOW_DAYS, isNextUpEpisodeUnaired(), resolveTmdbIdForNextUp(), resolveNextUpReleaseState(), recalculateCachedReleaseBadge(), +3
 - `HomeViewModelYouTubeContinueWatching.kt`: observeYouTubeContinueWatching()
-- `HomeVpnChip.kt`: rememberVpnActive(), rememberVpnConfigured(), HomeVpnChip(), HomeVpnBadge()
+- `HomeVpnChip.kt`: VPN_ON, rememberVpnActive(), rememberVpnConfigured(), HomeVpnChip(), HomeVpnBadge()
 - `HomeVpnSwitch.kt`: VpnPress, vpnPress(), HomeVpnSwitch, rememberHomeVpnSwitch()
 - `InfoBarCarryOver.kt`: InfoBarCarryOver
 - `LauncherClockVisibility.kt`: LauncherClockVisibility, rememberHiddenClockSpots()
@@ -1977,8 +1977,10 @@ shared helpers: `docs/HELPERS.md`.
 - `ApkInstaller.kt`: ApkInstaller
 - `UpdateDexMetadata.kt`: UpdateDexMetadata
 - `UpdateDownloadStore.kt`: UpdateDownloadStore
+- `UpdateInstallEnded.kt`: UpdateInstallEnded
 - `UpdateInstallResultReceiver.kt`: UpdateInstallResultReceiver
 - `UpdateJobService.kt`: UpdateJobService
+- `UpdateOptimizeLater.kt`: UpdateOptimizeLater
 - `UpdatePlaybackPolicy.kt`: AutomaticUpdateDeferred, UpdatePlaybackPolicy
 - `UpdatePreferences.kt`: updateStoreForSetupSync(), UpdatePreferences
 - `UpdateRelaunchReceiver.kt`: UpdateRelaunchReceiver
@@ -1994,6 +1996,7 @@ shared helpers: `docs/HELPERS.md`.
 - `UpdateBanner.kt`: UpdateBanner()
 - `UpdateBannerHost.kt`: UpdateBannerHost()
 - `UpdateDialogs.kt`: UpdateReleaseNotesDialog(), UpdateOptimizedInstallDialog(), UpdateUnknownSourcesDialog()
+- `UpdateProgress.kt`: UpdateProgress()
 
 ## app/src/main/java/androidx/media3/decoder/ffmpeg
 
@@ -3587,6 +3590,7 @@ shared helpers: `docs/HELPERS.md`.
 - `ModernHomeStores.kt`: CardEnrichedArt, EnrichedCardArtStore, TargetFocusStore, FocusTargetClaimEffect(), rememberIsFocusTarget(), PLACEHOLDER_SHIMMER_DURATION_NANOS, PLACEHOLDER_SHIMMER_PARKED_OFFSET, computePlaceholderShimmerOffset(), PlaceholderShimmerClock, SharedPlaceholderShimmerDriver(), +1
 - `RewatchRunNextUpSeeds.kt`: SERIES_CONTENT_TYPE, applyRewatchRunPositions(), mergeOptimisticRewatchRuns(), changedRewatchRunKeys(), accountCaughtUpWithOptimisticRun(), isAtOrPast(), withoutLiveRewatchDismissals(), runsLeadingTheirSeries(), isRewatchRunCard()
 - `SimklContinueWatchingDiagnostics.kt`: SimklCwDiagnosticOrigin, SimklCwDiagnosticFinding, SimklCwDiagnosticItemKind, SimklCwDiagnosticEpisode, SimklCwDisplayDiagnosticRecord, SimklCwDisplayDiagnosticReport, buildSimklCwDisplayDiagnosticReport(), SimklContinueWatchingDisplayLogger, logSimklAsyncNextUpResolution()
+- `VpnIpCheck.kt`: VpnIp, VpnIpCheck, VpnIpDialog(), VpnIpReport()
 
 ## tv/ui/screens/library
 

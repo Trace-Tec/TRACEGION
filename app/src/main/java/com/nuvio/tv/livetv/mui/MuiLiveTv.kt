@@ -242,7 +242,7 @@ internal fun MuiLiveTvScreen(
     }
     var tab by rememberSaveable { mutableIntStateOf(openingTab()) }
     val saved = vm.settings.collectAsStateWithLifecycle().value.let { if (com.nuvio.tv.mobile.rememberIsCompact()) it.copy(smallHeader = true) else it } // A sideways phone is short
-    // The guide with pictures has no preview window: OK on a channel opens it full screen there. Channels keeps its own.
+    // The guide with pictures leaves out the info panel. Channels has no guide to change.
     val phoneDevice = com.nuvio.tv.mobile.rememberIsPhoneDevice()
     val settings = remember(saved, phoneDevice, tab) { if (tab == 1) saved.asPictureGuide(phoneDevice) else saved }
     // Right after the app starts the saved settings may not be read yet: pick the opening tab again once they are.
@@ -1147,7 +1147,7 @@ private fun MuiBrowse(
         BarPart.parse(settings.guideInfoHidden)
     }
     val panelHeight = if (settings.smallHeader) 104.dp else 156.dp
-    val previewWidth = if (guide && settings.showPreview) {
+    val previewWidth = if (guide && settings.showPreview && settings.guidePictures) playingPictureWidth(playing) else if (guide && settings.showPreview) {
         (panelHeight + if (artwork) 36.dp else MuiTopBarRowHeight + 8.dp) * (16f / 9f)
     } else 0.dp
     val endInset = if (previewWidth > 0.dp) previewWidth + 20.dp else 0.dp

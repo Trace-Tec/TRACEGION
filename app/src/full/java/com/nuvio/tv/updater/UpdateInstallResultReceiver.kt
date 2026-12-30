@@ -44,10 +44,14 @@ class UpdateInstallResultReceiver : BroadcastReceiver() {
                     }
                 }
             }
-            PackageInstaller.STATUS_FAILURE_ABORTED -> UpdateRelaunchReceiver.cancelReopen(context)
+            PackageInstaller.STATUS_FAILURE_ABORTED -> {
+                UpdateRelaunchReceiver.cancelReopen(context)
+                if (!background) UpdateInstallEnded.report(null)
+            }
             else -> {
                 UpdateRelaunchReceiver.cancelReopen(context)
                 retryAfterFailure(context, apkFile, background, withDexMetadata)
+                if (!background && !withDexMetadata) UpdateInstallEnded.report(message)
             }
         }
     }
