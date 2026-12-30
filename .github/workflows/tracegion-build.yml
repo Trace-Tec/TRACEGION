@@ -50,6 +50,12 @@ jobs:
           } > local.properties
           cp local.properties local.dev.properties
 
+      - name: What's New against TMDB's own answers
+        continue-on-error: true
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python3 tools/tracegion/check_whats_new.py
+
       # Android only updates an app in place when the new APK has the same key, so every build uses the one whose
       # fingerprint is in tools/tracegion/signing-cert.sha256.
       - name: Signing

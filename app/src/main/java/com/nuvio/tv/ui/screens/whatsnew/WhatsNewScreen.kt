@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -57,7 +58,6 @@ import com.nuvio.tv.ui.components.NUVIO_TAB_LIFT_ROOM
 import com.nuvio.tv.ui.components.NuvioMessage
 import com.nuvio.tv.ui.components.NuvioPageTop
 import com.nuvio.tv.ui.components.NuvioSectionHeading
-import com.nuvio.tv.ui.components.NuvioTab
 import com.nuvio.tv.ui.components.NuvioTabSurface
 import com.nuvio.tv.ui.components.NuvioTile
 import com.nuvio.tv.ui.components.TabLine
@@ -183,7 +183,9 @@ private fun ServiceTab(service: StreamingService, logo: String?, selected: Boole
     val name = service.label
     val height = Modifier.height(SERVICE_TAB)
     if (logo == null || broken) {
-        NuvioTab(name, selected, onClick, modifier.then(height))
+        NuvioTabSurface(selected, onClick, modifier.then(height)) {
+            Box(Modifier.fillMaxHeight(), contentAlignment = Alignment.Center) { Text(name, maxLines = 1) }
+        }
         return
     }
     NuvioTabSurface(
