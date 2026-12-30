@@ -105,9 +105,7 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null, essen
             }
         }
         SideMenuPages.SEARCH -> PageRow(stringResource(R.string.nav_search), stringResource(R.string.iptv_settings_search_subtitle), id !in hidden) { setHidden(id, id !in hidden) }
-        SideMenuPages.WHATS_NEW -> if (com.nuvio.tv.core.whatsnew.WhatsNewFeature.available) {
-            PageRow(stringResource(R.string.whats_new_title), stringResource(R.string.whats_new_menu_note), id !in hidden) { setHidden(id, id !in hidden) }
-        } else Unit
+        SideMenuPages.WHATS_NEW -> PageRow(stringResource(R.string.whats_new_title), stringResource(R.string.whats_new_menu_note), id !in hidden) { setHidden(id, id !in hidden) }
         SideMenuPages.APPS -> PageRow(stringResource(R.string.apps_title), stringResource(R.string.side_menu_apps_sub), id !in hidden) { setHidden(id, id !in hidden) }
         SideMenuPages.LIBRARY -> PageRow(stringResource(R.string.nav_library), stringResource(R.string.iptv_settings_library_subtitle), id !in hidden) { setHidden(id, id !in hidden) }
         SideMenuPages.DISCOVER -> PageRow(
