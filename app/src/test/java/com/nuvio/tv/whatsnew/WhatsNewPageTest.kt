@@ -80,8 +80,8 @@ class WhatsNewPageTest {
             ),
             movies = listOf(NewTitle(5, false, "City of Glass", sea, "2026-12-29"), NewTitle(6, false, "Open Range Road", sand, "2026-12-21"), NewTitle(7, false, "Last Signal", dusk, "2026-12-09"))
         )
-        // Made-up logos, black and see-through as TMDB's are; Hulu has none and keeps its name.
-        val logos = StreamingService.entries.filter { it != StreamingService.HULU }.associateWith { s ->
+        // Made-up logos, black and see-through as TMDB's are; Apple TV has none and keeps its name.
+        val logos = StreamingService.entries.filter { it != StreamingService.APPLE_TV }.associateWith { s ->
             val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF000000.toInt(); textSize = 100f; isFakeBoldText = true }
             val b = Bitmap.createBitmap(p.measureText(s.label).toInt() + 4, 116, Bitmap.Config.ARGB_8888)
             Canvas(b).drawText(s.label, 2f, 90f, p)
@@ -111,7 +111,7 @@ class WhatsNewPageTest {
         onService("Netflix")
         shot("whats-new-top")
         compose.onNode(hasText("What's New on Netflix")).assertExists()
-        compose.onNode(hasText("Hulu")).assertExists()
+        compose.onNode(hasText("Apple TV")).assertExists()
         press(Key.DirectionRight)
         onService("Prime Video")
         assertEquals(StreamingService.PRIME_VIDEO, state.service)
