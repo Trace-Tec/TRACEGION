@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import com.nuvio.tv.core.player.LocalBackgroundTrailerController
+import com.nuvio.tv.core.performance.PerformanceMode
 import com.nuvio.tv.ui.screens.settings.LocalAllSettings
 import com.nuvio.tv.ui.screens.settings.SettingsCategory
 import com.nuvio.tv.ui.screens.settings.SettingsPanelPage
@@ -276,6 +277,8 @@ private fun PlaybackNavHost(
                 NuTubePlayerTransition.enter
             } else if (isStreamToPlayer(from, to) && isAutoPlayNav) {
                 EnterTransition.None
+            } else if (PerformanceMode.active.value) { // Two whole pages in every frame of the fade: too much for a slow box
+                EnterTransition.None
             } else {
                 fadeIn(animationSpec = tween(NuvioMotion.tokens.durations.medium))
             }
@@ -292,6 +295,8 @@ private fun PlaybackNavHost(
                 ExitTransition.None
             } else if (isLeavingFramedHeroTrailer()) {
                 fadeOut(animationSpec = tween(NuvioMotion.tokens.durations.medium), targetAlpha = 1f)
+            } else if (PerformanceMode.active.value) {
+                ExitTransition.None
             } else {
                 fadeOut(animationSpec = tween(NuvioMotion.tokens.durations.medium))
             }
@@ -306,6 +311,8 @@ private fun PlaybackNavHost(
                 NuTubePlayerTransition.enter
             } else if (isPlayerToStream(from, to) && isAutoPlayNav) {
                 EnterTransition.None
+            } else if (PerformanceMode.active.value) { // Two whole pages in every frame of the fade: too much for a slow box
+                EnterTransition.None
             } else {
                 fadeIn(animationSpec = tween(NuvioMotion.tokens.durations.medium))
             }
@@ -319,6 +326,8 @@ private fun PlaybackNavHost(
             if (NuTubePlayerTransition.applies(from, to)) {
                 NuTubePlayerTransition.exit
             } else if (isPlayerToStream(from, to) && isAutoPlayNav) {
+                ExitTransition.None
+            } else if (PerformanceMode.active.value) {
                 ExitTransition.None
             } else {
                 fadeOut(animationSpec = tween(NuvioMotion.tokens.durations.medium))

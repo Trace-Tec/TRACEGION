@@ -270,6 +270,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
             }
             .components {
                 add(HardwareBitmapSettingInterceptor { imagePerformancePreferences.get().hardwareBitmapsEnabled })
+                add(com.nuvio.tv.core.image.LightImages())
                 add(com.nuvio.tv.core.image.PlaybackDecodeGate())
                 add(CustomPosterFallbackInterceptor())
                 if (Build.VERSION.SDK_INT >= 28) {
@@ -338,7 +339,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
             .crossfade(false)
             .precision(coil3.size.Precision.INEXACT)
             .allowHardware(false)
-            .allowRgb565(imagePerformancePreferences.get().rgb565Enabled)
+            .allowRgb565(PerformanceMode.active.value || imagePerformancePreferences.get().rgb565Enabled) // Half the memory on a small box
             .build()
     }
 }

@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.theme
 
+import com.nuvio.tv.core.performance.PerformanceMode
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -59,19 +60,22 @@ data class NuvioFocusTokens(
     val longPressRepeatMillis: Long
 )
 
+/** A slow box (Performance Mode as the app starts) gets shorter moves: fewer frames to draw, and the remote feels quicker. */
+private fun ms(full: Int, light: Int): Int = if (PerformanceMode.active.value) light else full
+
 object NuvioMotion {
     val tokens = NuvioMotionTokens(
         durations = NuvioMotionDurations(
             instant = 0,
-            quick = 125,
-            fast = 180,
-            medium = 350,
-            slow = 450,
-            overlay = 400,
+            quick = ms(125, 80),
+            fast = ms(180, 110),
+            medium = ms(350, 180),
+            slow = ms(450, 220),
+            overlay = ms(400, 180),
             sidebarLabelIn = 125,
             sidebarLabelOut = 145,
-            sidebarPanelIn = 200,
-            sidebarPanelOut = 180,
+            sidebarPanelIn = ms(200, 120),
+            sidebarPanelOut = ms(180, 100),
             sidebarBloomOut = 395,
             sidebarEnter = 385,
             sidebarExit = 145,
