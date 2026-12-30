@@ -44,6 +44,7 @@
     <string name="mui_disp_poster">Poster</string>
     <string name="mui_disp_poster_note">Off: channel logo</string>
     <string name="whats_new_title">What\'s New</string>
+    <string name="whats_new_on">What\'s New on %1$s</string>
     <string name="whats_new_subtitle">Released in the last 30 days. From TMDB, with streaming information by JustWatch.</string>
     <string name="whats_new_menu_note">New movies and shows on each streaming service</string>
     <string name="whats_new_shows">New Shows</string>

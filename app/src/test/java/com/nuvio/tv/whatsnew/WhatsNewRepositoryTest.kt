@@ -46,7 +46,7 @@ class WhatsNewRepositoryTest {
     @Test fun `only this month's films, series and seasons are new`() = runBlocking {
         fun found(vararg all: TmdbDiscoverResult) = Response.success(TmdbDiscoverResponse(page = 1, results = all.toList(), totalPages = 1))
         val api = mockk<TmdbApi>()
-        coEvery { api.getWatchProviders(any(), any()) } returns Response.success(TmdbWatchProvidersResponse(listOf(TmdbWatchProvider(8, "Netflix"))))
+        coEvery { api.getWatchProviders(any(), any()) } returns Response.success(TmdbWatchProvidersResponse(listOf(TmdbWatchProvider(8, "Netflix", "/n.jpg"))))
         coEvery { api.newStreamingMovies(any(), any(), any(), any(), any(), any()) } returns found(
             TmdbDiscoverResult(1, title = "Older", backdropPath = "/a.jpg", releaseDate = "2026-12-02"),
             TmdbDiscoverResult(2, title = "Newer", posterPath = "/b.jpg", releaseDate = "2026-12-28"),
@@ -68,6 +68,11 @@ class WhatsNewRepositoryTest {
         val found = WhatsNewRepository(app, api, settings).load(StreamingService.NETFLIX, today).getOrThrow()
         assertEquals(listOf("Newer", "Older"), found.movies.map { it.name })
         assertEquals(listOf("Back again" to 3, "Brand new" to 1), found.shows.map { it.name to it.season })
+
+        // The one service in the list has its logo, and the rest their names.
+        val whatsNew = WhatsNewRepository(app, api, settings)
+        assertEquals(mapOf(StreamingService.NETFLIX to "https://image.tmdb.org/t/p/w154/n.jpg"), whatsNew.logos())
+        assertEquals(whatsNew.logos(), WhatsNewRepository(app, api, settings).savedLogos())
 
         // Kept on the TV for the next time.
         assertEquals(found, WhatsNewRepository(app, api, settings).saved(StreamingService.NETFLIX))

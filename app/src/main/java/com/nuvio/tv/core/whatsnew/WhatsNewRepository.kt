@@ -6,6 +6,7 @@ import com.nuvio.tv.data.local.TmdbSettingsDataStore
 import com.nuvio.tv.data.remote.api.TmdbApi
 import com.nuvio.tv.data.remote.api.TmdbDiscoverResponse
 import com.nuvio.tv.data.remote.api.TmdbDiscoverResult
+import com.nuvio.tv.data.remote.api.TmdbWatchProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.time.LocalDate
@@ -40,7 +41,7 @@ class WhatsNewRepository @Inject constructor(
     private class Kept(val at: Long, val day: String, val titles: NewOnService)
 
     private val kept = mutableMapOf<StreamingService, Kept>()
-    private val providers = mutableMapOf<String, Map<Int, String>>()
+    private val providers = mutableMapOf<String, List<TmdbWatchProvider>>()
     private val providersLock = Mutex()
     private val asking = Semaphore(4)
     private val folder get() = File(context.cacheDir, "whats_new")
@@ -72,14 +73,14 @@ class WhatsNewRepository @Inject constructor(
     }
 
     private suspend fun movies(service: StreamingService, language: String, from: String, to: String): List<NewTitle> {
-        val ids = service.idsIn(listed("movie")).joinToString("|")
+        val ids = service.idsIn(listed("movie").names()).joinToString("|")
         return pages { page -> tmdbApi.newStreamingMovies(BuildConfig.TMDB_API_KEY, language, page, from, to, ids) }
             .mapNotNull { it.title(series = false, date = it.releaseDate?.takeIf { d -> d in from..to }) }
             .newestFirst()
     }
 
     private suspend fun shows(service: StreamingService, language: String, from: String, to: String): List<NewTitle> = coroutineScope {
-        val ids = service.idsIn(listed("tv")).joinToString("|")
+        val ids = service.idsIn(listed("tv").names()).joinToString("|")
         val fresh = async { pages { page -> tmdbApi.newStreamingShows(BuildConfig.TMDB_API_KEY, language, page, ids, firstFrom = from, firstTo = to) } }
         val airing = async { pages { page -> tmdbApi.newStreamingShows(BuildConfig.TMDB_API_KEY, language, page, ids, airFrom = from, airTo = to) } }
         val series = fresh.await().mapNotNull { it.title(series = true, date = it.firstAirDate, season = 1) }
@@ -114,10 +115,38 @@ class WhatsNewRepository @Inject constructor(
         null
     }
 
-    private suspend fun listed(type: String): Map<Int, String> = providersLock.withLock {
+    private suspend fun listed(type: String): List<TmdbWatchProvider> = providersLock.withLock {
         providers[type] ?: ask { tmdbApi.getWatchProviders(type, BuildConfig.TMDB_API_KEY) }?.results.orEmpty()
-            .mapNotNull { p -> p.name?.let { p.id to it } }.toMap()
             .also { if (it.isNotEmpty()) providers[type] = it }
+    }
+
+    private fun List<TmdbWatchProvider>.names(): Map<Int, String> = mapNotNull { p -> p.name?.let { p.id to it } }.toMap()
+
+    private val logosFile get() = File(folder, "logos.json")
+
+    /** The services' logos found last time: at once, so the page opens with them. */
+    suspend fun savedLogos(): Map<StreamingService, String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val json = JSONObject(logosFile.readText())
+            StreamingService.entries.mapNotNull { s -> json.optString(s.name).ifEmpty { null }?.let { s to it } }.toMap()
+        }.getOrDefault(emptyMap())
+    }
+
+    /** Each service's own logo, as TMDB has it. One without any keeps its name. */
+    suspend fun logos(): Map<StreamingService, String> = withContext(Dispatchers.IO) {
+        val listed = (listed("tv") + listed("movie")).filter { !it.logoPath.isNullOrBlank() }.distinctBy { it.id }
+        val byId = listed.associateBy { it.id }
+        val names = listed.names()
+        StreamingService.entries.mapNotNull { service ->
+            // The number known longest first: the plain service, before its plans with ads.
+            val id = service.ids.firstOrNull { it in byId } ?: service.idsIn(names).firstOrNull { it in byId }
+            byId[id]?.logoPath?.let { service to "https://image.tmdb.org/t/p/w154$it" }
+        }.toMap().also { found ->
+            if (found.isNotEmpty()) runCatching {
+                folder.mkdirs()
+                logosFile.writeText(JSONObject(found.mapKeys { it.key.name }).toString())
+            }
+        }
     }
 
     private fun TmdbDiscoverResult.title(series: Boolean, date: String?, season: Int = 0): NewTitle? {

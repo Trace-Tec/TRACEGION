@@ -1630,7 +1630,8 @@ shared helpers: `docs/HELPERS.md`.
 
 ## app/src/test/java/com/nuvio/tv/whatsnew
 
-- `WhatsNewTest.kt`: WhatsNewTest
+- `WhatsNewPageTest.kt`: WhatsNewPageTest
+- `WhatsNewRepositoryTest.kt`: WhatsNewRepositoryTest
 
 ## app/src/test/java/com/nuvio/tv/youtube
 

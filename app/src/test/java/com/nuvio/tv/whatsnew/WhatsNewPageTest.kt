@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -79,24 +80,35 @@ class WhatsNewPageTest {
             ),
             movies = listOf(NewTitle(5, false, "City of Glass", sea, "2026-12-29"), NewTitle(6, false, "Open Range Road", sand, "2026-12-21"), NewTitle(7, false, "Last Signal", dusk, "2026-12-09"))
         )
+        // Made-up logos; Hulu has none and keeps its name.
+        val inks = listOf(0xFFB3261E, 0xFF1B6FC2, 0xFF5B2BB5, 0xFF222222, 0xFF10307A, 0xFF1CA65B, 0xFF0A58D0, 0xFFE0A21B, 0xFF1F4FA8, 0xFFB58A2A, 0xFF333333, 0xFF111111, 0xFFE8741A)
+        val logos = StreamingService.entries.filter { it != StreamingService.HULU }.associateWith { s ->
+            val b = Bitmap.createBitmap(154, 154, Bitmap.Config.ARGB_8888)
+            val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); textSize = 84f; textAlign = android.graphics.Paint.Align.CENTER; isFakeBoldText = true }
+            Canvas(b).apply { drawColor(inks[s.ordinal].toInt()); drawText("${s.ordinal + 1}", 77f, 107f, p) }
+            File(folder, "logo-${s.name}.png").also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }.toURI().toString()
+        }
         lateinit var view: View
-        var state by mutableStateOf(WhatsNewState(StreamingService.NETFLIX, titles))
+        var state by mutableStateOf(WhatsNewState(StreamingService.NETFLIX, titles, logos = logos))
         val opened = mutableListOf<String>()
         compose.setContent {
             view = LocalView.current
             NuvioTheme(appTheme = AppTheme.TRACEGION, launcherSkin = AppSkin.GLASS) {
                 Box(Modifier.fillMaxSize().pageBackground()) {
-                    WhatsNewPage(state, onPick = { state = WhatsNewState(it, titles) }, onRetry = {}, onOpenTitle = { id, type -> opened += "$type $id" }, today = today)
+                    WhatsNewPage(state, onPick = { state = WhatsNewState(it, titles, logos = logos) }, onRetry = {}, onOpenTitle = { id, type -> opened += "$type $id" }, today = today)
                 }
             }
         }
         fun settle() = repeat(14) { Thread.sleep(40); compose.mainClock.advanceTimeBy(100); compose.waitForIdle() }
         fun press(key: Key) { compose.onNode(isFocused()).performKeyInput { pressKey(key) }; settle() }
         fun on(text: String) = assertTrue(text, compose.onAllNodes(isFocused().and(hasText(text, substring = true))).fetchSemanticsNodes().isNotEmpty())
+        fun onService(name: String) = assertTrue(name, compose.onAllNodes(isFocused().and(hasContentDescription(name))).fetchSemanticsNodes().isNotEmpty())
         settle()
-        on("Netflix")
+        onService("Netflix")
+        compose.onNode(hasText("What's New on Netflix")).assertExists()
+        compose.onNode(hasText("Hulu")).assertExists()
         press(Key.DirectionRight)
-        on("Prime Video")
+        onService("Prime Video")
         assertEquals(StreamingService.PRIME_VIDEO, state.service)
         press(Key.DirectionDown)
         on("The Harbor Lights")

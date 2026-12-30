@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -37,6 +38,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,6 +58,7 @@ import com.nuvio.tv.ui.components.NuvioMessage
 import com.nuvio.tv.ui.components.NuvioPageTop
 import com.nuvio.tv.ui.components.NuvioSectionHeading
 import com.nuvio.tv.ui.components.NuvioTab
+import com.nuvio.tv.ui.components.NuvioTabSurface
 import com.nuvio.tv.ui.components.NuvioTile
 import com.nuvio.tv.ui.components.TabLine
 import com.nuvio.tv.ui.components.menuReturn
@@ -66,6 +70,10 @@ import kotlinx.coroutines.delay
 
 /** Going along the services loads each one the highlight rests on, not every one it passes. */
 private const val REST_MS = 350L
+
+/** The services' round buttons, larger than a tab with a word: a logo needs the room to be known across a room. */
+private val SERVICE_TAB = 66.dp
+private val SERVICE_LOGO = 44.dp
 
 private val TILE_WIDTH = 244.dp
 private val TILE_HEIGHT = 137.dp
@@ -103,11 +111,11 @@ internal fun WhatsNewPage(
     val edge = PaddingValues(horizontal = NuvioTheme.spacing.xxl)
     Column(Modifier.fillMaxSize().menuReturn().padding(top = NuvioTheme.spacing.xl)) {
         NuvioPageTop(
-            stringResource(R.string.whats_new_title), Modifier.padding(edge),
+            stringResource(R.string.whats_new_on, state.service.label), Modifier.padding(edge),
             subtitle = stringResource(R.string.whats_new_subtitle)
         )
         TabLine(selectedTab = selectedTab) {
-            ServiceTabs(state.service, selectedTab, onPick)
+            ServiceTabs(state.service, state.logos, selectedTab, onPick)
         }
         val titles = state.titles
         when {
@@ -147,7 +155,7 @@ internal fun WhatsNewPage(
 private val NewTitle.key: String get() = "$series:$tmdbId"
 
 @Composable
-private fun ServiceTabs(selected: StreamingService, selectedTab: FocusRequester, onPick: (StreamingService) -> Unit) {
+private fun ServiceTabs(selected: StreamingService, logos: Map<StreamingService, String>, selectedTab: FocusRequester, onPick: (StreamingService) -> Unit) {
     var resting by remember { mutableStateOf<StreamingService?>(null) }
     LaunchedEffect(resting) {
         val on = resting ?: return@LaunchedEffect
@@ -160,10 +168,32 @@ private fun ServiceTabs(selected: StreamingService, selectedTab: FocusRequester,
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
     ) {
         items(StreamingService.entries, key = { it.name }) { service ->
-            NuvioTab(
-                service.label, selected = service == selected, onClick = { onPick(service) },
+            ServiceTab(
+                service, logos[service], selected = service == selected, onClick = { onPick(service) },
                 modifier = Modifier.onFocusChanged { if (it.isFocused) resting = service else if (resting == service) resting = null }
-                    .then(if (service == selected) Modifier.focusRequester(selectedTab) else Modifier)
+            )
+        }
+    }
+}
+
+/** A service's logo, or its name while there is no logo to show. The page's title says which one is picked. */
+@Composable
+private fun ServiceTab(service: StreamingService, logo: String?, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    var broken by remember(logo) { mutableStateOf(false) }
+    val name = service.label
+    val height = Modifier.height(SERVICE_TAB)
+    if (logo == null || broken) {
+        NuvioTab(name, selected, onClick, modifier.then(height))
+        return
+    }
+    NuvioTabSurface(
+        selected, onClick, modifier.then(height).width(SERVICE_TAB).semantics { contentDescription = name },
+        contentPadding = PaddingValues(0.dp)
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            AsyncImage(
+                model = logo, contentDescription = null, contentScale = ContentScale.Crop, onError = { broken = true },
+                modifier = Modifier.size(SERVICE_LOGO).clip(RoundedCornerShape(NuvioTheme.radii.md))
             )
         }
     }

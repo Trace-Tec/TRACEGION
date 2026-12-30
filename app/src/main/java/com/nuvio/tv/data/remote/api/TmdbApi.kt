@@ -450,7 +450,11 @@ interface TmdbApi {
 data class TmdbWatchProvidersResponse(@Json(name = "results") val results: List<TmdbWatchProvider>? = null)
 
 @JsonClass(generateAdapter = true)
-data class TmdbWatchProvider(@Json(name = "provider_id") val id: Int, @Json(name = "provider_name") val name: String? = null)
+data class TmdbWatchProvider(
+    @Json(name = "provider_id") val id: Int,
+    @Json(name = "provider_name") val name: String? = null,
+    @Json(name = "logo_path") val logoPath: String? = null
+)
 
 @JsonClass(generateAdapter = true)
 data class TmdbTvSearchResponse(

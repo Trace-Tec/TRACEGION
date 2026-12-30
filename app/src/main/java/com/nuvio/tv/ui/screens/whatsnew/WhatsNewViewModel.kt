@@ -19,7 +19,9 @@ data class WhatsNewState(
     val service: StreamingService = StreamingService.NETFLIX,
     /** What there is for [service]; null while it loads for the first time, or when it couldn't. */
     val titles: NewOnService? = null,
-    val failed: Boolean = false
+    val failed: Boolean = false,
+    /** The services' logos; one that isn't here shows its name. */
+    val logos: Map<StreamingService, String> = emptyMap()
 )
 
 @HiltViewModel
@@ -33,7 +35,15 @@ class WhatsNewViewModel @Inject constructor(
     val state: StateFlow<WhatsNewState> = _state.asStateFlow()
     private var loading: Job? = null
 
-    init { open(_state.value.service) }
+    init {
+        open(_state.value.service)
+        viewModelScope.launch {
+            val before = repository.savedLogos()
+            _state.update { it.copy(logos = before) }
+            val now = repository.logos()
+            if (now.isNotEmpty() && now != before) _state.update { it.copy(logos = now) }
+        }
+    }
 
     fun pick(service: StreamingService) {
         if (service != _state.value.service) open(service)
@@ -44,7 +54,7 @@ class WhatsNewViewModel @Inject constructor(
     private fun open(service: StreamingService) {
         saved[SERVICE] = service.name
         loading?.cancel()
-        _state.value = WhatsNewState(service)
+        _state.update { WhatsNewState(service, logos = it.logos) }
         loading = viewModelScope.launch {
             val before = repository.saved(service)
             if (before != null) _state.update { it.copy(titles = before) }
