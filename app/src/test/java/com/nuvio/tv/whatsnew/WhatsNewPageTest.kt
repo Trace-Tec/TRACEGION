@@ -61,6 +61,9 @@ class WhatsNewPageTest {
     }
 
     @Test fun `the page shows a service's new titles and opens one`() {
+        // Robolectric's picture library stops dead if its first use is on one of Coil's threads.
+        val dot = java.io.ByteArrayOutputStream().also { Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        android.graphics.ImageDecoder.decodeBitmap(android.graphics.ImageDecoder.createSource(java.nio.ByteBuffer.allocateDirect(dot.size).apply { put(dot); flip() }))
         SingletonImageLoader.setUnsafe(ImageLoader.Builder(app).allowHardware(false).build())
         val folder = File(System.getProperty("java.io.tmpdir"), "whats-new").apply { mkdirs() }
         fun picture(name: String, top: Long, low: Long): String {
