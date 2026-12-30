@@ -80,12 +80,11 @@ class WhatsNewPageTest {
             ),
             movies = listOf(NewTitle(5, false, "City of Glass", sea, "2026-12-29"), NewTitle(6, false, "Open Range Road", sand, "2026-12-21"), NewTitle(7, false, "Last Signal", dusk, "2026-12-09"))
         )
-        // Made-up logos; Hulu has none and keeps its name.
-        val inks = listOf(0xFFB3261E, 0xFF1B6FC2, 0xFF5B2BB5, 0xFF222222, 0xFF10307A, 0xFF1CA65B, 0xFF0A58D0, 0xFFE0A21B, 0xFF1F4FA8, 0xFFB58A2A, 0xFF333333, 0xFF111111, 0xFFE8741A)
+        // Made-up logos, black and see-through as TMDB's are; Hulu has none and keeps its name.
         val logos = StreamingService.entries.filter { it != StreamingService.HULU }.associateWith { s ->
-            val b = Bitmap.createBitmap(154, 154, Bitmap.Config.ARGB_8888)
-            val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); textSize = 84f; textAlign = android.graphics.Paint.Align.CENTER; isFakeBoldText = true }
-            Canvas(b).apply { drawColor(inks[s.ordinal].toInt()); drawText("${s.ordinal + 1}", 77f, 107f, p) }
+            val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF000000.toInt(); textSize = 100f; isFakeBoldText = true }
+            val b = Bitmap.createBitmap(p.measureText(s.label).toInt() + 4, 116, Bitmap.Config.ARGB_8888)
+            Canvas(b).drawText(s.label, 2f, 90f, p)
             File(folder, "logo-${s.name}.png").also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }.toURI().toString()
         }
         lateinit var view: View

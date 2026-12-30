@@ -6,7 +6,6 @@ import com.nuvio.tv.data.local.TmdbSettingsDataStore
 import com.nuvio.tv.data.remote.api.TmdbApi
 import com.nuvio.tv.data.remote.api.TmdbDiscoverResponse
 import com.nuvio.tv.data.remote.api.TmdbDiscoverResult
-import com.nuvio.tv.data.remote.api.TmdbWatchProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.time.LocalDate
@@ -41,7 +40,7 @@ class WhatsNewRepository @Inject constructor(
     private class Kept(val at: Long, val day: String, val titles: NewOnService)
 
     private val kept = mutableMapOf<StreamingService, Kept>()
-    private val providers = mutableMapOf<String, List<TmdbWatchProvider>>()
+    private val providers = mutableMapOf<String, Map<Int, String>>()
     private val providersLock = Mutex()
     private val asking = Semaphore(4)
     private val folder get() = File(context.cacheDir, "whats_new")
@@ -73,7 +72,7 @@ class WhatsNewRepository @Inject constructor(
     }
 
     private suspend fun movies(service: StreamingService, language: String, from: String, to: String): List<NewTitle> {
-        val ids = service.idsIn(listed("movie").names()).joinToString("|")
+        val ids = service.idsIn(listed("movie")).joinToString("|")
         val firstOut = LocalDate.parse(to).minusDays(FILM_DAYS).toString()
         return pages { page -> tmdbApi.newStreamingMovies(BuildConfig.TMDB_API_KEY, language, page, from, to, ids, firstOut) }
             .mapNotNull { it.title(series = false, date = it.releaseDate?.takeIf { d -> d in from..to }) }
@@ -81,7 +80,7 @@ class WhatsNewRepository @Inject constructor(
     }
 
     private suspend fun shows(service: StreamingService, language: String, from: String, to: String): List<NewTitle> = coroutineScope {
-        val ids = service.idsIn(listed("tv").names()).joinToString("|")
+        val ids = service.idsIn(listed("tv")).joinToString("|")
         val fresh = async { pages { page -> tmdbApi.newStreamingShows(BuildConfig.TMDB_API_KEY, language, page, ids, firstFrom = from, firstTo = to) } }
         val airing = async { pages { page -> tmdbApi.newStreamingShows(BuildConfig.TMDB_API_KEY, language, page, ids, airFrom = from, airTo = to) } }
         val series = fresh.await().mapNotNull { it.title(series = true, date = it.firstAirDate, season = 1) }
@@ -116,14 +115,13 @@ class WhatsNewRepository @Inject constructor(
         null
     }
 
-    private suspend fun listed(type: String): List<TmdbWatchProvider> = providersLock.withLock {
+    private suspend fun listed(type: String): Map<Int, String> = providersLock.withLock {
         providers[type] ?: ask { tmdbApi.getWatchProviders(type, BuildConfig.TMDB_API_KEY) }?.results.orEmpty()
+            .mapNotNull { p -> p.name?.let { p.id to it } }.toMap()
             .also { if (it.isNotEmpty()) providers[type] = it }
     }
 
-    private fun List<TmdbWatchProvider>.names(): Map<Int, String> = mapNotNull { p -> p.name?.let { p.id to it } }.toMap()
-
-    private val logosFile get() = File(folder, "logos.json")
+    private val logosFile get() = File(folder, "long_logos.json")
 
     /** The services' logos found last time: at once, so the page opens with them. */
     suspend fun savedLogos(): Map<StreamingService, String> = withContext(Dispatchers.IO) {
@@ -133,17 +131,23 @@ class WhatsNewRepository @Inject constructor(
         }.getOrDefault(emptyMap())
     }
 
-    /** Each service's own logo, as TMDB has it. One without any keeps its name. */
+    /** Each service's own long logo, as TMDB has it, asked for again after [LOGO_MS]. One without any keeps its name. */
     suspend fun logos(): Map<StreamingService, String> = withContext(Dispatchers.IO) {
-        val listed = (listed("tv") + listed("movie")).filter { !it.logoPath.isNullOrBlank() }.distinctBy { it.id }
-        val byId = listed.associateBy { it.id }
-        val names = listed.names()
-        StreamingService.entries.mapNotNull { service ->
-            // The number known longest first: the plain service, before its plans with ads.
-            val id = service.ids.firstOrNull { it in byId } ?: service.idsIn(names).firstOrNull { it in byId }
-            byId[id]?.logoPath?.let { service to "https://image.tmdb.org/t/p/w300$it" }
-        }.toMap().also { found ->
-            if (found.isNotEmpty()) runCatching {
+        val before = savedLogos()
+        if (before.size == StreamingService.entries.size && System.currentTimeMillis() - logosFile.lastModified() in 0 until LOGO_MS) return@withContext before
+        val now = coroutineScope {
+            StreamingService.entries.map { service ->
+                async {
+                    asking.withPermit { ask { tmdbApi.getNetworkDetails(service.network, BuildConfig.TMDB_API_KEY) } }
+                        ?.logoPath?.takeIf { it.isNotBlank() }
+                        // Android can't draw TMDB's SVGs; each is there as a PNG too.
+                        ?.let { service to "https://image.tmdb.org/t/p/w500${it.replace(".svg", ".png")}" }
+                }
+            }.awaitAll().filterNotNull().toMap()
+        }
+        if (now.isEmpty()) return@withContext before
+        (before + now).also { found ->
+            runCatching {
                 folder.mkdirs()
                 logosFile.writeText(JSONObject(found.mapKeys { it.key.name }).toString())
             }
@@ -188,6 +192,9 @@ class WhatsNewRepository @Inject constructor(
 
     companion object {
         const val DAYS = 30L
+
+        /** How long the services' logos are kept: a week. */
+        private const val LOGO_MS = 7L * 24 * 60 * 60 * 1000
 
         /** From cinemas or a festival to home takes a film months; one older than this is only shown again. */
         private const val FILM_DAYS = 365L

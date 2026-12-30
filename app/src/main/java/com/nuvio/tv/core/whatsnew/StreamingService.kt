@@ -9,23 +9,24 @@ object WhatsNewFeature {
 
 /**
  * The streaming services on What's New, in their order. [ids]: their numbers in TMDB's United States list, plans with ads
- * included. A service gets a new number when it is renamed or joined with another, so [names] finds those in the list itself.
+ * included. [network]: its number among TMDB's TV networks, which have the long logos. [colour]: its own, behind the logo.
+ * A service gets a new number when it is renamed or joined with another, so [names] finds those in the list itself.
  */
-enum class StreamingService(val label: String, internal val ids: Set<Int>, internal vararg val names: String) {
-    NETFLIX("Netflix", setOf(8, 1796), "netflix"),
-    PRIME_VIDEO("Prime Video", setOf(9, 2100), "amazon prime video", "prime video"),
-    HBO_MAX("HBO Max", setOf(1899), "hbo max"),
+enum class StreamingService(val label: String, internal val ids: Set<Int>, internal val network: Int, val colour: Long, internal vararg val names: String) {
+    NETFLIX("Netflix", setOf(8, 1796), 213, 0xFFE50914, "netflix"),
+    PRIME_VIDEO("Prime Video", setOf(9, 2100), 1024, 0xFF0578FF, "amazon prime video", "prime video"),
+    HBO_MAX("HBO Max", setOf(1899), 3186, 0xFF5A1FD1, "hbo max"),
     // By number only: Apple's shop, which rents and sells, has nearly the same name.
-    APPLE_TV("Apple TV", setOf(350)),
-    DISNEY_PLUS("Disney+", setOf(337), "disney plus", "disney+"),
-    HULU("Hulu", setOf(15), "hulu"),
-    PARAMOUNT_PLUS("Paramount+", setOf(531, 1770, 2303, 2616), "paramount plus", "paramount+"),
-    PEACOCK("Peacock", setOf(386, 387), "peacock"),
-    DISCOVERY_PLUS("Discovery+", setOf(520), "discovery plus", "discovery+"),
-    MGM_PLUS("MGM+", setOf(34), "mgm plus", "mgm+"),
-    AMC_PLUS("AMC+", setOf(526), "amc plus", "amc+"),
-    STARZ("Starz", setOf(43), "starz"),
-    CRUNCHYROLL("Crunchyroll", setOf(283), "crunchyroll");
+    APPLE_TV("Apple TV", setOf(350), 2552, 0xFF3A3A40),
+    DISNEY_PLUS("Disney+", setOf(337), 2739, 0xFF0B2A8A, "disney plus", "disney+"),
+    HULU("Hulu", setOf(15), 453, 0xFF0F9F57, "hulu"),
+    PARAMOUNT_PLUS("Paramount+", setOf(531, 1770, 2303, 2616), 4330, 0xFF0064FF, "paramount plus", "paramount+"),
+    PEACOCK("Peacock", setOf(386, 387), 3353, 0xFF2A2A2E, "peacock"),
+    DISCOVERY_PLUS("Discovery+", setOf(520), 4353, 0xFF1B3FC4, "discovery plus", "discovery+"),
+    MGM_PLUS("MGM+", setOf(34), 6219, 0xFF8A6A1F, "mgm plus", "mgm+"),
+    AMC_PLUS("AMC+", setOf(526), 4661, 0xFF34343A, "amc plus", "amc+"),
+    STARZ("Starz", setOf(43), 318, 0xFF0E4A55, "starz"),
+    CRUNCHYROLL("Crunchyroll", setOf(283), 1112, 0xFFF47521, "crunchyroll");
 
     /** This service's numbers in [listed] (TMDB's own list, number to name); the ones known here if it couldn't be read. */
     internal fun idsIn(listed: Map<Int, String>): Set<Int> {

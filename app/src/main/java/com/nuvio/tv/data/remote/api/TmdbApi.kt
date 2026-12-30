@@ -456,8 +456,7 @@ data class TmdbWatchProvidersResponse(@Json(name = "results") val results: List<
 @JsonClass(generateAdapter = true)
 data class TmdbWatchProvider(
     @Json(name = "provider_id") val id: Int,
-    @Json(name = "provider_name") val name: String? = null,
-    @Json(name = "logo_path") val logoPath: String? = null
+    @Json(name = "provider_name") val name: String? = null
 )
 
 @JsonClass(generateAdapter = true)

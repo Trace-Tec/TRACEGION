@@ -37,6 +37,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -73,8 +74,13 @@ import kotlinx.coroutines.delay
 /** Going along the services loads each one the highlight rests on, not every one it passes. */
 private const val REST_MS = 350L
 
-/** The services' tiles: large, as a logo has to be known from across a room. */
-private val SERVICE_TILE = 108.dp
+/** The services' pills: large, as a logo has to be known from across a room, and long, as the logos are. */
+private val SERVICE_PILL_W = 208.dp
+private val SERVICE_PILL_H = 100.dp
+private val SERVICE_LOGO_W = 150.dp
+private val SERVICE_LOGO_H = 54.dp
+private val PICKED_RING = 3.dp
+private val LOGO_INK = Color.White // theme-check: ok: on a service's own colour, the same in every theme
 
 private val TILE_WIDTH = 244.dp
 private val TILE_HEIGHT = 137.dp
@@ -169,7 +175,7 @@ private fun ServiceTabs(selected: StreamingService, logos: Map<StreamingService,
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)
     ) {
         items(StreamingService.entries, key = { it.name }) { service ->
-            ServiceTile(
+            ServicePill(
                 service, logos[service], selected = service == selected, onClick = { onPick(service) },
                 modifier = Modifier.onFocusChanged { if (it.isFocused) resting = service else if (resting == service) resting = null }
             )
@@ -177,30 +183,28 @@ private fun ServiceTabs(selected: StreamingService, logos: Map<StreamingService,
     }
 }
 
-/** A service: its logo filling a large tile, or its name while there is no logo to show. The page's title says which one is picked. */
+/** A service: its long logo in white on its own colour, or its name while there is no logo to show. */
 @Composable
-private fun ServiceTile(service: StreamingService, logo: String?, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun ServicePill(service: StreamingService, logo: String?, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
     var broken by remember(logo) { mutableStateOf(false) }
     val name = service.label
-    val shape = RoundedCornerShape(NuvioTheme.radii.xl)
-    val picked = if (selected) Modifier.border(NuvioTheme.spacing.xxs, NuvioTheme.colors.FocusRing, shape) else Modifier
+    val shape = RoundedCornerShape(percent = 50)
+    // The picked one: a ring, and a little room between it and the colour.
+    val picked = if (selected) Modifier.border(PICKED_RING, NuvioTheme.colors.FocusRing, shape).padding(NuvioTheme.spacing.xs + NuvioTheme.spacing.xxs) else Modifier
     NuvioTile(
         onClick,
-        modifier.selectedTabFocus(selected).size(SERVICE_TILE).semantics {
+        modifier.selectedTabFocus(selected).size(SERVICE_PILL_W, SERVICE_PILL_H).semantics {
             contentDescription = name
             this.selected = selected
         },
         shape = shape
     ) {
-        Box(Modifier.fillMaxSize().then(picked), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().then(picked).clip(shape).background(Color(service.colour)), contentAlignment = Alignment.Center) {
             if (logo == null || broken) Text(
-                name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                maxLines = 2, modifier = Modifier.padding(NuvioTheme.spacing.xs)
+                name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = LOGO_INK, maxLines = 1
             ) else AsyncImage(
-                model = logo, contentDescription = null, contentScale = ContentScale.Crop, onError = { broken = true },
-                // Under the picked one's ring, not over it.
-                modifier = Modifier.fillMaxSize().padding(if (selected) NuvioTheme.spacing.xs else 0.dp)
-                    .clip(RoundedCornerShape(if (selected) NuvioTheme.radii.lg else NuvioTheme.radii.xl))
+                model = logo, contentDescription = null, contentScale = ContentScale.Fit, onError = { broken = true },
+                colorFilter = ColorFilter.tint(LOGO_INK), modifier = Modifier.size(SERVICE_LOGO_W, SERVICE_LOGO_H)
             )
         }
     }

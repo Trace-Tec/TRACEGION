@@ -10,6 +10,7 @@ import com.nuvio.tv.data.remote.api.TmdbDetailsResponse
 import com.nuvio.tv.data.remote.api.TmdbDiscoverResponse
 import com.nuvio.tv.data.remote.api.TmdbDiscoverResult
 import com.nuvio.tv.data.remote.api.TmdbSeasonSummary
+import com.nuvio.tv.data.remote.api.TmdbNetworkDetailsResponse
 import com.nuvio.tv.data.remote.api.TmdbWatchProvider
 import com.nuvio.tv.data.remote.api.TmdbWatchProvidersResponse
 import com.nuvio.tv.domain.model.TmdbSettings
@@ -46,7 +47,7 @@ class WhatsNewRepositoryTest {
     @Test fun `only this month's films, series and seasons are new`() = runBlocking {
         fun found(vararg all: TmdbDiscoverResult) = Response.success(TmdbDiscoverResponse(page = 1, results = all.toList(), totalPages = 1))
         val api = mockk<TmdbApi>()
-        coEvery { api.getWatchProviders(any(), any()) } returns Response.success(TmdbWatchProvidersResponse(listOf(TmdbWatchProvider(8, "Netflix", "/n.jpg"))))
+        coEvery { api.getWatchProviders(any(), any()) } returns Response.success(TmdbWatchProvidersResponse(listOf(TmdbWatchProvider(8, "Netflix"))))
         coEvery { api.newStreamingMovies(any(), any(), any(), any(), any(), any(), firstOut = "2025-12-30") } returns found(
             TmdbDiscoverResult(1, title = "Older", backdropPath = "/a.jpg", releaseDate = "2026-12-02"),
             TmdbDiscoverResult(2, title = "Newer", posterPath = "/b.jpg", releaseDate = "2026-12-28"),
@@ -69,9 +70,11 @@ class WhatsNewRepositoryTest {
         assertEquals(listOf("Newer", "Older"), found.movies.map { it.name })
         assertEquals(listOf("Back again" to 3, "Brand new" to 1), found.shows.map { it.name to it.season })
 
-        // The one service in the list has its logo, and the rest their names.
+        coEvery { api.getNetworkDetails(any(), any()) } returns Response.success(TmdbNetworkDetailsResponse(1))
+        coEvery { api.getNetworkDetails(213, any()) } returns Response.success(TmdbNetworkDetailsResponse(213, logoPath = "/n.svg"))
+        // The one service with a logo has it, and the rest their names.
         val whatsNew = WhatsNewRepository(app, api, settings)
-        assertEquals(mapOf(StreamingService.NETFLIX to "https://image.tmdb.org/t/p/w300/n.jpg"), whatsNew.logos())
+        assertEquals(mapOf(StreamingService.NETFLIX to "https://image.tmdb.org/t/p/w500/n.png"), whatsNew.logos())
         assertEquals(whatsNew.logos(), WhatsNewRepository(app, api, settings).savedLogos())
 
         // Kept on the TV for the next time.
