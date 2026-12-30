@@ -107,8 +107,8 @@ internal fun rememberVpnConfigured(): Boolean {
  * A small chip at the left of the Home top bar so it is obvious the VPN is on. Green "VPN" while a
  * tunnel is connected; blue "VPN - playback" when the VPN is on in settings but only connects while something
  * plays (nothing is connected on Home). With a VPN profile saved in the app it is a button that is always there and
- * switches the app's own VPN on and off ([HomeVpnSwitch]). With only PIA's app on the TV the button opens that
- * ([PiaVpn]). Holding OK on the button shows the VPN's IP number ([VpnIpDialog]). With neither, nothing is drawn when the VPN is off.
+ * shows the VPN's IP number, with the app's own VPN ([HomeVpnSwitch]) switched on and off from there ([VpnIpDialog]), so a
+ * press by mistake never drops it. With only PIA's app on the TV that is opened from there ([PiaVpn]). With neither, nothing is drawn when the VPN is off.
  */
 @Composable
 fun HomeVpnChip() {
@@ -118,16 +118,15 @@ fun HomeVpnChip() {
     val own = rememberHomeVpnSwitch()
     val openSettings = LocalAllSettings.current
     if (own.ready || rememberPiaInstalled()) {
-        var checking by remember { mutableStateOf(false) }
-        if (checking) VpnIpDialog(own, onDismiss = { checking = false })
-        NuvioOverlayButton(onLongClick = { checking = true }, onClick = {
-            when (vpnPress(own.ready, own.needsLogin, own.on, otherVpn = connected && !own.on)) {
-                VpnPress.OWN_OFF -> own.switch(false)
-                VpnPress.OWN_ON -> own.switch(true)
-                VpnPress.SET_UP_LOGIN -> openSettings(SettingsCategory.VPN)
-                VpnPress.OPEN_PIA -> PiaVpn.switch(context, on = !connected)
-            }
-        }) {
+        var open by remember { mutableStateOf(false) }
+        val press = vpnPress(own.ready, own.needsLogin, own.on, otherVpn = connected && !own.on && VpnSettingsController.link() == VpnSettingsController.LINK_OFF)
+        if (open) VpnIpDialog(
+            own, press,
+            onSetUp = { open = false; openSettings(SettingsCategory.VPN) },
+            onOpenPia = { open = false; PiaVpn.switch(context, on = !connected) },
+            onDismiss = { open = false },
+        )
+        NuvioOverlayButton(onClick = { open = true }, onLongClick = { open = true }) {
             Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 val link = own.link
                 VpnLabel(

@@ -41,7 +41,9 @@ import kotlinx.coroutines.withContext
 
 /** What the check found. [ip]: the number websites see; [country]: where the VPN server is, as a name. */
 internal data class VpnIp(val state: State, val ip: String? = null, val country: String? = null) {
-    enum class State { CHECKING, RECONNECTING, OFF, PLAYBACK_ONLY, NO_IP, NO_NAMES, WORKING }
+    enum class State(val busy: Boolean = false) {
+        CHECKING(true), RECONNECTING(true), CONNECTING(true), TURNING_OFF(true), OFF, PLAYBACK_ONLY, NO_IP, NO_NAMES, WORKING
+    }
 }
 
 /**
@@ -116,18 +118,26 @@ internal object VpnIpCheck {
     }
 }
 
-/** Holding OK on Home's VPN button: the VPN's IP number, or in plain words that it has none. */
+private enum class VpnStep { CHECK, RECONNECT, TURN_ON, TURN_OFF }
+
+/**
+ * Home's VPN button: the VPN's IP number, or in plain words that it has none, and the switch for it. While the VPN is on the
+ * highlight starts on Close, so pressing OK twice changes nothing.
+ */
 @Composable
-internal fun VpnIpDialog(own: HomeVpnSwitch, onDismiss: () -> Unit) {
+internal fun VpnIpDialog(own: HomeVpnSwitch, press: VpnPress, onSetUp: () -> Unit, onOpenPia: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     var result by remember { mutableStateOf(VpnIp(VpnIp.State.CHECKING)) }
     var asked by remember { mutableIntStateOf(0) }
-    var reconnect by remember { mutableStateOf(false) }
+    var step by remember { mutableStateOf(VpnStep.CHECK) }
     LaunchedEffect(asked) {
-        if (reconnect) {
-            reconnect = false
-            result = VpnIp(VpnIp.State.RECONNECTING)
-            own.reconnect()
+        val now = step
+        step = VpnStep.CHECK
+        when (now) {
+            VpnStep.CHECK -> Unit
+            VpnStep.RECONNECT -> { result = VpnIp(VpnIp.State.RECONNECTING); own.reconnect() }
+            VpnStep.TURN_ON -> { result = VpnIp(VpnIp.State.CONNECTING); own.turnOn() }
+            VpnStep.TURN_OFF -> { result = VpnIp(VpnIp.State.TURNING_OFF); own.turnOff() }
         }
         result = VpnIp(VpnIp.State.CHECKING)
         val found = VpnIpCheck.run(context)
@@ -140,18 +150,40 @@ internal fun VpnIpDialog(own: HomeVpnSwitch, onDismiss: () -> Unit) {
     }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { first.requestFocusAfterFrames() }
-    val busy = result.state == VpnIp.State.CHECKING || result.state == VpnIp.State.RECONNECTING
+    val busy = result.state.busy
+    fun start(next: VpnStep) { if (!busy) { step = next; asked++ } }
+    val on = press == VpnPress.OWN_OFF
     NuvioDialog(onDismiss = onDismiss, title = stringResource(R.string.vpn_ip_title)) {
         VpnIpReport(result)
+        // The first and last buttons change their words, not their place, so the highlight stays put as the VPN goes on or off.
         SettingsDialogActionButton(
-            text = stringResource(R.string.update_close), onClick = onDismiss, primary = true,
-            modifier = Modifier.fillMaxWidth().focusRequester(first),
+            text = stringResource(
+                when (press) {
+                    VpnPress.OWN_OFF -> R.string.update_close
+                    VpnPress.OWN_ON -> R.string.vpn_ip_turn_on
+                    VpnPress.SET_UP_LOGIN -> R.string.vpn_ip_set_up
+                    VpnPress.OPEN_PIA -> R.string.vpn_ip_open_pia
+                }
+            ),
+            onClick = {
+                when (press) {
+                    VpnPress.OWN_OFF -> onDismiss()
+                    VpnPress.OWN_ON -> start(VpnStep.TURN_ON)
+                    VpnPress.SET_UP_LOGIN -> onSetUp()
+                    VpnPress.OPEN_PIA -> onOpenPia()
+                }
+            },
+            primary = true, modifier = Modifier.fillMaxWidth().focusRequester(first),
         )
         SettingsDialogActionButton(
-            text = stringResource(R.string.vpn_ip_again), onClick = { if (!busy) asked++ }, modifier = Modifier.fillMaxWidth(),
+            text = stringResource(R.string.vpn_ip_again), onClick = { start(VpnStep.CHECK) }, modifier = Modifier.fillMaxWidth(),
         )
-        if (own.on && !own.playbackOnly) SettingsDialogActionButton(
-            text = stringResource(R.string.vpn_ip_reconnect), onClick = { if (!busy) { reconnect = true; asked++ } }, modifier = Modifier.fillMaxWidth(),
+        if (on && !own.playbackOnly) SettingsDialogActionButton(
+            text = stringResource(R.string.vpn_ip_reconnect), onClick = { start(VpnStep.RECONNECT) }, modifier = Modifier.fillMaxWidth(),
+        )
+        SettingsDialogActionButton(
+            text = stringResource(if (on) R.string.vpn_ip_turn_off else R.string.update_close),
+            onClick = { if (on) start(VpnStep.TURN_OFF) else onDismiss() }, modifier = Modifier.fillMaxWidth(),
         )
     }
 }
@@ -164,6 +196,8 @@ internal fun VpnIpReport(found: VpnIp) {
                 when (found.state) {
                     VpnIp.State.CHECKING -> R.string.vpn_ip_checking
                     VpnIp.State.RECONNECTING -> R.string.vpn_ip_reconnecting
+                    VpnIp.State.CONNECTING -> R.string.vpn_ip_connecting
+                    VpnIp.State.TURNING_OFF -> R.string.vpn_ip_turning_off
                     VpnIp.State.OFF -> R.string.vpn_ip_off
                     VpnIp.State.PLAYBACK_ONLY -> R.string.vpn_ip_playback
                     VpnIp.State.NO_IP -> R.string.vpn_ip_none

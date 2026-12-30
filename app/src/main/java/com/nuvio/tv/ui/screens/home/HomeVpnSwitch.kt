@@ -19,7 +19,7 @@ import kotlinx.coroutines.delay
 private const val NOT_STARTED_S = 15
 private const val RECONNECT_MS = 25_000L
 
-/** What a press on Home's VPN button does. */
+/** What Home's VPN bubble offers to do. */
 internal enum class VpnPress { OWN_OFF, OWN_ON, SET_UP_LOGIN, OPEN_PIA }
 
 /**
@@ -81,6 +81,18 @@ internal class HomeVpnSwitch(context: Context) {
         switch(false)
         kotlinx.coroutines.withTimeoutOrNull(RECONNECT_MS) { while (state?.busy == true || on || VpnSettingsController.link() != VpnSettingsController.LINK_OFF) delay(250) }
         delay(500)
+        turnOn()
+    }
+
+    /** Off, until it has let go. */
+    suspend fun turnOff() {
+        switch(false)
+        kotlinx.coroutines.withTimeoutOrNull(RECONNECT_MS) { while (state?.busy == true || on || VpnSettingsController.link() != VpnSettingsController.LINK_OFF) delay(150) }
+        delay(500) // Android takes the VPN's network away a moment later.
+    }
+
+    /** On, until it is connected or has given up. */
+    suspend fun turnOn() {
         switch(true)
         kotlinx.coroutines.withTimeoutOrNull(RECONNECT_MS) {
             while (VpnSettingsController.link().let { it != VpnSettingsController.LINK_CONNECTED && it != VpnSettingsController.LINK_FAILED }) delay(250)
