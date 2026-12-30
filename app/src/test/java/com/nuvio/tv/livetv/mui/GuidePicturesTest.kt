@@ -188,6 +188,12 @@ class GuidePicturesTest {
         assertEquals(s.copy(guidePictures = false), s.copy(guidePictures = false).asPictureGuide(false))
     }
 
+    @Test fun `a small block leaves out AM and PM`() {
+        assertEquals("9:00 – 9:30", shortRange("9:00 PM – 9:30 PM"))
+        assertEquals("9:00 – 9:30", shortRange("9:00\u202Fp.m. – 9:30\u202Fp.m."))
+        assertEquals("21:00 – 21:30", shortRange("21:00 – 21:30"))
+    }
+
     private fun title(id: String, background: String?, poster: String? = "p") = MetaPreview(
         id = id, type = ContentType.MOVIE, name = "A", poster = poster, posterShape = PosterShape.POSTER, background = background,
         logo = null, description = null, releaseInfo = null, imdbRating = null, genres = emptyList(),

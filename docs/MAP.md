@@ -462,7 +462,7 @@ shared helpers: `docs/HELPERS.md`.
 - `MuiGamePageInfo.kt`: infoTab(), playersTab(), chanceTab()
 - `MuiGlass.kt`: MuiStage, GuideStageArt(), GuideBackdropArt(), teamLight(), guidePanel(), guideGroupsGap
 - `MuiGuideNameColumn.kt`: GuideNameMarks, guideNameWidth(), GuideNameCell()
-- `MuiGuidePictures.kt`: PICTURE_ROW_H, asPictureGuide(), pictureNameWidth(), pictureMinuteWidth(), GuidePicture, GuidePictureFace(), GuidePictureChannel()
+- `MuiGuidePictures.kt`: PICTURE_ROW_H, asPictureGuide(), pictureNameWidth(), pictureMinuteWidth(), GuidePicture, GuidePictureFace(), shortRange(), GuidePictureChannel()
 - `MuiNuvioMenus.kt`: LocalInNuvioDialog, NuvioSize(), MuiItem, MuiMenu(), MuiDialogFrame(), MuiSidePanel(), NuvioDialogButton(), MuiNameDialog(), MuiTextPrompt(), MuiConfirmDialog(), +2
 - `MuiSportsBar.kt`: SportsTab, MuiSportsTopBar(), MuiSportsRow(), SportsRowState, MuiSportsRowMenus()
 - `MuiSportsPhone.kt`: UPRIGHT_EDGE, MuiSportsUprightBar()

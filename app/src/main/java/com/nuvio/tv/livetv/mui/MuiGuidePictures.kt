@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
@@ -70,11 +71,11 @@ private val PICTURE_NAME_W = 156.dp
 private const val PICTURE_MINUTES = 120f
 
 /** The picture is this wide at most, at the start of the block: stretched over a three-hour film only a sliver of it would show. */
-private val PICTURE_W = 480.dp
+private val PICTURE_W = 600.dp
 
 /** The size it is loaded at, whatever the block's: one copy a show, small enough for a stick with 1 GB. */
-private const val PICTURE_PX_W = 480
-private const val PICTURE_PX_H = 270
+private const val PICTURE_PX_W = 640
+private const val PICTURE_PX_H = 360
 
 /** Moving quickly through the channels asks for nothing: a picture is looked for once its block has stayed this long. */
 private const val PICTURE_WAIT_MS = 220L
@@ -131,18 +132,34 @@ internal fun GuidePictureFace(
         // A show under way starts left of the screen: its picture and words keep to the part you can see.
         Box(
             Modifier.layout { measurable, constraints ->
-                val room = (constraints.maxWidth - 72.dp.roundToPx()).coerceAtLeast(0)
-                val shift = (scrollPx() - x.roundToPx()).coerceIn(0, room)
+                val shift = offScreen(scrollPx(), x, constraints.maxWidth)
                 val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = constraints.maxWidth - shift))
                 layout(constraints.maxWidth, placeable.height) { placeable.placeRelative(shift, 0) }
             },
         ) {
             GuideShowPicture(of, ground, live, past, focused)
             // Too narrow for words (a few minutes): the picture alone.
+            // The time now runs behind the words, never through them.
+            if (live) Box(Modifier.fillMaxSize().drawBehind {
+                val block = w.toPx() - BLOCK_EDGES.toPx()
+                drawRect(accent, Offset(block * progress - offScreen(scrollPx(), x, block.toInt()) - 1.5.dp.toPx(), 0f), Size(3.dp.toPx(), size.height), alpha = 0.6f)
+            })
             if (w >= 56.dp) GuidePictureWords(of, w, title, times, live, past, replay, liveTag, newTag, focused, moving)
         }
     }
 }
+
+/** The empty edge a cell keeps on both sides (GuideCell). */
+private val BLOCK_EDGES = 6.dp
+
+/** How much of a block is past the left edge of the times; its last part always keeps some of the words. */
+private fun Density.offScreen(scroll: Int, x: Dp, width: Int): Int =
+    (scroll - x.roundToPx()).coerceIn(0, (width - 72.dp.roundToPx()).coerceAtLeast(0))
+
+/** "9:00 PM – 9:30 PM" as "9:00 – 9:30" where there is no room for more; the times above say which half of the day. */
+internal fun shortRange(times: String): String = times.replace(HALF_OF_DAY, "")
+
+private val HALF_OF_DAY = Regex("""[\s\u00A0\u202F]?[AaPp]\.?[Mm]\.?""")
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawOutlineOf(shape: androidx.compose.ui.graphics.Shape, color: Color, line: Float) {
     // Twice as wide, half of it cut off by the block's own edge: the line follows the corners exactly.
@@ -223,12 +240,12 @@ private fun GuidePictureWords(
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (replay) Icon(Icons.Filled.Replay, null, tint = if (focused) Mui.accent else Mui.Dim, modifier = Modifier.padding(end = 6.dp).size(18.dp))
             MuiText(
-                title, size = if (narrow) 18 else 25, strong = true, weight = FontWeight.Bold, color = quiet,
+                title, size = if (w < 130.dp) 15 else if (narrow) 18 else 25, strong = true, weight = FontWeight.Bold, color = quiet,
                 maxLines = if (twoLines) 2 else 1, marquee = slide && !twoLines, modifier = Modifier.weight(1f, fill = false),
             )
             if (!twoLines) Tags(liveTag, newTag)
         }
-        if (times != null) MuiText(times, size = if (narrow) 14 else 18, weight = FontWeight.SemiBold, color = quiet.copy(alpha = 0.88f))
+        if (times != null) MuiText(if (twoLines) shortRange(times) else times, size = if (narrow) 14 else 18, weight = FontWeight.SemiBold, color = quiet.copy(alpha = 0.88f))
         // Under the highlight the show says what it is about; the others say what is left of them, or what kind they are.
         if (!twoLines) {
             val line = if (focused) about(of) else null

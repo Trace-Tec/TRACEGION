@@ -23,6 +23,7 @@ import com.nuvio.tv.livetv.ui.toggleScheduled
 import com.nuvio.tv.livetv.ui.watchFromStart
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.spokenTap
 import com.nuvio.tv.mobile.mobileTap
@@ -1240,7 +1241,7 @@ internal fun MuiGuide(
             }
             }
             // The red line for now: one line over all rows (and their cells), drawn from the scroll position.
-            if (settings.showNowLine) Canvas(Modifier.fillMaxSize()) {
+            if (settings.showNowLine) Canvas(Modifier.zIndex(if (pictures) -1f else 0f).fillMaxSize()) {
                 val x = nameWPx + (now - windowStart) / 60_000f * ppmPx - hScroll.value
                 if (x >= nameWPx && x <= size.width) {
                     val line = (if (pictures) 3.dp else 2.dp).toPx()
