@@ -25,92 +25,33 @@ import coil3.request.allowHardware
 import com.nuvio.tv.core.whatsnew.NewOnService
 import com.nuvio.tv.core.whatsnew.NewTitle
 import com.nuvio.tv.core.whatsnew.StreamingService
-import com.nuvio.tv.core.whatsnew.WhatsNewRepository
-import com.nuvio.tv.data.local.TmdbSettingsDataStore
-import com.nuvio.tv.data.remote.api.TmdbApi
-import com.nuvio.tv.data.remote.api.TmdbDetailsResponse
-import com.nuvio.tv.data.remote.api.TmdbDiscoverResponse
-import com.nuvio.tv.data.remote.api.TmdbDiscoverResult
-import com.nuvio.tv.data.remote.api.TmdbSeasonSummary
-import com.nuvio.tv.data.remote.api.TmdbWatchProvider
-import com.nuvio.tv.data.remote.api.TmdbWatchProvidersResponse
 import com.nuvio.tv.domain.model.AppSkin
 import com.nuvio.tv.domain.model.AppTheme
-import com.nuvio.tv.domain.model.TmdbSettings
 import com.nuvio.tv.ui.components.pageBackground
 import com.nuvio.tv.ui.screens.whatsnew.WhatsNewPage
 import com.nuvio.tv.ui.screens.whatsnew.WhatsNewState
 import com.nuvio.tv.ui.screens.whatsnew.daysAgo
 import com.nuvio.tv.ui.theme.NuvioTheme
-import io.mockk.coEvery
-import io.mockk.every
-import io.mockk.mockk
 import java.io.File
 import java.time.LocalDate
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import retrofit2.Response
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w960dp-h540dp-land-television-xhdpi", application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class WhatsNewTest {
+class WhatsNewPageTest {
     @get:Rule val compose = createComposeRule()
 
     private val today = LocalDate.of(2026, 12, 30)
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
-
-    // Robolectric loads its drawing library the first time something needs it, and stops dead if that is on another thread.
-    @Before fun drawOnThisThreadFirst() { Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888); android.graphics.Typeface.DEFAULT }
-
-    @Test fun `a service is found under its new number and not under a channel of it`() {
-        val listed = mapOf(8 to "Netflix", 1899 to "HBO Max", 2999 to "HBO Max with Ads", 1825 to "HBO Max Amazon Channel", 43 to "Starz", 9000 to "Paramount Plus Basic")
-        assertEquals(setOf(1899, 2999), StreamingService.HBO_MAX.idsIn(listed))
-        assertEquals(setOf(9000), StreamingService.PARAMOUNT_PLUS.idsIn(listed))
-        assertEquals(StreamingService.HULU.ids, StreamingService.HULU.idsIn(emptyMap()))
-        // Every service can be asked for, whatever the list says.
-        assertTrue(StreamingService.entries.all { it.idsIn(listed).isNotEmpty() })
-    }
-
-    @Test fun `only this month's films, series and seasons are new`() = runBlocking {
-        fun found(vararg all: TmdbDiscoverResult) = Response.success(TmdbDiscoverResponse(page = 1, results = all.toList(), totalPages = 1))
-        val api = mockk<TmdbApi>()
-        coEvery { api.getWatchProviders(any(), any()) } returns Response.success(TmdbWatchProvidersResponse(listOf(TmdbWatchProvider(8, "Netflix"))))
-        coEvery { api.newStreamingMovies(any(), any(), any(), any(), any(), any()) } returns found(
-            TmdbDiscoverResult(1, title = "Older", backdropPath = "/a.jpg", releaseDate = "2026-12-02"),
-            TmdbDiscoverResult(2, title = "Newer", posterPath = "/b.jpg", releaseDate = "2026-12-28"),
-            TmdbDiscoverResult(3, title = "No picture", releaseDate = "2026-12-28")
-        )
-        coEvery { api.newStreamingShows(any(), any(), any(), any(), firstFrom = "2026-11-30", firstTo = "2026-12-30") } returns found(
-            TmdbDiscoverResult(10, name = "Brand new", backdropPath = "/c.jpg", firstAirDate = "2026-12-20")
-        )
-        coEvery { api.newStreamingShows(any(), any(), any(), any(), airFrom = "2026-11-30", airTo = "2026-12-30") } returns found(
-            TmdbDiscoverResult(10, name = "Brand new", backdropPath = "/c.jpg", firstAirDate = "2026-12-20"),
-            TmdbDiscoverResult(11, name = "Back again", backdropPath = "/d.jpg", firstAirDate = "2022-01-01"),
-            TmdbDiscoverResult(12, name = "Still running", backdropPath = "/e.jpg", firstAirDate = "2020-01-01")
-        )
-        fun seasons(vararg all: Pair<Int, String>) = Response.success(mockk<TmdbDetailsResponse> { every { seasons } returns all.map { TmdbSeasonSummary(it.first, 8, it.second) } })
-        coEvery { api.getTvDetails(11, any(), any()) } returns seasons(0 to "2026-12-25", 2 to "2024-01-01", 3 to "2026-12-24")
-        coEvery { api.getTvDetails(12, any(), any()) } returns seasons(6 to "2025-01-01", 7 to "2026-10-01")
-        val settings = mockk<TmdbSettingsDataStore> { every { settings } returns MutableStateFlow(TmdbSettings()) }
-
-        val found = WhatsNewRepository(app, api, settings).load(StreamingService.NETFLIX, today).getOrThrow()
-        assertEquals(listOf("Newer", "Older"), found.movies.map { it.name })
-        assertEquals(listOf("Back again" to 3, "Brand new" to 1), found.shows.map { it.name to it.season })
-
-        // Kept on the TV for the next time.
-        assertEquals(found, WhatsNewRepository(app, api, settings).saved(StreamingService.NETFLIX))
-    }
 
     @Test fun `days are counted from today`() {
         assertEquals(0, daysAgo("2026-12-30", today))
