@@ -322,6 +322,11 @@ shared helpers: `docs/HELPERS.md`.
 
 - `VpnPhoneServer.kt`: VpnPhoneServer, labels, file
 
+## tv/core/whatsnew
+
+- `StreamingService.kt`: WhatsNewFeature, StreamingService, NewTitle, NewOnService
+- `WhatsNewRepository.kt`: WhatsNewRepository
+
 ## tv/data/local
 
 - `BadStreamLinks.kt`: BadStreamLinks
@@ -1096,6 +1101,11 @@ shared helpers: `docs/HELPERS.md`.
 - `StreamScreenSections.kt`: LeftContentSection(), RightStreamSection()
 - `StreamScreenSourceChips.kt`: shouldAttemptEmbeddedMetaStreamLookup(), updateSourceChipsForFetchStart(), updateSourceChipsForEmbedded(), mergeSourceChipStatuses(), noteOnDemandOnly(), markRemainingSourceChipsAsError(), scheduleErrorChipRemoval(), getEmbeddedStreamsFromMeta(), loadMissingMetaDetailsIfNeeded(), extractRuntimeMinutes()
 
+## tv/ui/screens/whatsnew
+
+- `WhatsNewScreen.kt`: WhatsNewScreen(), WhatsNewPage(), daysAgo()
+- `WhatsNewViewModel.kt`: WhatsNewState, WhatsNewViewModel
+
 ## tv/ui/theme
 
 - `MyThemes.kt`: MyTheme, MyThemes
@@ -1617,6 +1627,10 @@ shared helpers: `docs/HELPERS.md`.
 ## app/src/test/java/com/nuvio/tv/updater
 
 - `UpdateInstallRouteTest.kt`: UpdateInstallRouteTest
+
+## app/src/test/java/com/nuvio/tv/whatsnew
+
+- `WhatsNewTest.kt`: WhatsNewTest
 
 ## app/src/test/java/com/nuvio/tv/youtube
 
@@ -2414,11 +2428,6 @@ shared helpers: `docs/HELPERS.md`.
 
 - `PlaybackEvents.kt`: WebhookOptions, MediaKind, PlayingItem, ChapterMarker, PlaybackEvent, PlaybackEvents
 - `PlaybackHooks.kt`: HookConfig, PlaybackHooks, validWebhook(), webhookClient(), postWebhook()
-
-## tv/core/whatsnew
-
-- `StreamingService.kt`: WhatsNewFeature, StreamingService, NewTitle, NewOnService
-- `WhatsNewRepository.kt`: WhatsNewRepository
 
 ## tv/data/local
 
@@ -4000,11 +4009,6 @@ shared helpers: `docs/HELPERS.md`.
 - `TmdbEntityBrowseScreen.kt`: TmdbEntityBrowseScreen()
 - `TmdbEntityBrowseUiState.kt`: TmdbEntityBrowseUiState
 - `TmdbEntityBrowseViewModel.kt`: TmdbEntityBrowseViewModel
-
-## tv/ui/screens/whatsnew
-
-- `WhatsNewScreen.kt`: WhatsNewScreen(), WhatsNewPage(), daysAgo()
-- `WhatsNewViewModel.kt`: WhatsNewState, WhatsNewViewModel
 
 ## tv/ui/theme
 
