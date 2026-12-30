@@ -59,24 +59,29 @@ jobs:
             echo "NUVIO_RELEASE_STORE_PASSWORD=$PASSWORD"
           } >> "$GITHUB_ENV"
 
-      # Packing the APK ran out of 6 GB once. Same cure as livetv-build.yml: swap, a bigger heap, fewer workers.
+      # Packing the APK ran out of 6 GB once, and the compiler needs its full 8 GB (gradle.properties). Together that is
+      # more than the machine has, so: swap, then compile, hand the memory back, then pack with a bigger heap.
       - name: More memory
         run: |
-          if [ ! -e /swapfile ]; then
-            sudo fallocate -l 8G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
-          fi
+          sudo fallocate -l 10G /swap-tracegion && sudo chmod 600 /swap-tracegion
+          sudo mkswap /swap-tracegion && sudo swapon /swap-tracegion
           free -h
+
+      - name: Compile
+        run: |
+          ./gradlew --console=plain --build-cache --stacktrace -PlivetvBuildNumber=${{ github.run_number }} \
+            :app:compileFullDebugKotlin
+          ./gradlew --stop
+          pkill -f KotlinCompileDaemon || true
 
       - name: Build
         run: |
-          build() {
-            ./gradlew --console=plain --build-cache --stacktrace --max-workers="$1" \
-              -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" \
-              -Pkotlin.daemon.jvmargs=-Xmx5g \
+          pack() {
+            ./gradlew --console=plain --build-cache --stacktrace --no-daemon --max-workers="$1" \
+              -Dorg.gradle.jvmargs="-Xmx11g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" \
               -PlivetvBuildNumber=${{ github.run_number }} :app:assembleFullDebug
           }
-          # A second try starts with an empty memory and only does what is left.
-          build 2 || { ./gradlew --stop; pkill -f KotlinCompileDaemon || true; build 1; }
+          pack 2 || pack 1 # a second try does only what is left
 
       - run: mv app/build/outputs/apk/full/debug/app-full-universal-debug.apk tracegion-launcher.apk
 
