@@ -42,6 +42,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.MaterialTheme
 import com.nuvio.vpn.android.VpnPlaybackProtection
+import com.nuvio.vpn.android.VpnSettingsController
+import com.nuvio.tv.ui.screens.settings.LocalAllSettings
+import com.nuvio.tv.ui.screens.settings.SettingsCategory
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -103,17 +106,38 @@ internal fun rememberVpnConfigured(): Boolean {
 /**
  * A small chip at the left of the Home top bar so it is obvious the VPN is on. Green "VPN" while a
  * tunnel is connected; blue "VPN - playback" when the VPN is on in settings but only connects while something
- * plays (nothing is connected on Home). With PIA's app on the TV it is a button that is always there and switches PIA
- * on and off ([PiaVpn]); without it, nothing is drawn when the VPN is off.
+ * plays (nothing is connected on Home). With a VPN profile saved in the app it is a button that is always there and
+ * switches the app's own VPN on and off ([HomeVpnSwitch]). With only PIA's app on the TV the button opens that
+ * ([PiaVpn]). With neither, nothing is drawn when the VPN is off.
  */
 @Composable
 fun HomeVpnChip() {
     val connected = rememberVpnActive()
     val configured = rememberVpnConfigured()
     val context = LocalContext.current
-    if (rememberPiaInstalled()) {
-        NuvioOverlayButton(onClick = { PiaVpn.switch(context, on = !connected) }) {
-            Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) { PiaLabel(connected) }
+    val own = rememberHomeVpnSwitch()
+    val openSettings = LocalAllSettings.current
+    if (own.ready || rememberPiaInstalled()) {
+        NuvioOverlayButton(onClick = {
+            when (vpnPress(own.ready, own.needsLogin, own.on, otherVpn = connected && !own.on)) {
+                VpnPress.OWN_OFF -> own.switch(false)
+                VpnPress.OWN_ON -> own.switch(true)
+                VpnPress.SET_UP_LOGIN -> openSettings(SettingsCategory.VPN)
+                VpnPress.OPEN_PIA -> PiaVpn.switch(context, on = !connected)
+            }
+        }) {
+            Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                val link = own.link
+                VpnLabel(
+                    connected = if (own.on) link == VpnSettingsController.LINK_CONNECTED else connected,
+                    text = when {
+                        own.on && link == VpnSettingsController.LINK_FAILED -> R.string.home_vpn_failed
+                        own.on && link != VpnSettingsController.LINK_CONNECTED -> R.string.home_vpn_connecting
+                        own.on || connected -> R.string.home_vpn_on
+                        else -> R.string.home_vpn_off
+                    }
+                )
+            }
         }
         return
     }
@@ -121,9 +145,9 @@ fun HomeVpnChip() {
     HomeVpnBadge(connected)
 }
 
-/** The PIA button's lock and words: green while a VPN is up. */
+/** The button's lock and words: green while a VPN is up. */
 @Composable
-private fun PiaLabel(connected: Boolean) {
+private fun VpnLabel(connected: Boolean, @androidx.annotation.StringRes text: Int) {
     val tint = if (connected) VPN_ON else NuvioTheme.skin.overlayInk
     val breath = rememberBreath(connected)
     Icon(
@@ -134,7 +158,7 @@ private fun PiaLabel(connected: Boolean) {
     )
     Spacer(Modifier.width(6.dp))
     Text(
-        text = stringResource(if (connected) R.string.home_vpn_on else R.string.home_vpn_off),
+        text = stringResource(text),
         color = tint,
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold

@@ -67,6 +67,7 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.theme.accentBrush
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import com.nuvio.tv.ui.util.rememberRawSvgPainter
 import dev.chrisbanes.haze.HazeState
@@ -281,38 +282,26 @@ private fun SidebarNavigationItem(
         selected -> accentColor.copy(alpha = 0.15f)
         else -> Color.Transparent
     })
-    val animatedBackgroundColor by animateColorAsState(
+    // Read while drawing only: nothing is composed again as the highlight moves.
+    val fill = animateColorAsState(
         targetValue = backgroundColorTarget,
-        animationSpec = tween(durationMillis = NuvioMotion.tokens.durations.fast),
+        animationSpec = tween(durationMillis = MENU_FADE_MS),
         label = "sidebarItemBackground"
     )
-    val backgroundColor = if (selected && !isFocused) backgroundColorTarget else animatedBackgroundColor
 
-    val contentColorTarget = skinNavContent(isFocused, when {
+    val contentColor = skinNavContent(isFocused, when {
         selected -> accentColor
         isFocused -> colors.TextPrimary
         else -> colors.text.onOverlay
     })
-    val animatedContentColor by animateColorAsState(
-        targetValue = contentColorTarget,
-        animationSpec = tween(durationMillis = NuvioMotion.tokens.durations.fast),
-        label = "sidebarItemContent"
-    )
-    val contentColor = if (selected && !isFocused) contentColorTarget else animatedContentColor
 
     val iconBrush = if (selected && !(isFocused && NuvioTheme.skin.navFocus != null)) palette.accentBrush() else null
-    val iconTintTarget = skinNavContent(isFocused, when {
+    val iconTint = skinNavContent(isFocused, when {
         selected -> Color.White
         isFocused -> colors.TextPrimary
         else -> colors.text.onOverlay
     })
-    val animatedIconTint by animateColorAsState(
-        targetValue = iconTintTarget,
-        animationSpec = tween(durationMillis = NuvioMotion.tokens.durations.fast),
-        label = "sidebarItemIconTint"
-    )
-    val iconTint = if (selected && !isFocused) iconTintTarget else animatedIconTint
-    val itemScale by animateFloatAsState(
+    val itemScale = animateFloatAsState(
         targetValue = if (isFocused) 1.1f else 1f,
         animationSpec = tween(durationMillis = NuvioMotion.tokens.durations.fast, easing = NuvioMotion.tokens.easings.standard),
         label = "sidebarItemScale"
@@ -323,8 +312,8 @@ private fun SidebarNavigationItem(
         onLongClick = onLongClick,
         modifier = modifier
             .graphicsLayer {
-                scaleX = itemScale
-                scaleY = itemScale
+                scaleX = itemScale.value
+                scaleY = itemScale.value
                 transformOrigin = TransformOrigin.Center
             }
             .onFocusChanged {
@@ -333,8 +322,8 @@ private fun SidebarNavigationItem(
             }
             .focusProperties { canFocus = focusEnabled },
         colors = CardDefaults.colors(
-            containerColor = backgroundColor,
-            focusedContainerColor = backgroundColor,
+            containerColor = Color.Transparent,
+            focusedContainerColor = Color.Transparent,
         ),
         border = CardDefaults.border(
             border = androidx.tv.material3.Border.None,
@@ -348,6 +337,7 @@ private fun SidebarNavigationItem(
     ) {
         Row(
             modifier = Modifier
+                .drawBehind { drawRect(fill.value) } // The card clips it to its shape
                 .semantics {
                     contentDescription = label
                     role = Role.Tab

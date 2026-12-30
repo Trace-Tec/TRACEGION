@@ -47,7 +47,7 @@ shared helpers: `docs/HELPERS.md`.
 ## tv
 
 - `LocaleCache.kt`: LocaleCache
-- `MainSidebarLegacy.kt`: LegacySidebarScaffold(), classicSidebarOffset(), classicSidebarRoom()
+- `MainSidebarLegacy.kt`: LegacySidebarScaffold(), MENU_FADE_MS, classicSidebarOffset(), classicSidebarRoom()
 - `MainSidebarModern.kt`: ModernSidebarScaffold()
 - `MainSidebarParts.kt`: SidebarFocusRecoveryEffect(), RADIO_MENU_ROUTE, navigateToDrawerRoute(), DISCOVER_PAGES, isBlockedContentKey(), DrawerItemIcon()
 - `ModernSidebarOpenScroll.kt`: ModernSidebarOpenScroll()
@@ -3571,6 +3571,7 @@ shared helpers: `docs/HELPERS.md`.
 - `HomeViewModelLiveTv.kt`
 - `HomeViewModelMdbListBatchPrefetch.kt`: onFocusedRowChangedForMdbBatch(), onCatalogRowItemsChanged(), batchFetchRatingsForRowAndNext(), batchFetchRatingsForItems()
 - `HomeViewModelPresentationPipeline.kt`: observeLayoutPreferencesPipeline(), observeModernHomePresentationPipeline(), observeExternalMetaPrefetchPreferencePipeline(), requestTrailerPreviewPipeline(), findVodCard(), onItemFocusPipeline(), preloadAdjacentItemPipeline(), updateCatalogItemsMdbListRatingsBatch(), updateCatalogItemImdbRating(), enrichHeroItemsPipeline(), +2
+- `HomeVpnSwitch.kt`: VpnPress, vpnPress(), HomeVpnSwitch, rememberHomeVpnSwitch()
 - `ModernHomeContent.kt`: ModernHomeContent()
 - `ModernHomeHero.kt`: HeroBackdropSlotPlan, planHeroBackdropSlotTransition(), HeroBackdropSlotLoadState, isHeroBackdropReadyForTrailerRelease(), HeroBackdropSlotController, ModernHeroScene(), ModernHeroMediaLayer(), ModernHeroGradientLayer(), HeroTitleBlock(), HeroImdbMeta(), +1
 - `ModernHomeModels.kt`: YEAR_REGEX, MODERN_HERO_TEXT_WIDTH_FRACTION, MODERN_HERO_MEDIA_WIDTH_FRACTION, MODERN_TRAILER_OVERSCAN_ZOOM, MODERN_HERO_FOCUS_DEBOUNCE_MS, MODERN_ROW_TITLE_GAP, MODERN_CONTINUE_WATCHING_ROW_KEY, MODERN_YOUTUBE_ROW_KEY, MODERN_UPCOMING_ROW_KEY, MODERN_LANDSCAPE_LOGO_GRADIENT, +35
@@ -3843,6 +3844,7 @@ shared helpers: `docs/HELPERS.md`.
 
 ## tv/ui/screens/profile
 
+- `ProfileResume.kt`: ProfileResume, ProfileResumeEffect()
 - `ProfileSelectionScreen.kt`: ProfileSelectionSpacing, ProfileBackgroundArtwork, ProfileCardFocusEasing, ProfilePinLength, ProfileSelectionMode, ProfilePinOverlayState, AdminPinPurpose, ProfilePinEntryStage, ProfileSelectionScreen()
 - `ProfileSelectionViewModel.kt`: CreateProfileResult, ProfileSelectionViewModel
 - `ProfileSettingsCopyDialogs.kt`: ProfileSettingsSourceDialog(), CopyProfileSettingsDialog()

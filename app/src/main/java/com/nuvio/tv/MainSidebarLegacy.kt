@@ -49,6 +49,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -261,7 +262,7 @@ internal fun LegacySidebarScaffold(
                         }
                         .then(
                             if (!pill) Modifier.background(NuvioTheme.colors.Background)
-                            // One long pill, frosted while it is open over the page.
+                            // One long pill, darker while it is open over the page.
                             else Modifier
                                 .padding(vertical = SIDE_PILL_MARGIN)
                                 .padding(start = SIDE_PILL_MARGIN)
@@ -269,7 +270,8 @@ internal fun LegacySidebarScaffold(
                                     if (drawerWidth <= SIDE_PILL_MARGIN) Modifier
                                     else Modifier.skinPanel(
                                         androidx.compose.foundation.shape.RoundedCornerShape(sidebarTokens.panelRadius),
-                                        kind = if (drawerValue == DrawerValue.Open) SkinPanelKind.FLOATING else SkinPanelKind.RESTING
+                                        // Not FLOATING: its blurred copy of the page held up the first frame of every opening.
+                                        kind = if (drawerValue == DrawerValue.Open) SkinPanelKind.OVER_VIDEO else SkinPanelKind.RESTING
                                     )
                                 )
                         )
@@ -291,11 +293,8 @@ internal fun LegacySidebarScaffold(
                         }
                 ) {
                     val isExpanded = drawerValue == DrawerValue.Open
-                    val itemWidth by animateDpAsState(
-                        targetValue = if (isExpanded) openDrawerItemWidth else NuvioTheme.sizes.avatars.md,
-                        animationSpec = tween(durationMillis = NuvioMotion.tokens.durations.fast, easing = NuvioMotion.tokens.easings.standard),
-                        label = "legacySidebarItemWidth"
-                    )
+                    // At once: growing them measured every entry again in every frame, just when the menu has to feel quick.
+                    val itemWidth = if (isExpanded) openDrawerItemWidth else NuvioTheme.sizes.avatars.md
 
                     // Every page in one menu. Slimmer items, a thin line between
                     // Nuvio's pages and the Live TV pages, Settings kept at the bottom, and the
@@ -512,6 +511,9 @@ internal fun LegacySidebarScaffold(
     }
 }
 
+/** How long the highlight takes to leave one entry and light the next. */
+internal const val MENU_FADE_MS = 90
+
 /** The gap around the long pill, so it floats clear of the screen's edges. */
 private val SIDE_PILL_MARGIN = 16.dp
 
@@ -564,39 +566,35 @@ private fun LegacySidebarButton(
     val itemShape = NuvioTheme.shapes.navItem
     // On the floating pill the page you are on stays marked while the menu is closed.
     val pill = NuvioTheme.skin.sideMenuPill
-    val backgroundColor by animateColorAsState(
+    // Only the fill fades, and it is read while drawing: nothing is composed again as the highlight moves.
+    val fill = animateColorAsState(
         targetValue = skinNavFill(isFocused, when {
             isFocused -> NuvioTheme.colors.FocusBackground
             expanded && selected -> NuvioTheme.colors.Secondary
             else -> Color.Transparent
         }, selected = selected && (expanded || pill)),
+        animationSpec = tween(MENU_FADE_MS),
         label = "legacySidebarItemBackground"
     )
-    val contentColor by animateColorAsState(
-        targetValue = skinNavContent(isFocused, when {
-            isFocused -> NuvioTheme.colors.TextPrimary
-            expanded && selected -> NuvioTheme.colors.OnSecondary
-            else -> NuvioTheme.colors.TextSecondary
-        }, selected = expanded && selected),
-        label = "legacySidebarItemContent"
-    )
-    val iconTint by animateColorAsState(
-        targetValue = skinNavContent(isFocused, when {
-            isFocused -> NuvioTheme.colors.TextPrimary
-            expanded && selected -> NuvioTheme.colors.OnSecondary
-            selected -> NuvioTheme.colors.Secondary
-            NuvioTheme.skin.navIcon != null -> NuvioTheme.skin.navIcon ?: NuvioTheme.colors.TextSecondary
-            !expanded -> NuvioTheme.colors.TextTertiary
-            else -> NuvioTheme.colors.TextSecondary
-        }, selected = selected && (expanded || pill)),
-        label = "legacySidebarItemIconTint"
-    )
+    val contentColor = skinNavContent(isFocused, when {
+        isFocused -> NuvioTheme.colors.TextPrimary
+        expanded && selected -> NuvioTheme.colors.OnSecondary
+        else -> NuvioTheme.colors.TextSecondary
+    }, selected = expanded && selected)
+    val iconTint = skinNavContent(isFocused, when {
+        isFocused -> NuvioTheme.colors.TextPrimary
+        expanded && selected -> NuvioTheme.colors.OnSecondary
+        selected -> NuvioTheme.colors.Secondary
+        NuvioTheme.skin.navIcon != null -> NuvioTheme.skin.navIcon ?: NuvioTheme.colors.TextSecondary
+        !expanded -> NuvioTheme.colors.TextTertiary
+        else -> NuvioTheme.colors.TextSecondary
+    }, selected = selected && (expanded || pill))
     val selectedCollapsedIconBrush = if (selected && !expanded && !pill) {
         NuvioTheme.palette.accentBrush()
     } else {
         null
     }
-    val itemScale by animateFloatAsState(
+    val itemScale = animateFloatAsState(
         // The highlighted entry nearly fills the menu: it has no room to grow much.
         targetValue = if (isFocused && expanded && !pill) 1.03f else 1f,
         animationSpec = tween(durationMillis = NuvioMotion.tokens.durations.fast, easing = NuvioMotion.tokens.easings.standard),
@@ -612,16 +610,16 @@ private fun LegacySidebarButton(
             // Slimmer items, so every page fits in the one menu.
             .height(42.dp)
             .graphicsLayer {
-                scaleX = itemScale
-                scaleY = itemScale
+                scaleX = itemScale.value
+                scaleY = itemScale.value
                 transformOrigin = TransformOrigin.Center
             }
             .then(com.nuvio.tv.launcher.sidebarCarried(launcherItem)) // Move
             .focusProperties { canFocus = expanded }
             .onFocusChanged { isFocused = it.hasFocus },
         colors = CardDefaults.colors(
-            containerColor = backgroundColor,
-            focusedContainerColor = backgroundColor,
+            containerColor = Color.Transparent,
+            focusedContainerColor = Color.Transparent,
         ),
         border = CardDefaults.border(
             border = androidx.tv.material3.Border.None,
@@ -636,6 +634,7 @@ private fun LegacySidebarButton(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .drawBehind { drawRect(fill.value) } // The card clips it to its shape
                 .semantics {
                     contentDescription = label
                     role = Role.Tab

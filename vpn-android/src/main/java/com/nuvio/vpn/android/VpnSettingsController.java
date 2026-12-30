@@ -68,6 +68,19 @@ public final class VpnSettingsController {
         }
     }
 
+    public static final int LINK_OFF = 0, LINK_CONNECTING = 1, LINK_CONNECTED = 2, LINK_FAILED = 3;
+
+    /** How the app's own connection is doing, for a small indicator. Cheap. */
+    public static int link() {
+        if (!VpnConnectionService.isRunning()) return LINK_OFF;
+        switch (VpnConnectionService.snapshot().phase) {
+            case CONNECTED: return LINK_CONNECTED;
+            case ERROR: return LINK_FAILED;
+            case IDLE: case STANDBY: return LINK_OFF;
+            default: return LINK_CONNECTING;
+        }
+    }
+
     private final Context app;
     private final Listener listener;
     private final Handler main = new Handler(Looper.getMainLooper());

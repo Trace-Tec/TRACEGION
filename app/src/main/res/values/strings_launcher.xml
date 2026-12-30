@@ -384,6 +384,8 @@
     <string name="top_bar_editor_cameras_note">Hidden, the cameras are still in Quick Settings.</string>
     <string name="home_vpn_on">VPN On</string>
     <string name="home_vpn_off">VPN Off</string>
+    <string name="home_vpn_connecting">VPN Connecting…</string>
+    <string name="home_vpn_failed">VPN Not Working</string>
     <string name="home_vpn_no_pia">Private Internet Access didn\'t open. Open it from your apps.</string>
     <string name="home_top_bar_profile_settings">Profile &amp; Settings</string>
     <string name="home_top_bar_clock">Clock</string>

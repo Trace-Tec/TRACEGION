@@ -555,13 +555,16 @@ open class MainActivity : ComponentActivity() {
             }
 
             var profileSwitchedManually by remember { mutableStateOf(false) }
-            val shouldAutoSelectProfile = rememberLastProfileEnabled &&
+            // Closed by Android while another app was open: back to the profile that was in use (ProfileResume).
+            val resumesProfile = remember { com.nuvio.tv.ui.screens.profile.ProfileResume.canResume(this@MainActivity) }
+            val shouldAutoSelectProfile = (rememberLastProfileEnabled || resumesProfile) &&
                 hasEverSelectedProfile && !activeProfileHasPin &&
                 !hasSelectedProfileThisSession && !profileSwitchedManually
             if (shouldAutoSelectProfile && !splashTriggered) {
                 splashTriggered = true
                 hasSelectedProfileThisSession = true
             }
+            com.nuvio.tv.ui.screens.profile.ProfileResumeEffect(hasSelectedProfileThisSession && !activeProfileHasPin)
             LaunchedEffect(shouldAutoSelectProfile) {
                 if (shouldAutoSelectProfile) {
                     if (authManager.authState.value is AuthState.FullAccount) {
@@ -1794,6 +1797,7 @@ open class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         launcher.onPause()
+        com.nuvio.tv.ui.screens.profile.ProfileResume.noteHere(this)
         LiveTvRecordingService.onAppLeaving(applicationContext)
         super.onPause()
         if (::jankStats.isInitialized) jankStats.isTrackingEnabled = false
