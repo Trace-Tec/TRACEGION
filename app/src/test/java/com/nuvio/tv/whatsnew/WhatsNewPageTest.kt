@@ -116,11 +116,11 @@ class WhatsNewPageTest {
         onService("Prime Video")
         assertEquals(StreamingService.PRIME_VIDEO, state.service)
         press(Key.DirectionDown)
-        on("The Harbor Lights")
+        on("Cold Station") // The one under the pill
         shot("whats-new")
         press(Key.DirectionDown)
-        on("City of Glass")
+        on("Open Range Road")
         press(Key.DirectionCenter)
-        assertEquals(listOf("movie tmdb:5"), opened)
+        assertEquals(listOf("movie tmdb:6"), opened)
     }
 }
