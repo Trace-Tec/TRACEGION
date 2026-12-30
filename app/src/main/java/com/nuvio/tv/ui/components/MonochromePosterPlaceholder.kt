@@ -29,7 +29,7 @@ fun MonochromePosterPlaceholder(
     modifier: Modifier = Modifier,
     contentDescription: String? = null
 ) {
-    val base = NuvioTheme.colors.BackgroundCard
+    val base = solidCardColor // Glass's own is see-through white: at another strength it was nearly white
     val strokeColor = NuvioTheme.colors.TextTertiary.copy(alpha = 0.28f)
     val centerButtonBorder = NuvioTheme.colors.TextTertiary.copy(alpha = 0.18f)
     val backgroundGradient = remember(base) {
@@ -62,14 +62,14 @@ fun MonochromePosterPlaceholder(
             modifier = Modifier
                 .align(Alignment.Center)
                 .size(42.dp)
-                .background(Color.White.copy(alpha = 0.92f), CircleShape)
+                .background(Color.White.copy(alpha = 0.12f), CircleShape)
                 .border(BorderStroke(NuvioTheme.spacing.hairline, centerButtonBorder), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Filled.PlayArrow,
                 contentDescription = null,
-                tint = solidCardColor.copy(alpha = 0.8f),
+                tint = NuvioTheme.colors.TextSecondary,
                 modifier = Modifier
                     .size(NuvioTheme.spacing.xl)
                     .offset(x = NuvioTheme.spacing.hairline)

@@ -155,17 +155,17 @@ fun Modifier.skinPanelAround(shape: Shape, out: PaddingValues): Modifier {
  * bigger. [breath], 0 to 1, is how far the glow has breathed in: fainter and closer at 0.
  */
 fun DrawScope.drawFocusGlow(color: Color, breath: Float = 1f, outline: (by: Float) -> Outline) {
-    val step = GLOW_STEP.toPx() * (0.75f + 0.25f * breath)
-    val strength = GLOW_ALPHA * (0.35f + 0.65f * breath)
+    val step = GLOW_STEP.toPx() * (0.6f + 0.4f * breath)
+    val strength = GLOW_ALPHA * (0.18f + 0.82f * breath)
     for (i in 1..GLOW_RINGS) {
         val fade = 1f - i / (GLOW_RINGS + 1f)
         drawOutline(outline(step * i), color, alpha = strength * fade * fade, style = Stroke(step * 1.2f))
     }
 }
 
-private val GLOW_STEP = 1.5.dp
-private const val GLOW_RINGS = 7
-private const val GLOW_ALPHA = 0.5f
+private val GLOW_STEP = 1.75.dp
+private const val GLOW_RINGS = 9
+private const val GLOW_ALPHA = 0.62f
 
 /** One breath of the highlight, in or out. */
 internal const val BREATH_MS = 1_300
