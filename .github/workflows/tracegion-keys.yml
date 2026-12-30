@@ -14,10 +14,18 @@ jobs:
           DRIVE_ID: ${{ secrets.GOOGLE_DRIVE_CLIENT_ID }}
           DRIVE_SECRET: ${{ secrets.GOOGLE_DRIVE_CLIENT_SECRET }}
           KEYSTORE: ${{ secrets.TRACEGION_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.TRACEGION_KEYSTORE_PASSWORD }}
+          WANT: 0a167799220a617d82bde46aeec93e506f744e99e3abc10696499cd3c53f0a75
         run: |
           say() { if [ -n "$2" ]; then echo "$1: saved"; else echo "$1: missing"; fi; }
           say GOOGLE_DRIVE_CLIENT_ID "$DRIVE_ID"
           say GOOGLE_DRIVE_CLIENT_SECRET "$DRIVE_SECRET"
           say TRACEGION_KEYSTORE_BASE64 "$KEYSTORE"
+          say TRACEGION_KEYSTORE_PASSWORD "$PASSWORD"
+          if [ -n "$KEYSTORE" ] && [ -n "$PASSWORD" ]; then
+            printf '%s' "$KEYSTORE" | base64 --decode > k.jks 2>/dev/null || true
+            print=$(keytool -list -v -keystore k.jks -storepass "$PASSWORD" -alias tracegion 2>/dev/null | awk '/SHA256:/{print $2}' | tr -d ':' | tr 'A-F' 'a-f' || true)
+            if [ "$print" = "$WANT" ]; then echo "Signing key: right"; else echo "Signing key: doesn't open, or not Tracegion's"; fi
+          fi
           if [ -n "$DRIVE_ID" ]; then case "$DRIVE_ID" in *[[:space:]]*) echo "ID shape: has a space or line break";; *.apps.googleusercontent.com) echo "ID shape: right";; *) echo "ID shape: not a Google client ID";; esac; fi
           if [ -n "$DRIVE_SECRET" ]; then case "$DRIVE_SECRET" in *[[:space:]]*) echo "Secret shape: has a space or line break";; *.apps.googleusercontent.com) echo "Secret shape: this is the ID";; *) echo "Secret shape: fine";; esac; fi

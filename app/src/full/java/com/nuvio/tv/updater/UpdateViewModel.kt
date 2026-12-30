@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.R
+import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.livetv.data.BackgroundWork
 import com.nuvio.tv.updater.model.AppUpdate
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -86,7 +87,7 @@ class UpdateViewModel @Inject constructor(
             downloadStore.clearIfInstalled()
             consumeAutoInstalledUpdate()
             syncBackgroundJobs()
-            if (enabled && !BuildConfig.IS_DEBUG_BUILD) {
+            if (enabled && AppFeaturePolicy.inAppUpdatesEnabled) {
                 checkForUpdates(force = false, showNoUpdateFeedback = false)
             }
         }
@@ -125,7 +126,7 @@ class UpdateViewModel @Inject constructor(
                     val installedUpdate = _uiState.value.installedUpdate?.let { installed ->
                         if (installed.tag == update.tag) update else installed
                     }
-                    if (remoteNewer && !update.returnsToStable && downloadedFile == null && update.tag != dismissedTag && !BuildConfig.IS_DEBUG_BUILD) {
+                    if (remoteNewer && !update.returnsToStable && downloadedFile == null && update.tag != dismissedTag && AppFeaturePolicy.inAppUpdatesEnabled) {
                         UpdateJobService.scheduleCheckNow(context, manual = force)
                     }
                     val shouldShow = UpdateBannerPolicy.shouldShow(
@@ -229,7 +230,7 @@ class UpdateViewModel @Inject constructor(
         viewModelScope.launch {
             updatePreferences.setUpdateBannerEnabled(enabled)
             syncBackgroundJobs()
-            if (enabled && changed && !BuildConfig.IS_DEBUG_BUILD) {
+            if (enabled && changed && AppFeaturePolicy.inAppUpdatesEnabled) {
                 checkForUpdates(force = false, showNoUpdateFeedback = false)
             }
         }
@@ -262,7 +263,7 @@ class UpdateViewModel @Inject constructor(
             updatePreferences.setUpdateChannel(channel)
             downloadStore.clear()
             if (_uiState.value.updateChannel != channel) return@launch
-            if (!BuildConfig.IS_DEBUG_BUILD) {
+            if (AppFeaturePolicy.inAppUpdatesEnabled) {
                 checkForUpdates(force = true, showNoUpdateFeedback = false)
             }
         }
@@ -442,7 +443,7 @@ class UpdateViewModel @Inject constructor(
 
     // Background checks run while the banner or automatic installs are on; the idle install job only with the latter.
     private fun syncBackgroundJobs() {
-        if (BuildConfig.IS_DEBUG_BUILD) return
+        if (!AppFeaturePolicy.inAppUpdatesEnabled) return
         val state = _uiState.value
         if (state.updateBannerEnabled || state.autoInstallEnabled) {
             UpdateJobService.schedulePeriodicCheck(context)

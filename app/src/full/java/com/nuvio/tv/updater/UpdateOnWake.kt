@@ -2,7 +2,7 @@ package com.nuvio.tv.updater
 
 import android.content.Context
 import android.util.Log
-import com.nuvio.tv.BuildConfig
+import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.core.launcher.StartPageReturn
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
@@ -28,7 +28,7 @@ internal object UpdateOnWake {
             if (on) {
                 val sinceLast = System.currentTimeMillis() - preferences.lastCheckAtMs.first()
                 if (sinceLast in 0 until MIN_GAP_MS) return@collect
-                if (BuildConfig.IS_DEBUG_BUILD) { Log.d(TAG, "Woke: would check for updates (not in a debug build)"); return@collect }
+                if (!AppFeaturePolicy.inAppUpdatesEnabled) return@collect
                 Log.d(TAG, "Woke from standby: checking for updates")
                 if (banner) check() else UpdateJobService.scheduleCheckNow(context)
             } else if (auto && downloads.pendingInstall() != null) {

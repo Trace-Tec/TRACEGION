@@ -14,7 +14,7 @@ You can connect your own Google Drive so your TVs keep the same setup. The app o
 
 - Name, logo, icons, banners and start-up animation (`tools/tracegion/make_art.py` draws them)
 - App ID `com.tracegion.launcher`, so it installs next to Nuvio and Nuvio Launcher
-- The in-app updater is off, so it never offers Nuvio Launcher's releases
+- The in-app updater looks at this repository's releases, never at Nuvio Launcher's. Builds made elsewhere have it off
 
 Nuvio accounts, sync, add-ons and the sports data still come from the original projects' services.
 
