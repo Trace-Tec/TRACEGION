@@ -103,8 +103,14 @@ class WhatsNewPageTest {
         fun press(key: Key) { compose.onNode(isFocused()).performKeyInput { pressKey(key) }; settle() }
         fun on(text: String) = assertTrue(text, compose.onAllNodes(isFocused().and(hasText(text, substring = true))).fetchSemanticsNodes().isNotEmpty())
         fun onService(name: String) = assertTrue(name, compose.onAllNodes(isFocused().and(hasContentDescription(name))).fetchSemanticsNodes().isNotEmpty())
+        fun shot(name: String) = System.getenv("LOOK_SHOTS")?.takeIf { it.isNotBlank() }?.let { to ->
+            val picture = compose.runOnIdle { Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) } }
+            File(to).mkdirs()
+            File(to, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
         settle()
         onService("Netflix")
+        shot("whats-new-top")
         compose.onNode(hasText("What's New on Netflix")).assertExists()
         compose.onNode(hasText("Hulu")).assertExists()
         press(Key.DirectionRight)
@@ -112,11 +118,7 @@ class WhatsNewPageTest {
         assertEquals(StreamingService.PRIME_VIDEO, state.service)
         press(Key.DirectionDown)
         on("The Harbor Lights")
-        System.getenv("LOOK_SHOTS")?.takeIf { it.isNotBlank() }?.let { to ->
-            val picture = compose.runOnIdle { Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) } }
-            File(to).mkdirs()
-            File(to, "whats-new.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        }
+        shot("whats-new")
         press(Key.DirectionDown)
         on("City of Glass")
         press(Key.DirectionCenter)

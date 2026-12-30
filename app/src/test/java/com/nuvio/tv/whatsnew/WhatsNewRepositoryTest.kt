@@ -71,7 +71,7 @@ class WhatsNewRepositoryTest {
 
         // The one service in the list has its logo, and the rest their names.
         val whatsNew = WhatsNewRepository(app, api, settings)
-        assertEquals(mapOf(StreamingService.NETFLIX to "https://image.tmdb.org/t/p/w154/n.jpg"), whatsNew.logos())
+        assertEquals(mapOf(StreamingService.NETFLIX to "https://image.tmdb.org/t/p/w300/n.jpg"), whatsNew.logos())
         assertEquals(whatsNew.logos(), WhatsNewRepository(app, api, settings).savedLogos())
 
         // Kept on the TV for the next time.

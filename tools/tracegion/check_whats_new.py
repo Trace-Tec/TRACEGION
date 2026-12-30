@@ -38,7 +38,7 @@ def main():
         got = False
         if logo:
             try:
-                got = len(urllib.request.urlopen("https://image.tmdb.org/t/p/w154" + logo["logo_path"], timeout=20).read())
+                got = len(urllib.request.urlopen("https://image.tmdb.org/t/p/w300" + logo["logo_path"], timeout=20).read())
             except Exception as e:
                 got = type(e).__name__
         common = dict(sort_by="popularity.desc", watch_region="US", with_watch_monetization_types="flatrate|free|ads")

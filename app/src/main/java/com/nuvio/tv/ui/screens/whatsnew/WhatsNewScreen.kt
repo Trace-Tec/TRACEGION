@@ -1,11 +1,15 @@
 package com.nuvio.tv.ui.screens.whatsnew
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -58,10 +62,10 @@ import com.nuvio.tv.ui.components.NUVIO_TAB_LIFT_ROOM
 import com.nuvio.tv.ui.components.NuvioMessage
 import com.nuvio.tv.ui.components.NuvioPageTop
 import com.nuvio.tv.ui.components.NuvioSectionHeading
-import com.nuvio.tv.ui.components.NuvioTabSurface
 import com.nuvio.tv.ui.components.NuvioTile
 import com.nuvio.tv.ui.components.TabLine
 import com.nuvio.tv.ui.components.menuReturn
+import com.nuvio.tv.ui.components.selectedTabFocus
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.tryRequestFocus
 import java.time.LocalDate
@@ -71,9 +75,8 @@ import kotlinx.coroutines.delay
 /** Going along the services loads each one the highlight rests on, not every one it passes. */
 private const val REST_MS = 350L
 
-/** The services' round buttons, larger than a tab with a word: a logo needs the room to be known across a room. */
-private val SERVICE_TAB = 66.dp
-private val SERVICE_LOGO = 44.dp
+/** The services' tiles: large, as a logo has to be known from across a room. */
+private val SERVICE_TILE = 108.dp
 
 private val TILE_WIDTH = 244.dp
 private val TILE_HEIGHT = 137.dp
@@ -165,10 +168,10 @@ private fun ServiceTabs(selected: StreamingService, logos: Map<StreamingService,
     LazyRow(
         state = rememberLazyListState(initialFirstVisibleItemIndex = (selected.ordinal - 2).coerceAtLeast(0)),
         contentPadding = PaddingValues(horizontal = NuvioTheme.spacing.xxl, vertical = NUVIO_TAB_LIFT_ROOM),
-        horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+        horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)
     ) {
         items(StreamingService.entries, key = { it.name }) { service ->
-            ServiceTab(
+            ServiceTile(
                 service, logos[service], selected = service == selected, onClick = { onPick(service) },
                 modifier = Modifier.onFocusChanged { if (it.isFocused) resting = service else if (resting == service) resting = null }
             )
@@ -176,26 +179,31 @@ private fun ServiceTabs(selected: StreamingService, logos: Map<StreamingService,
     }
 }
 
-/** A service's logo, or its name while there is no logo to show. The page's title says which one is picked. */
+/** A service: its logo filling a large tile, or its name while there is no logo to show. The page's title says which one is picked. */
 @Composable
-private fun ServiceTab(service: StreamingService, logo: String?, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun ServiceTile(service: StreamingService, logo: String?, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
     var broken by remember(logo) { mutableStateOf(false) }
     val name = service.label
-    val height = Modifier.height(SERVICE_TAB)
-    if (logo == null || broken) {
-        NuvioTabSurface(selected, onClick, modifier.then(height)) {
-            Box(Modifier.fillMaxHeight(), contentAlignment = Alignment.Center) { Text(name, maxLines = 1) }
-        }
-        return
-    }
-    NuvioTabSurface(
-        selected, onClick, modifier.then(height).width(SERVICE_TAB).semantics { contentDescription = name },
-        contentPadding = PaddingValues(0.dp)
+    val shape = RoundedCornerShape(NuvioTheme.radii.xl)
+    val picked = if (selected) Modifier.border(NuvioTheme.spacing.xxs, NuvioTheme.colors.FocusRing, shape) else Modifier
+    NuvioTile(
+        onClick,
+        modifier.selectedTabFocus(selected).size(SERVICE_TILE).semantics {
+            contentDescription = name
+            role = Role.Tab
+            this.selected = selected
+        },
+        shape = shape
     ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            AsyncImage(
+        Box(Modifier.fillMaxSize().then(picked), contentAlignment = Alignment.Center) {
+            if (logo == null || broken) Text(
+                name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                maxLines = 2, modifier = Modifier.padding(NuvioTheme.spacing.xs)
+            ) else AsyncImage(
                 model = logo, contentDescription = null, contentScale = ContentScale.Crop, onError = { broken = true },
-                modifier = Modifier.size(SERVICE_LOGO).clip(RoundedCornerShape(NuvioTheme.radii.md))
+                // Under the picked one's ring, not over it.
+                modifier = Modifier.fillMaxSize().padding(if (selected) NuvioTheme.spacing.xs else 0.dp)
+                    .clip(RoundedCornerShape(if (selected) NuvioTheme.radii.lg else NuvioTheme.radii.xl))
             )
         }
     }

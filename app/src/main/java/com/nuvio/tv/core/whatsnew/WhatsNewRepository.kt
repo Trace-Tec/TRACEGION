@@ -140,7 +140,7 @@ class WhatsNewRepository @Inject constructor(
         StreamingService.entries.mapNotNull { service ->
             // The number known longest first: the plain service, before its plans with ads.
             val id = service.ids.firstOrNull { it in byId } ?: service.idsIn(names).firstOrNull { it in byId }
-            byId[id]?.logoPath?.let { service to "https://image.tmdb.org/t/p/w154$it" }
+            byId[id]?.logoPath?.let { service to "https://image.tmdb.org/t/p/w300$it" }
         }.toMap().also { found ->
             if (found.isNotEmpty()) runCatching {
                 folder.mkdirs()
