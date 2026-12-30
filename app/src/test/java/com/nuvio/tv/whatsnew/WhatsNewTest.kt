@@ -47,7 +47,7 @@ import io.mockk.every
 import io.mockk.mockk
 import java.io.File
 import java.time.LocalDate
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -98,7 +98,7 @@ class WhatsNewTest {
         fun seasons(vararg all: Pair<Int, String>) = Response.success(mockk<TmdbDetailsResponse> { every { seasons } returns all.map { TmdbSeasonSummary(it.first, 8, it.second) } })
         coEvery { api.getTvDetails(11, any(), any()) } returns seasons(0 to "2026-12-25", 2 to "2024-01-01", 3 to "2026-12-24")
         coEvery { api.getTvDetails(12, any(), any()) } returns seasons(6 to "2025-01-01", 7 to "2026-10-01")
-        val settings = mockk<TmdbSettingsDataStore> { every { settings } returns flowOf(TmdbSettings()) }
+        val settings = mockk<TmdbSettingsDataStore> { every { settings } returns MutableStateFlow(TmdbSettings()) }
 
         val found = WhatsNewRepository(app, api, settings).load(StreamingService.NETFLIX, today).getOrThrow()
         assertEquals(listOf("Newer", "Older"), found.movies.map { it.name })
