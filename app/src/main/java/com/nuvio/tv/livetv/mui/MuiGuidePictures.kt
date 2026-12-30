@@ -52,6 +52,7 @@ import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
 import com.nuvio.tv.livetv.ui.guideArt
 import com.nuvio.tv.ui.components.pageCardShape
+import com.nuvio.tv.ui.components.skinCard
 import kotlinx.coroutines.delay
 
 /*
@@ -255,8 +256,7 @@ internal fun GuidePictureChannel(ch: LiveChannel, s: LiveTvSettings, rowSel: Boo
     val accent = Mui.accent
     Column(
         Modifier.width(nameW).fillMaxHeight().padding(top = 4.dp, bottom = 4.dp, end = 8.dp)
-            .clip(pageCardShape(14.dp))
-            .background(if (focused) Mui.Focus else if (rowSel) Mui.Raised else Mui.Sheer)
+            .skinCard(pageCardShape(14.dp), if (focused) Mui.Focus else if (rowSel) Mui.Raised else Mui.Card)
             .drawBehind {
                 if (focused || rowSel) drawRect(accent, Offset.Zero, Size(5.dp.toPx(), size.height))
                 if (playing && s.markPlayingChannel && !focused) drawRoundRect(

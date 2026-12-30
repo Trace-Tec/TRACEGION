@@ -31,6 +31,7 @@ import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.PosterShape
 import com.nuvio.tv.livetv.data.LiveTvPosterResolver
+import com.nuvio.tv.livetv.data.TitleMatchFixes
 import com.nuvio.tv.livetv.model.ChannelGroup
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
@@ -127,6 +128,7 @@ class GuidePicturesTest {
         every { vm.guideGeneration } returns MutableStateFlow(0)
         every { vm.collapsedPlaylists } returns MutableStateFlow(emptySet())
         every { vm.playlistNames } returns MutableStateFlow(emptyMap())
+        every { vm.titleFixes } returns mockk<TitleMatchFixes> { every { fixes } returns MutableStateFlow(emptyMap()) }
         compose.setContent {
             view = LocalView.current
             NuvioTheme(appTheme = AppTheme.TRACEGION, launcherSkin = AppSkin.GLASS) {

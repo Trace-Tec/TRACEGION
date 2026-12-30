@@ -510,7 +510,7 @@ Fill and edge of a highlighted button, row or tile (`skinFocusFill`, `skinContro
 
 ## Cards
 
-A card or tile in a page, with the theme's light edge (`skinCard`, `muiCard`). 115 in 60 files.
+A card or tile in a page, with the theme's light edge (`skinCard`, `muiCard`). 116 in 61 files.
 
 - `launcher/`
   - `LauncherMenuNames.kt`
@@ -523,6 +523,7 @@ A card or tile in a page, with the theme's light edge (`skinCard`, `muiCard`). 1
   - `MuiChannelExtras.kt` ×2
   - `MuiFollowPage.kt` ×3
   - `MuiGamePage.kt` ×2
+  - `MuiGuidePictures.kt`
   - `MuiHighlights.kt`
   - `MuiKit.kt`
   - `MuiLeagueList.kt`
