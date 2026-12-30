@@ -2151,7 +2151,8 @@ private fun dayOrWord(startMs: Long, now: Long, word: String): String {
 @Composable
 private fun Modifier.guideEdgeFade(state: androidx.compose.foundation.lazy.LazyListState, right: Boolean): Modifier {
     val more by remember(state) { androidx.compose.runtime.derivedStateOf { state.canScrollForward } }
-    if (!right && !more) return this
+    // The fade needs the whole list drawn a second time in every frame it moves: a slow box cuts it off straight instead.
+    if ((!right && !more) || com.nuvio.tv.core.performance.PerformanceMode.active.value) return this
     return this
         .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
         .drawWithContent {

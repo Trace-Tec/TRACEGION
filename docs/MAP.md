@@ -29,12 +29,15 @@ shared helpers: `docs/HELPERS.md`.
 
 ## full/tv/updater
 
+- `UpdateInstallEnded.kt`: UpdateInstallEnded
 - `UpdateInstallRoute.kt`: UpdateInstallRoute, updateInstallRoute()
 - `UpdateOnWake.kt`: UpdateOnWake
+- `UpdateOptimizeLater.kt`: UpdateOptimizeLater
 
 ## full/tv/updater/ui
 
 - `LauncherUpdateBanner.kt`: LauncherUpdateBanner(), LauncherUpdateBannerHost(), readableNotes()
+- `UpdateProgress.kt`: UpdateProgress()
 
 ## app/src/main/java/com/k2fsa/sherpa/onnx
 
@@ -868,6 +871,7 @@ shared helpers: `docs/HELPERS.md`.
 - `PhoneHero.kt`: PhoneHeroTitle, PHONE_HERO_TITLES, phoneHeroTitles(), heroPreviewWith(), PhoneHero(), rememberPhoneCatalogsLate(), pickPhoneHeroRow()
 - `PiaVpn.kt`: PiaVpn, rememberPiaInstalled()
 - `SetupCompileCover.kt`: SetupCompileCover()
+- `VpnIpCheck.kt`: VpnIp, VpnIpCheck, VpnIpDialog(), VpnIpReport()
 
 ## tv/ui/screens/library
 
@@ -1648,6 +1652,11 @@ shared helpers: `docs/HELPERS.md`.
 - `YouTubeProgressProfileStoreTest.kt`: YouTubeProgressProfileStoreTest
 - `YouTubeSignInWaitTest.kt`: YouTubeSignInWaitTest
 
+## app/src/testFull/java/com/nuvio/tv/updater
+
+- `BubbleLookTest.kt`: BubbleLookTest
+- `UpdateOptimizeLaterTest.kt`: UpdateOptimizeLaterTest
+
 ## mediaservicecore/j2v8
 
 - `build.gradle.kts`
@@ -1977,10 +1986,8 @@ shared helpers: `docs/HELPERS.md`.
 - `ApkInstaller.kt`: ApkInstaller
 - `UpdateDexMetadata.kt`: UpdateDexMetadata
 - `UpdateDownloadStore.kt`: UpdateDownloadStore
-- `UpdateInstallEnded.kt`: UpdateInstallEnded
 - `UpdateInstallResultReceiver.kt`: UpdateInstallResultReceiver
 - `UpdateJobService.kt`: UpdateJobService
-- `UpdateOptimizeLater.kt`: UpdateOptimizeLater
 - `UpdatePlaybackPolicy.kt`: AutomaticUpdateDeferred, UpdatePlaybackPolicy
 - `UpdatePreferences.kt`: updateStoreForSetupSync(), UpdatePreferences
 - `UpdateRelaunchReceiver.kt`: UpdateRelaunchReceiver
@@ -1996,7 +2003,6 @@ shared helpers: `docs/HELPERS.md`.
 - `UpdateBanner.kt`: UpdateBanner()
 - `UpdateBannerHost.kt`: UpdateBannerHost()
 - `UpdateDialogs.kt`: UpdateReleaseNotesDialog(), UpdateOptimizedInstallDialog(), UpdateUnknownSourcesDialog()
-- `UpdateProgress.kt`: UpdateProgress()
 
 ## app/src/main/java/androidx/media3/decoder/ffmpeg
 
@@ -3590,7 +3596,6 @@ shared helpers: `docs/HELPERS.md`.
 - `ModernHomeStores.kt`: CardEnrichedArt, EnrichedCardArtStore, TargetFocusStore, FocusTargetClaimEffect(), rememberIsFocusTarget(), PLACEHOLDER_SHIMMER_DURATION_NANOS, PLACEHOLDER_SHIMMER_PARKED_OFFSET, computePlaceholderShimmerOffset(), PlaceholderShimmerClock, SharedPlaceholderShimmerDriver(), +1
 - `RewatchRunNextUpSeeds.kt`: SERIES_CONTENT_TYPE, applyRewatchRunPositions(), mergeOptimisticRewatchRuns(), changedRewatchRunKeys(), accountCaughtUpWithOptimisticRun(), isAtOrPast(), withoutLiveRewatchDismissals(), runsLeadingTheirSeries(), isRewatchRunCard()
 - `SimklContinueWatchingDiagnostics.kt`: SimklCwDiagnosticOrigin, SimklCwDiagnosticFinding, SimklCwDiagnosticItemKind, SimklCwDiagnosticEpisode, SimklCwDisplayDiagnosticRecord, SimklCwDisplayDiagnosticReport, buildSimklCwDisplayDiagnosticReport(), SimklContinueWatchingDisplayLogger, logSimklAsyncNextUpResolution()
-- `VpnIpCheck.kt`: VpnIp, VpnIpCheck, VpnIpDialog(), VpnIpReport()
 
 ## tv/ui/screens/library
 

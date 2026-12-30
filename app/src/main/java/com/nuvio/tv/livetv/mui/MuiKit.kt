@@ -1298,10 +1298,10 @@ internal fun MuiCenterScroll(snapRow: androidx.compose.ui.unit.Dp? = null, conte
 
 /**
  * Fades the content to transparent over its last [height] at the bottom, so a list running past the bottom of the
- * screen dissolves instead of being cut off. 0 means no fade. (One off-screen layer.)
+ * screen dissolves instead of being cut off. 0 means no fade. (One off-screen layer, so none in Performance Mode.)
  */
 internal fun Modifier.muiBottomFade(height: androidx.compose.ui.unit.Dp): Modifier =
-    if (height <= 0.dp) this
+    if (height <= 0.dp || com.nuvio.tv.core.performance.PerformanceMode.active.value) this
     else this
         .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
         .drawWithContent {
@@ -1321,7 +1321,7 @@ internal fun Modifier.muiBottomFade(height: androidx.compose.ui.unit.Dp): Modifi
  * (One small off-screen layer, used on short rows only.)
  */
 internal fun Modifier.muiEdgeFade(start: androidx.compose.ui.unit.Dp, end: androidx.compose.ui.unit.Dp): Modifier =
-    if (start <= 0.dp && end <= 0.dp) this
+    if ((start <= 0.dp && end <= 0.dp) || com.nuvio.tv.core.performance.PerformanceMode.active.value) this
     else this
         .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
         .drawWithContent {
