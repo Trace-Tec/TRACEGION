@@ -1,44 +1,39 @@
-# Nuvio One Privacy Policy
+# Tracegion Launcher Privacy Policy
 
-Last updated: December 25, 2026
+Last updated: December 29, 2026
 
-Nuvio One is a client application for playing media from sources you provide. It does not host, store or distribute media, and it ships with no channels, playlists or content sources.
+Tracegion Launcher is a personal, non-commercial home screen and media player for Android TV. It hosts no media and comes with no channels, playlists or sources. Its developer runs no server and receives no data from the app.
 
-## Account
+## Google account and Google Drive (optional)
 
-Nuvio One uses a Nuvio account for sign-in. Account authentication is handled by Nuvio's service. The app receives the account identifier and email address needed to identify your account and to keep your settings in sync. Your Nuvio password is never handled by Nuvio One.
+Nothing here happens unless you choose **Connect Google Drive** in the app and approve it on Google's own page.
 
-## Setup Sync (optional)
+**What the app asks for**
 
-If you turn on Setup Sync, the app keeps a copy of your setup on our own server, so your devices stay the same: playlist and EPG definitions, favorites, hidden groups, sports and calendar choices, look and layout settings, Discover ratings, channels you made there and saved questions, and VPN profiles if you turn that part on. IPTV usernames and passwords are part of it unless you turn that part off.
+- Your email address, to show which account is connected and to keep accounts apart.
+- Access to its own private folder in your Google Drive (`drive.appdata`), or, if Google doesn't offer that, only to the files the app itself creates (`drive.file`). Music uploads, if you use them, also use `drive.file`. The app can't see your other Drive files.
 
-**It is locked on your device before it is sent.** The key stays on your own devices. We can't open your setup, and neither can the company that runs the server for us (Cloudflare). We also can't recover it: if you lose all your devices and have no recovery code, nobody can open it.
+**What it stores there**
 
-What the server keeps:
+A copy of your setup, so your TVs can match: Live TV playlists and guides, favorites, sports and calendar follows, Home rows, and look and playback settings. This includes the logins of your playlists, unless you turn that part off. VPN profiles are included only if you turn that part on. The copy is protected by your Google account; the app adds no lock of its own.
 
-- your setup and the list of your devices, both locked, with their size and version
-- your Nuvio account's ID, scrambled so that the database alone doesn't show whose it is
-- a public key for each device, and the last day it synced
-- check values that show a device or recovery code is the right one, but don't open anything
+**How it is used and shared**
 
-It does not keep your email address, your Nuvio login, or the names of your devices or profiles. Only while you turn Setup Sync on, the app shows the server your current Nuvio login, so it can check the account is yours. The login isn't stored. Your internet address is counted for a short time to stop floods of requests, and isn't stored with your setup.
+Google data is used only to sync your own devices. It goes directly between your device and Google. It is not sent to the developer or anyone else, not sold, and not used for ads or to train AI.
 
-You can choose what is synced, turn Setup Sync off, remove a device, or delete the saved copy at any time in Settings → Account & Profiles → Sync to your other devices. Deleting takes it off the server at once. Cloudflare can bring back an earlier state of the database for up to 30 days, so it is gone for good after that. A device you remove can't open the saved copy any more, but it keeps the setup it already has.
+Tracegion Launcher's use of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
 
-If you use your own Nuvio server, Setup Sync uses your Google Drive instead: the setup is stored in a private app folder there, protected by your Google account, and the app adds no lock of its own.
+**How to remove it**
 
-## Google Drive (optional)
+- In the app: Account & Profiles, Sync to your other devices, then **Delete Saved Setup** or **Stop using Google Drive**.
+- On Google's side: remove Tracegion Launcher at <https://myaccount.google.com/connections>.
 
-If you connect Google Drive, Music uploads go to a folder the app creates in your Drive. Google OAuth tokens are kept on the device. If you synced your setup through Google Drive before, the app reads that copy once to bring it along, and doesn't delete it. You can disconnect Google Drive at any time; the files remain in your Drive until you delete them.
+The sign-in is kept on your device until you disconnect or uninstall the app.
 
-## Seekr seek pictures (optional)
+## Other services
 
-If you add your own Seekr API key under Settings → Playback → Seek Thumbnails, the app asks Seekr (seekr.tv) for preview pictures of each movie or episode you play. Seekr receives your key, the title's ID, its season and episode, its length and how far in you are. The key is kept on the device. Without a key, nothing is sent to Seekr.
-
-## Diagnostics
-
-The app may offer optional debug or playback reports to help diagnose problems. Those reports are only sent when you choose to send them. Nuvio One does not sell personal data.
+The app is built on Nuvio Launcher and connects to outside services for the features you use, such as Nuvio accounts, artwork, sports data, weather, add-ons, and the playlists you add. Each one receives your internet address and what it needs to answer, under its own privacy policy. None of them is given your Google data.
 
 ## Contact
 
-For privacy questions, open an issue at https://github.com/Br0ck25/NuvioTVLauncher/issues.
+Use the support email shown on Google's sign-in page for Tracegion Launcher.

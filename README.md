@@ -6,6 +6,10 @@ which is built on [NuvioPlusIPTV](https://github.com/homelessbrian/NuvioPlusIPTV
 
 It is a media player. It hosts nothing and comes with no channels, playlists or sources.
 
+You can connect your own Google Drive so your TVs keep the same setup. The app only reaches its own files there.
+
+[Privacy Policy](PRIVACY.md) · [Terms](TERMS.md)
+
 ## What was changed (from commit `51602ea`, December 29, 2026)
 
 - Name, logo, icons, banners and start-up animation (`tools/tracegion/make_art.py` draws them)
