@@ -60,5 +60,8 @@ jobs:
             if [ -n "$NOTES" ]; then printf '%s\n\n' "$NOTES"; fi
             echo "A personal build, with no support. Source: commit $SHA of this repository (GPL-3.0). Modified from [Nuvio Launcher](https://github.com/Br0ck25/NuvioTVLauncher); not affiliated with it."
           } > notes.md
-          # The updater reads the version from the tag.
-          gh release create "v$VERSION" tracegion-launcher.apk --target "$SHA" --title "Tracegion $VERSION" --notes-file notes.md --latest
+          # The updater reads the version from the tag. GitHub doesn't let this job tag a commit whose workflow files differ
+          # from the branch's now: push the tag first (git push origin <commit>:refs/tags/v<version>) and it is used.
+          at=$(gh api "repos/$GH_REPO/commits/v$VERSION" -q .sha 2>/dev/null) || at=""
+          if [ -n "$at" ] && [ "$at" != "$SHA" ]; then echo "The tag v$VERSION is on another commit" >&2; exit 1; fi
+          gh release create "v$VERSION" tracegion-launcher.apk ${at:+--verify-tag} --target "$SHA" --title "Tracegion $VERSION" --notes-file notes.md --latest
