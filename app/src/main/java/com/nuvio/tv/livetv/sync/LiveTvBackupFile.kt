@@ -24,7 +24,7 @@ object LiveTvBackupFile {
     const val MIME = "application/octet-stream"
     private const val FORMAT = "nuvio-plus-iptv-backup"
     private const val VERSION = 1
-    private const val FOLDER = "Tracegion Launcher"
+    private const val FOLDER = "Tracegion"
     /** Where backups went under the app's earlier names; still listed and tidied up. */
     private val OLD_FOLDERS = listOf("Nuvio TV Launcher", "Nuvio + IPTV")
     /** Bigger than any real setup; a file this big isn't one of ours. */

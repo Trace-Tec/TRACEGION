@@ -16,8 +16,8 @@ import org.json.JSONObject
 /**
  * The start-up animation in each app icon colour. There is one animation (raw/splash), drawn in the
  * Original colours; the other icon colours only change its logo gradients, listed in
- * raw/splash_palettes.json and swapped in while it plays. The word LAUNCHER is in it twice: white
- * (layer "LAUNCHER") and in the icon's colours (layer "LAUNCHER_COLOR", the default).
+ * raw/splash_palettes.json and swapped in while it plays. (Nuvio Launcher also has the word
+ * LAUNCHER in it, white or in those colours; Tracegion's animation is its name alone, so colouredLauncher does nothing.)
  */
 object AppIconSplash {
     const val PREFS = "livetv_app_icon"
@@ -42,30 +42,23 @@ object AppIconSplash {
 
     /** Recolours the loaded splash for [option], with LAUNCHER white or in the icon's colours. */
     fun apply(context: Context, lottie: LottieDrawable, option: AppIconOption, colouredLauncher: Boolean) =
-        recolour(context, option, colouredLauncher,
-            { k, v -> lottie.addValueCallback(k, LottieProperty.TRANSFORM_OPACITY, LottieValueCallback(v)) },
+        recolour(context, option,
             { k, v -> lottie.addValueCallback(k, LottieProperty.GRADIENT_COLOR, LottieValueCallback(v)) })
 
     /** As above, for a preview view. */
     fun apply(context: Context, view: LottieAnimationView, option: AppIconOption, colouredLauncher: Boolean) =
-        recolour(context, option, colouredLauncher,
-            { k, v -> view.addValueCallback(k, LottieProperty.TRANSFORM_OPACITY, LottieValueCallback(v)) },
+        recolour(context, option,
             { k, v -> view.addValueCallback(k, LottieProperty.GRADIENT_COLOR, LottieValueCallback(v)) })
 
     private inline fun recolour(
         context: Context,
         option: AppIconOption,
-        colouredLauncher: Boolean,
-        opacity: (KeyPath, Int) -> Unit,
         gradient: (KeyPath, Array<Int>) -> Unit
     ) {
-        opacity(KeyPath("LAUNCHER"), if (colouredLauncher) 0 else 100)
-        opacity(KeyPath("LAUNCHER_COLOR"), if (colouredLauncher) 100 else 0)
         if (option == AppIconOption.ORIGINAL) return // The animation is already in these colours.
         val palette = palettes(context).optJSONObject(option.name) ?: return
         val logo = palette.getJSONObject("logo")
         logo.keys().forEach { layer -> gradient(KeyPath(layer, "**"), colours(logo.getJSONArray(layer))) }
-        gradient(KeyPath("LAUNCHER_COLOR", "**"), colours(palette.getJSONArray("launcher")))
     }
 
     private fun colours(array: JSONArray): Array<Int> = Array(array.length()) { Color.parseColor(array.getString(it)) }

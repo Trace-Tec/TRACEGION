@@ -1135,7 +1135,7 @@ ${LiveRowsWebPage.css()}
 <body>
 <div class="page">
   <div class="header">
-    <img src="/logo.png" alt="Tracegion Launcher" class="header-logo">
+    <img src="/logo.png" alt="Tracegion" class="header-logo">
     <p>$pageSubtitle</p>
   </div>
 

@@ -63,9 +63,7 @@ private const val APP_ICON_PX = 144
 internal fun AppIconPickerDialog(
     state: AppIconSettingsState,
     onSelected: (AppIconOption) -> Unit,
-    onDismiss: () -> Unit,
-    /** The word LAUNCHER in the start-up animation: white (off) or in the icon's colours (on). */
-    onToggleLauncherColour: (Boolean) -> Unit = {}
+    onDismiss: () -> Unit
 ) {
     val selectedFocusRequester = remember { FocusRequester() }
 
@@ -90,10 +88,6 @@ internal fun AppIconPickerDialog(
         contentSpacing = 12.dp
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            LauncherColourToggle(
-                enabled = state.launcherFollowsColour,
-                onToggle = onToggleLauncherColour
-            )
             AppIconOption.entries.chunked(3).forEach { options ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),

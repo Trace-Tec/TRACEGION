@@ -26,7 +26,15 @@ def weight(value):
     return buf.getvalue()
 
 
-HEAVY, BOLD = weight(800), weight(700)
+HEAVY = weight(800)
+
+
+def baseline(middle, width, spacing=.02):
+    """Where TRACEGION, [width] wide, stands for its capitals to be centred on [middle]: level with the mark."""
+    font = TTFont(io.BytesIO(HEAVY))
+    glyphs, cmap, upm = font.getGlyphSet(), font.getBestCmap(), font["head"].unitsPerEm
+    px = width / (sum(glyphs[cmap[ord(c)]].width for c in "TRACEGION") / upm + spacing * 8)
+    return middle + px * font["OS/2"].sCapHeight / upm / 2
 
 # The mark, in units around its own centre: a T drawn as a trace, whose bar ends in a separate point.
 # (name of the recolourable layer, left, top, right, bottom, corner radius, gradient start, gradient end)
@@ -110,9 +118,7 @@ def stills(palettes):
                 gp[x, y] = int(95 * max(0, 1 - d) ** 1.5)
         img.paste(Image.new("RGBA", (w, h), rgb(p["launcher"][-1]) + (255,)), (0, 0), glow.resize((w, h), Image.BICUBIC))
         draw_mark(img, 64 * s, 88 * s, 0.25 * s, p)
-        img.paste((255, 255, 255, 255), (0, 0, w, h), text_mask((w, h), "TRACEGION", HEAVY, 112 * s, 88 * s, 184 * s, .02))
-        img.paste(gradient((w, h), [rgb(c) for c in p["launcher"]], (112 * s, 0), (296 * s, 0)), (0, 0),
-                  text_mask((w, h), "LAUNCHER", BOLD, 113 * s, 109 * s, 182 * s, .32))
+        img.paste((255, 255, 255, 255), (0, 0, w, h), text_mask((w, h), "TRACEGION", HEAVY, 112 * s, baseline(88 * s, 184 * s), 184 * s, .02))
         save(img.convert("RGB"), (320, 180), f"mipmap-xhdpi/banner{suffix}.webp")
 
     img = Image.new("RGBA", (1540, 1540))
@@ -222,16 +228,10 @@ def animation(palettes):
         layers.append(shape_layer(name, 10 + i, [group(paths([rounded(l, t, r, b, rad)]) + [fill])],
                                   transform(p=still([FLIGHT_SHIFT, 0, 0])), 1))
     white = {"ty": "fl", "nm": "White", "c": still([1, 1, 1, 1]), "o": still(100), "r": 1}
-    for i, glyph in enumerate(outlines("TRACEGION", HEAVY, 558, 766, 758, .02)):
+    for i, glyph in enumerate(outlines("TRACEGION", HEAVY, 558, baseline(768, 758), 758, .02)):
         t = 36 + i * 2
         layers.append(shape_layer(f"Letter {i + 1}", 20 + i, [group(paths(glyph) + [white])],
                                   transform(moving((t, [0]), (t + 12, [100])), moving((t, [-60, 0, 0]), (t + 16, [0, 0, 0])))))
-    word = [q for glyph in outlines("LAUNCHER", BOLD, 561, 846, 752, .32) for q in glyph]
-    # The app switches these two by layer opacity, so the fade is on the group inside.
-    fade = moving((52, [0]), (72, [100]))
-    layers.append(shape_layer("LAUNCHER", 40, [group(paths(word) + [white], fade)], transform()))
-    layers.append(shape_layer("LAUNCHER_COLOR", 41, [
-        group(paths(word) + [gradient_fill(p["launcher"], (561, 0), (1313, 0))], fade)], transform(still(0))))
     data["layers"], data["assets"] = layers, []
     json.dump(data, open(path, "w"), separators=(",", ":"))
 

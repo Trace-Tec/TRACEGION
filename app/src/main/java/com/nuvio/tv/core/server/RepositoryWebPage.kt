@@ -316,7 +316,7 @@ object RepositoryWebPage {
 <body>
 <div class="page">
   <div class="header">
-    <img src="/logo.png" alt="Tracegion Launcher" class="header-logo">
+    <img src="/logo.png" alt="Tracegion" class="header-logo">
     <p>${context.getString(R.string.web_manage_repos_subtitle)}</p>
   </div>
 

@@ -1,6 +1,6 @@
-name: Publish Tracegion Launcher
+name: Publish Tracegion
 
-# Run by hand: posts the APK of a finished "Build Tracegion Launcher" run on the Releases page. The file keeps its name,
+# Run by hand: posts the APK of a finished "Build Tracegion" run on the Releases page. The file keeps its name,
 # so releases/latest/download/tracegion-launcher.apk is always the newest one.
 on:
   workflow_dispatch:
@@ -45,7 +45,7 @@ jobs:
           "$tools/aapt2" dump badging tracegion-launcher.apk > badging.txt
           grep -E "^package|^application-label:|^minSdk|^sdkVersion|native-code|leanback" badging.txt
           grep -q "^package: name='com.tracegion.launcher'" badging.txt
-          grep -q "^application-label:'Tracegion Launcher'" badging.txt
+          grep -qE "^application-label:'Tracegion( Launcher)?'" badging.txt
           ls -l tracegion-launcher.apk; sha256sum tracegion-launcher.apk
           # TVs only accept an update with the same key, and only look for one with a higher version.
           print=$("$tools/apksigner" verify --print-certs tracegion-launcher.apk | awk '/certificate SHA-256 digest:/{print $NF; exit}')
@@ -61,4 +61,4 @@ jobs:
             echo "A personal build, with no support. Source: commit $SHA of this repository (GPL-3.0). Modified from [Nuvio Launcher](https://github.com/Br0ck25/NuvioTVLauncher); not affiliated with it."
           } > notes.md
           # The updater reads the version from the tag.
-          gh release create "v$VERSION" tracegion-launcher.apk --target "$SHA" --title "Tracegion Launcher $VERSION" --notes-file notes.md --latest
+          gh release create "v$VERSION" tracegion-launcher.apk --target "$SHA" --title "Tracegion $VERSION" --notes-file notes.md --latest

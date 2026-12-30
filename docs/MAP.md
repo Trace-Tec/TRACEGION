@@ -1008,7 +1008,7 @@ shared helpers: `docs/HELPERS.md`.
 
 ## tv/ui/screens/settings
 
-- `AppIconSplashPreview.kt`: AppIconSplashPreview(), LauncherColourToggle()
+- `AppIconSplashPreview.kt`: AppIconSplashPreview()
 - `AppTileStyleDialog.kt`: AppTileStyleDialog()
 - `ButtonCaptureDialog.kt`: ButtonCaptureDialog(), KnownRemoteButtonPickerDialog(), ButtonActionPickerDialog(), InstalledAppSelectorDialog(), ConfirmButtonMapperActionDialog(), CategorySectionLabel(), DialogOptionCard()
 - `ButtonMapperLabels.kt`: formatButtonActionLabel(), formatCapabilityBadge(), formatCategoryName()

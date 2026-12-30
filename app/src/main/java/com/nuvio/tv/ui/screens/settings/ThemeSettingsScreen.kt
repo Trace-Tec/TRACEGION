@@ -428,8 +428,7 @@ fun ThemeSettingsContent(
             onDismiss = {
                 viewModel.onEvent(ThemeSettingsEvent.DismissAppIconFailure)
                 showAppIconDialog = false
-            },
-            onToggleLauncherColour = { viewModel.setLauncherFollowsColour(it) }
+            }
         )
     }
 

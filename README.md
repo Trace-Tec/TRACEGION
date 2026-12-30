@@ -1,4 +1,4 @@
-# Tracegion Launcher
+# Tracegion
 
 An Android TV home screen, modified from [Nuvio Launcher](https://github.com/Br0ck25/NuvioTVLauncher) by Br0ck25,
 which is built on [NuvioPlusIPTV](https://github.com/homelessbrian/NuvioPlusIPTV) and
@@ -20,7 +20,7 @@ Nuvio accounts, sync, add-ons and the sports data still come from the original p
 
 ## Build
 
-- **On GitHub:** Actions, "Build Tracegion Launcher", Run workflow. The APK is on the run's page.
+- **On GitHub:** Actions, "Build Tracegion", Run workflow. The APK is on the run's page.
 - **On a computer:** `git submodule update --init --recursive`, then
   `./gradlew :app:assembleFullDebug -PdevAbi=arm64-v8a`. It needs a signing key: see `signingConfigs` in `app/build.gradle.kts`.
 
