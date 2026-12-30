@@ -34,6 +34,7 @@ import com.nuvio.tv.ui.screens.whatsnew.daysAgo
 import com.nuvio.tv.ui.theme.NuvioTheme
 import java.io.File
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -61,10 +62,8 @@ class WhatsNewPageTest {
     }
 
     @Test fun `the page shows a service's new titles and opens one`() {
-        // Robolectric's picture library stops dead if its first use is on one of Coil's threads.
-        val dot = java.io.ByteArrayOutputStream().also { Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
-        android.graphics.ImageDecoder.decodeBitmap(android.graphics.ImageDecoder.createSource(java.nio.ByteBuffer.allocateDirect(dot.size).apply { put(dot); flip() }))
-        SingletonImageLoader.setUnsafe(ImageLoader.Builder(app).allowHardware(false).build())
+        // Robolectric's picture library stops dead if its first use is on one of Coil's threads: everything on the main one.
+        SingletonImageLoader.setUnsafe(ImageLoader.Builder(app).allowHardware(false).fetcherCoroutineContext(Dispatchers.Main).decoderCoroutineContext(Dispatchers.Main).build())
         val folder = File(System.getProperty("java.io.tmpdir"), "whats-new").apply { mkdirs() }
         fun picture(name: String, top: Long, low: Long): String {
             val b = Bitmap.createBitmap(512, 288, Bitmap.Config.ARGB_8888)
