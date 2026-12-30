@@ -104,6 +104,7 @@ internal fun pictureMinuteWidth(room: Dp): Dp = (room / PICTURE_MINUTES).coerceI
 private val PLAYING_H = 76.dp
 
 /** How wide the playing channel's picture is: 0 with nothing playing. */
+@Composable
 internal fun playingPictureWidth(playing: LiveChannel?): Dp =
     if (playing == null) 0.dp else (PLAYING_H + MuiTopBarRowHeight + 8.dp) * (16f / 9f)
 
