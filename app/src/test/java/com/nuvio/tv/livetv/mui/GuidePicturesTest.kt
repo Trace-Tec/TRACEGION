@@ -185,16 +185,17 @@ class GuidePicturesTest {
 
     @Test fun `the channel you are watching stays on screen in its box`() {
         guide("xlarge", watching = 2)
-        on("The Harbor Lights")
+        // The guide opens on the channel that is playing.
+        on("City of Glass and Thunder")
         compose.onNode(hasText("You're watching Movie Max")).assertExists()
         shot("guide-watching")
         val r = checkNotNull(box)
         assertEquals(16f / 9f, r.width / r.height, 0.02f)
         // At the top right, and whole.
         assertTrue("$r", r.right > view.width * 0.9f && r.right <= view.width && r.top >= 0f)
-        press(Key.DirectionDown)
-        press(Key.DirectionDown)
-        on("City of Glass and Thunder")
+        press(Key.DirectionUp)
+        press(Key.DirectionUp)
+        on("The Harbor Lights")
         assertEquals(r, box)
     }
 
