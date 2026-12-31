@@ -151,8 +151,21 @@ def go(to):
 def fill(field, value):
     go(field)
     sh("input keyevent KEYCODE_MOVE_END " + "KEYCODE_DEL " * 24)
-    sh(f"input text '{value}'")
+    # A few letters at a time: Android drops keys more than ten seconds old, and all of one "input text" are as old as
+    # its first. This emulator draws without a graphics chip, so a long word took longer than that.
+    began = time.time()
+    for at in range(0, len(value), 3):
+        sh(f"input text '{value[at:at + 3]}'")
+    print(f"   typed {len(value)} letters in {time.time() - began:.1f} s", flush=True)
     time.sleep(1)
+
+
+def frames(where):
+    """How much a page draws while nothing happens: next to nothing, or it would slow everything down."""
+    sh(f"dumpsys gfxinfo {APP} reset")
+    time.sleep(4)
+    drawn = [int(n) for n in re.findall(r"Total frames rendered: (\d+)", sh(f"dumpsys gfxinfo {APP}"))]
+    print(f"   {where} at rest: {sum(drawn)} frames in 4 s", flush=True)
 
 
 def add():
@@ -191,6 +204,7 @@ def find_reolinks():
     keys("center")
     check("Find My Reolinks opens", wait(FORM))
     shot("find")
+    frames("Find My Reolinks")
     row = 1
     fill(1, "wrong")
     go(4)
@@ -311,6 +325,7 @@ def main():
     if "Reolink by Address opens" in failed:
         raise Stop("no form")
     shot("form")
+    frames("Reolink by Address over all the cameras")
 
     fill(0, "8.8.8.8")
     add()
