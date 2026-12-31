@@ -96,19 +96,53 @@ def moves(box=None):
     return changed > 0.01 and bright > 0.2, f"{changed:.0%} changed, {bright:.0%} in strong colors"
 
 
+def close():
+    """Back to Home from the cameras."""
+    for _ in range(3):
+        d.press("back")
+        time.sleep(1)
+
+
+def manage():
+    """All the cameras, then the list with the ways to add one."""
+    all_cameras()
+    keys("down", "down", "center")
+    return wait("Add a Camera", 10)
+
+
+def all_cameras():
+    sh(f"am start -n {APP}/com.nuvio.tv.ui.screens.home.GearPanelActivity")
+    time.sleep(4)
+    keys("down", "right", "center")
+    return wait("Manage Cameras", 10)
+
+
 def cameras():
-    """The gear panel's cameras: its second row, on the right."""
+    """The gear panel's cameras: its second row, on the right. With none saved yet."""
     sh(f"am start -n {APP}/com.nuvio.tv.ui.screens.home.GearPanelActivity")
     time.sleep(4)
     keys("down", "right", "center")
     return wait("Add a Camera", 10)
 
 
+# The stand-in answers at this many addresses (the workflow sends them all to it).
+SAVED = 6
+USER = "User name .admin when left empty."
+
+
+def add_way(down):
+    """From the list of cameras: Add a Camera under it, then the way [down] places from the top."""
+    keys(*["down"] * (SAVED + d(text="Alerts").count), "center")
+    wait("Find on Your Network")
+    time.sleep(1)
+    keys(*["down"] * down, "center")
+
+
 row = 0
 
 
 def go(to):
-    """Moves between the form's four fields and Add under them."""
+    """Moves between the form's four fields, Show Password and Add under them."""
     global row
     keys(*(["down"] * (to - row) if to > row else ["up"] * (row - to)))
     row = to
@@ -122,7 +156,7 @@ def fill(field, value):
 
 
 def add():
-    go(4)
+    go(5)
     keys("center")
 
 
@@ -150,6 +184,29 @@ def setup():
         time.sleep(3)
 
 
+def find_reolinks():
+    """Find My Reolinks: no address typed, the right password second."""
+    global row
+    check("the ways to add show while there are no cameras", bool(wait("Find on Your Network")))
+    keys("center")
+    check("Find My Reolinks opens", wait(USER))
+    shot("find")
+    row = 1
+    fill(1, "wrong")
+    go(4)
+    keys("center")
+    check("find: a camera that takes no password is told", wait("(?s)These didn.t accept.*", 60))
+    shot("refused")
+    fill(2, PASSWORD)
+    go(4)
+    keys("center")
+    check("find: the camera is added by its own name", d(textMatches=USER).wait_gone(timeout=60) and wait("Front Door .*"))
+    check(f"find: all {SAVED} are added", len(d(textMatches="Front Door .*")) == SAVED or words().count("Front Door") >= SAVED - 1, words())
+    shot("found")
+    check("with a camera, only one row is left to add more", not d(text="Find on Your Network").exists and d(text="Add a Camera").exists)
+    row = 0
+
+
 def helper_alone():
     """The helper from the installed app, started from a shell: tells a problem of its own from one of the app's."""
     where = sh(f"pm path {APP}").split("package:")[1].strip().rsplit("/", 1)[0]
@@ -159,14 +216,55 @@ def helper_alone():
     print("   helper says:", sh(f"(echo '{ask}'; sleep 6) | timeout 10 {program} > /data/local/tmp/out 2> /data/local/tmp/err; echo ended $?; ls -l /data/local/tmp/out; xxd /data/local/tmp/out | head -5; head -c 1500 /data/local/tmp/err"), flush=True)
 
 
+def alerts():
+    """A bubble when a camera sees a person, and holding Back opens it."""
+    sh(f"am start -n {APP}/com.nuvio.tv.MainActivity")
+    time.sleep(6)
+    close()
+    testcam("-person", "9s")
+    manage()
+    keys(*["down"] * SAVED, "center")
+    check("the alerts open", wait("Quiet from 10 PM to 7 AM"))
+    check("no camera tells anything until asked to", "is listened to" not in heard())
+    keys("center")
+    check("OK turns on people for a camera", wait("People"))
+    shot("alerts")
+    close()
+    check("only motion shows nothing", not d(textMatches="(Activity|Person) at .*").wait(timeout=4))
+    check("a person shows the bubble", wait("Person at .*", 25))
+    shot("bubble")
+    check("one helper listens", len(helpers()) == 1, str(len(helpers())))
+    sh("input keyevent --longpress KEYCODE_BACK")
+    check("holding Back offers to watch or mute", wait("For 8 Hours"))
+    shot("bubble-asks")
+    keys("center")
+    time.sleep(6)
+    shot("bubble-opened")
+    good, more = moves()
+    check("Watch opens that camera", good, more)
+    close()
+    manage()
+    keys(*["down"] * SAVED, "center")
+    keys(*["down"] * SAVED, "center")
+    check("alerts can be muted from their page", wait("For 8 Hours"))
+    keys("center")
+    check("they say until when", wait("Until .*"))
+    shot("muted")
+    keys("center")
+    check("and are turned back on there", d(textMatches="Until .*").wait_gone(timeout=5))
+    close()
+    sh("am start -a android.settings.SETTINGS")
+    time.sleep(8)
+    check("it stops listening behind another app", not helpers(), str(len(helpers())))
+
+
 def phone_page():
     """The page a phone opens to add a camera."""
     sh(f"am start -n {APP}/com.nuvio.tv.MainActivity")
     time.sleep(6)
-    d.press("back")
-    time.sleep(2)
-    cameras()
-    keys("down", "down", "down", "down", "center")
+    close()
+    manage()
+    add_way(1)
     time.sleep(3)
     shot("phone")
     # The page's code is only in the QR code, as a phone would read it.
@@ -190,9 +288,11 @@ def phone_page():
     check("without its code the page is refused", ask("/?t=nope") == "403")
     told = lambda page: (re.search(r'class="message">([^<]*)', page) or [None, ""])[1]
     said = told(ask(f"/reolink?t={code}", name="From Phone", ip=HOST, user="admin", password="wrong"))
-    check("phone: a wrong password is told", "accept" in said, said)
+    check("phone: a wrong password is told", "wrong" in said, said)
     page = ask(f"/reolink?t={code}", name="From Phone", ip=HOST, user="admin", password=PASSWORD)
     check("phone: the camera is added", "Added" in told(page) and PASSWORD not in page, told(page))
+    page = ask(f"/reolinks?t={code}", user="admin", password="wrong", second=PASSWORD)
+    check("phone: Find My Reolinks adds it", "From Phone" in told(page) and PASSWORD not in page, told(page))
 
 
 def main():
@@ -203,7 +303,11 @@ def main():
     check("the app runs", bool(first))
     check("the cameras page opens", cameras())
     shot("cameras")
-    check("Reolink by Address opens", (keys("down", "center"), wait("admin"))[1])
+    find_reolinks()
+    sh(f"am start -n {APP}/com.nuvio.tv.MainActivity")
+    time.sleep(3)
+    check("Manage Cameras opens the list", manage())
+    check("Reolink by Address opens", (add_way(3), wait(USER))[1])
     if "Reolink by Address opens" in failed:
         raise Stop("no form")
     shot("form")
@@ -217,24 +321,42 @@ def main():
     fill(1, "Test Camera")
     fill(3, "wrong")
     add()
-    check("a wrong password is told", wait("The camera didn.t accept.*", 25))
+    check("a wrong password is told", wait("The camera says the name or password is wrong.*", 25))
     shot("wrong")
     if not heard().count("wrong login"):
         print("   the stand-in camera never heard from the app", flush=True)
     check("the helper program starts in the app", "wrong login" in heard())
 
     fill(3, PASSWORD)
+    check("the password is dots at first", not d(text=PASSWORD).exists)
+    go(4)
+    keys("center")
+    check("Show Password shows it", d(text=PASSWORD).exists and d(text="Hide Password").exists)
+    keys("center")
+    testcam("-refuse", "406")
     add()
-    check("the camera is added", d(text="admin").wait_gone(timeout=30) and wait("Test Camera"))
+    check("a camera of a Reolink account is told", wait("This camera is set up as an Account Device.*", 25))
+    testcam("-refuse", "403")
+    keys("center")
+    check("another refusal is told with its number", wait("The camera is turning logins away.*403.", 25))
+    shot("refusals")
+    testcam()
+    add()
+    check("the camera is added", d(textMatches=USER).wait_gone(timeout=30) and wait("Test Camera"))
     if "the camera is added" in failed:
         raise Stop("not added")
     shot("added")
 
-    sh(f"am start -n {APP}/com.nuvio.tv.MainActivity")  # closes the panel
-    time.sleep(3)
+    close()
     shot("home")
-    check("the saved camera is listed", cameras() and wait("Test Camera"))
-    keys("center")
+    before = heard().count("plays stream 1")
+    check("the camera button shows all of them", all_cameras() and wait("Test Camera"))
+    time.sleep(6)
+    shot("grid")
+    good, more = moves()
+    check("grid: the pictures play", good, more)
+    check(f"grid: all {SAVED} connect", heard().count("plays stream 1") - before >= SAVED and len(helpers()) == SAVED, f"{heard().count('plays stream 1') - before} {len(helpers())}")
+    keys("right", "right", "down", "center")
     time.sleep(8)
     shot("full")
     good, more = moves()
@@ -246,6 +368,22 @@ def main():
     args = " ".join(helpers())
     check("no address or password on its command line", HOST not in args and PASSWORD not in args)
 
+    time.sleep(6)  # the buttons are gone
+    keys("center", "right", "right", "center")
+    shot("move")
+    check("Move Camera says how", wait("Hold an arrow.*"))
+    keys("left", "up")
+    said = heard()
+    check("the arrows move the camera, and it stops", all(w in said for w in ("moves left", "moves up")) and said.rstrip().rsplit("moves ", 1)[-1].startswith("stop"), said[-200:].replace("\n", " | "))
+    d.press("back")
+    time.sleep(1)
+    check("Back ends moving, still full screen", not d(textMatches="Hold an arrow.*").exists and moves()[0])
+    d.press("back")
+    time.sleep(3)
+    check("Back goes to all the cameras", wait("Manage Cameras"))
+    shot("grid-again")
+    keys("center")
+    time.sleep(5)
     plays = heard().count("plays stream")
     for turn in range(3):
         time.sleep(6)  # the buttons are gone
@@ -261,13 +399,13 @@ def main():
         check(f"small window plays ({turn + 1})", wide is not None and wide[2] - wide[0] < 130, str(wide))
         silent = not any("state:started" in line and "USAGE_MEDIA" in line for line in sh("dumpsys audio").splitlines())
         check(f"small window is silent ({turn + 1})", silent)
-        cameras(); keys("center"); time.sleep(4)
+        all_cameras(); keys("center"); time.sleep(4)
         shot(f"back{turn}")
         good, more = moves()
         check(f"full screen again plays ({turn + 1})", good, more)
     print("   connections while going to and fro:", heard().count("plays stream") - plays, flush=True)
 
-    testcam("-hevc")
+    testcam("-hevc", "-slow", "1500ms")
     time.sleep(14)
     shot("hevc")
     good, more = moves()
@@ -281,6 +419,7 @@ def main():
     sh("am start -a android.settings.SETTINGS")
     time.sleep(10)
     check("leaving the app lets go of the camera", not helpers(), str(len(helpers())))
+    alerts()
     testcam()
     phone_page()
     check("the app never stopped", app_pid() == first, f"{first} {app_pid()}")

@@ -113,9 +113,12 @@ func sound(data []byte) []byte {
 }
 
 type camera struct {
-	main, sub  clip
-	sound      [][]byte
-	full, drop bool
+	main, sub         clip
+	sound             [][]byte
+	slow              time.Duration
+	refuse            int
+	person            time.Duration
+	full, drop, fixed bool
 }
 
 type conn struct {
@@ -174,6 +177,10 @@ func (cam *camera) serve(raw net.Conn) {
 				c.send(1, 0, num, 401, classOffset, nil, nil)
 				continue
 			}
+			if cam.refuse != 0 {
+				c.send(1, 0, num, uint16(cam.refuse), classOffset, nil, nil)
+				continue
+			}
 			c.send(1, 0, num, 200, classOffset, nil, nil)
 		case id == 3 && stream == 0 && cam.full:
 			c.send(3, stream, num, 430, classOffset, nil, nil)
@@ -189,6 +196,29 @@ func (cam *camera) serve(raw net.Conn) {
 			}
 			log.Printf("stops stream %d", stream)
 			c.send(4, stream, num, 200, classOffset, nil, nil)
+		case id == 31:
+			c.send(31, stream, num, 200, classOffset, nil, nil)
+			log.Print("is listened to")
+			if cam.person > 0 {
+				go func() {
+					for _, sees := range []string{"MD", "people", "none"} {
+						time.Sleep(cam.person)
+						status, kind := "MD", "none"
+						if sees != "MD" {
+							kind = sees
+						}
+						if sees == "none" {
+							status = "none"
+						}
+						c.send(33, 0, 0, 200, classOffset, nil, c.lock(`<?xml version="1.0" encoding="UTF-8" ?><body><AlarmEventList version="1.1"><AlarmEvent version="1.1"><channelId>0</channelId><status>`+status+`</status><AItype>`+kind+`</AItype></AlarmEvent></AlarmEventList></body>`))
+					}
+				}()
+			}
+		case id == 18:
+			log.Printf("moves %s", unlock(c, body))
+			c.send(18, stream, num, map[bool]uint16{false: 200, true: 400}[cam.fixed], classOffset, nil, nil)
+		case id == 80:
+			c.send(80, stream, num, 200, classOffset, nil, c.lock(`<?xml version="1.0" encoding="UTF-8" ?><body><VersionInfo version="1.1"><name>Front Door</name><type>E1</type></VersionInfo></body>`))
 		default:
 			c.send(id, stream, num, 200, classOffset, nil, nil)
 		}
@@ -220,6 +250,9 @@ func (cam *camera) play(c *conn, stream byte, num uint16, stop chan struct{}) {
 			data = data[n:]
 		}
 		return nil
+	}
+	if stream == 0 && cam.slow > 0 {
+		time.Sleep(cam.slow)
 	}
 	out(info)
 	tick := time.NewTicker(time.Second / fps)
@@ -254,12 +287,29 @@ func (c *conn) lock(xml string) []byte {
 	return out
 }
 
+// unlock reads the command out of a move.
+func unlock(c *conn, body []byte) string {
+	block, _ := aes.NewCipher(c.key[:])
+	for from := 0; from < len(body); from++ { // the extension comes first, locked apart
+		out := make([]byte, len(body)-from)
+		cipher.NewCFBDecrypter(block, []byte("0123456789abcdef")).XORKeyStream(out, body[from:])
+		if i := bytes.Index(out, []byte("<command>")); i >= 0 && bytes.HasPrefix(out, []byte("<?xml")) {
+			return string(out[i+9 : i+9+bytes.IndexByte(out[i+9:], '<')])
+		}
+	}
+	return "?"
+}
+
 func main() {
 	dir := flag.String("dir", "media", "where the files are")
 	at := flag.String("at", ":9000", "where to listen")
 	cam := &camera{}
 	flag.BoolVar(&cam.full, "full", false, "both high-resolution places are taken")
 	flag.BoolVar(&cam.drop, "drop", false, "hang up after ten seconds")
+	flag.BoolVar(&cam.fixed, "fixed", false, "it can't be moved")
+	flag.DurationVar(&cam.slow, "slow", 0, "how long the high-resolution picture takes to come")
+	flag.DurationVar(&cam.person, "person", 0, "how long after someone listens it sees a person, every time again")
+	flag.IntVar(&cam.refuse, "refuse", 0, "the code it turns the right login away with")
 	hevc := flag.Bool("hevc", false, "main.h265 in place of main.h264")
 	flag.Parse()
 	name := "main.h264"
