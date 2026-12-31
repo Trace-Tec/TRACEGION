@@ -249,7 +249,7 @@ private fun ServicePill(service: StreamingService, logo: String?, selected: Bool
 }
 
 @Composable
-private fun NewTitleTile(title: NewTitle, today: LocalDate, modifier: Modifier, onClick: () -> Unit) {
+private fun NewTitleTile(title: NewTitle, today: LocalDate, dated: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val ground = NuvioTheme.colors.Background
     NuvioTile(onClick, modifier.width(TILE_WIDTH).height(TILE_HEIGHT), shape = RoundedCornerShape(NuvioTheme.radii.md)) {
         Box(Modifier.fillMaxSize()) {

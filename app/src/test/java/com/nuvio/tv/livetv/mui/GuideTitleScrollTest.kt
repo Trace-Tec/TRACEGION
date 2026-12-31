@@ -27,7 +27,10 @@ import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
 import com.nuvio.tv.ui.components.pageBackground
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.livetv.model.LiveTvSettings
+import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.File
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -46,7 +49,7 @@ class GuideTitleScrollTest {
     @get:Rule val compose = createComposeRule()
     private lateinit var view: View
     private var on by mutableStateOf(false)
-    private val vm = mockk<LiveTvViewModel>(relaxed = true)
+    private val vm = mockk<LiveTvViewModel>(relaxed = true) { every { settings } returns MutableStateFlow(LiveTvSettings(showPosters = false)) }
     private val channel = LiveChannel(key = "c", sourceId = "s", sourceName = "TV", name = "ESPNU", tvgId = null, tvgName = null, logo = null, groupId = "g", group = "All", number = 17008, url = "http://localhost/1", catchup = null)
 
     @Composable
