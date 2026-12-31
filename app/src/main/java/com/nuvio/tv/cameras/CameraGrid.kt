@@ -3,6 +3,9 @@ package com.nuvio.tv.cameras
 import android.graphics.Bitmap
 import android.view.KeyEvent
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -106,7 +109,7 @@ internal fun CameraGrid() {
                         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                             line.forEachIndexed { column, camera ->
                                 val index = row * gridColumns(shown.size) + column
-                                key(camera.link) { GridTile(camera, index, Modifier.width(wide).then(if (index == at) Modifier.focusRequester(first) else Modifier)) }
+                                key(camera.link) { GridTile(camera, index, !managing, Modifier.width(wide).then(if (index == at) Modifier.focusRequester(first) else Modifier)) }
                             }
                         }
                     }
@@ -125,19 +128,12 @@ internal fun CameraGrid() {
 }
 
 @Composable
-private fun GridTile(camera: Camera, index: Int, modifier: Modifier) {
-    val context = LocalContext.current.applicationContext
-    val scope = rememberCoroutineScope()
-    val player = remember(camera.link) { CameraPlayer(context, camera, light = true, scope, small = true) }
-    LifecycleStartEffect(player) {
-        // One after the other: six at the same moment is a lot to ask of a small box.
-        player.start(after = index * GRID_STEP_MS)
-        onStopOrDispose { player.stopPlaying() }
-    }
-    DisposableEffect(player) { onDispose { player.release() } }
+private fun GridTile(camera: Camera, index: Int, plays: Boolean, modifier: Modifier) {
     NuvioTile(onClick = { CameraView.open(camera) }, modifier = modifier) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
-            CameraPicture(player)
+            // Not behind the page that adds cameras: six videos leave a small box no time to follow what is typed.
+            if (plays) GridPicture(camera, index)
+            else CameraStills[camera.link]?.let { Image(it.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize(), alpha = 0.5f) }
             Text(
                 camera.name,
                 style = MaterialTheme.typography.titleSmall,
@@ -150,6 +146,20 @@ private fun GridTile(camera: Camera, index: Int, modifier: Modifier) {
             )
         }
     }
+}
+
+@Composable
+private fun BoxScope.GridPicture(camera: Camera, index: Int) {
+    val context = LocalContext.current.applicationContext
+    val scope = rememberCoroutineScope()
+    val player = remember(camera.link) { CameraPlayer(context, camera, light = true, scope, small = true) }
+    LifecycleStartEffect(player) {
+        // One after the other: six at the same moment is a lot to ask of a small box.
+        player.start(after = index * GRID_STEP_MS)
+        onStopOrDispose { player.stopPlaying() }
+    }
+    DisposableEffect(player) { onDispose { player.release() } }
+    CameraPicture(player)
 }
 
 private const val GRID_STEP_MS = 120L
