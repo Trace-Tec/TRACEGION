@@ -301,7 +301,7 @@ internal fun ManageFromPhoneCard(
             .focusRequester(focusRequester)
             .onFocusChanged { isFocused = it.isFocused }
             .semantics { role = Role.Button },
-        shape = RoundedCornerShape(SettingsSecondaryCardRadius),
+        shape = com.nuvio.tv.ui.theme.softShape(SettingsSecondaryCardRadius),
         lift = true
     ) {
         Row(

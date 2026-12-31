@@ -1149,7 +1149,7 @@ private fun SeeAllGridCard(
     label: String? = null,
     modifier: Modifier = Modifier
 ) {
-    val seeAllCardShape = RoundedCornerShape(posterCardStyle.cornerRadius)
+    val seeAllCardShape = com.nuvio.tv.ui.theme.softShape(posterCardStyle.cornerRadius)
     val cardDepthStyle = LocalCardDepthStyle.current
     val globalLandscape = LocalLandscapePosterMode.current
     val effectiveCardHeight = if (globalLandscape) {
@@ -1225,7 +1225,7 @@ private fun GridCollectionFolderCard(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null
 ) {
-    val cardShape = RoundedCornerShape(posterCardStyle.cornerRadius)
+    val cardShape = com.nuvio.tv.ui.theme.softShape(posterCardStyle.cornerRadius)
     val cardDepthStyle = LocalCardDepthStyle.current
     var isFocused by remember { mutableStateOf(false) }
     val activeImageUrl = collectionFolderCardImageUrl(folder, isFocused)

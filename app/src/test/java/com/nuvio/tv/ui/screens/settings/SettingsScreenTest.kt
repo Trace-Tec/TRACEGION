@@ -64,7 +64,7 @@ class SettingsScreenTest {
     private val box = hasContentDescription("Search Settings")
 
     /** Settings with the remote on the rail's search box. */
-    private fun openOnSearch(harness: SettingsScreenHarness = SettingsScreenHarness(), pressesToRail: Int = 4) {
+    private fun openOnSearch(harness: SettingsScreenHarness = SettingsScreenHarness(), pressesToRail: Int = 5) {
         open(SettingsCategory.APPEARANCE, harness)
         press(Key.DirectionUp) // any key: the page Settings was opened at no longer holds focus
         repeat(pressesToRail) { press(Key.DirectionLeft) } // past the swatches into the rail, which lands on the open section

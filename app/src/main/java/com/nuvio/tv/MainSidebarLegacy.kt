@@ -144,12 +144,14 @@ internal fun LegacySidebarScaffold(
     }
 
     val sidebarTokens = NuvioComponents.tokens.sidebar
-    val closedDrawerWidth = if (sidebarCollapsed) NuvioTheme.spacing.none else classicSidebarWidth()
+    // Monolith's slab shows its narrow side to the right of the menu.
+    val slabSide = if (NuvioTheme.skin.monolith) com.nuvio.tv.ui.components.SLAB_SIDE + NuvioTheme.spacing.hairline else NuvioTheme.spacing.none
+    val closedDrawerWidth = if (sidebarCollapsed) NuvioTheme.spacing.none else classicSidebarWidth() + slabSide
     val pill = NuvioTheme.skin.sideMenuPill
     // Against the edge, the closed menu is only as wide as its entries and an even margin, so the icons stand in its middle.
     val itemInset = if (pill) SIDE_PILL_INSET else SIDE_BAR_INSET
-    val openDrawerWidth = if (pill) sidebarTokens.legacyExpandedWidth + SIDE_PILL_MARGIN else sidebarTokens.itemWidth + itemInset * 2
-    val openDrawerItemWidth = if (pill) openDrawerWidth - SIDE_PILL_MARGIN - itemInset * 2 else sidebarTokens.itemWidth
+    val openDrawerWidth = if (pill) sidebarTokens.legacyExpandedWidth + SIDE_PILL_MARGIN + slabSide else sidebarTokens.itemWidth + itemInset * 2
+    val openDrawerItemWidth = if (pill) openDrawerWidth - SIDE_PILL_MARGIN - slabSide - itemInset * 2 else sidebarTokens.itemWidth
 
     val focusManager = LocalFocusManager.current
     val isRtl = isRtlLayout()
@@ -273,7 +275,7 @@ internal fun LegacySidebarScaffold(
                             // One long pill, darker while it is open over the page.
                             else Modifier
                                 .padding(vertical = SIDE_PILL_MARGIN)
-                                .padding(start = SIDE_PILL_MARGIN)
+                                .padding(start = SIDE_PILL_MARGIN, end = slabSide.coerceAtMost((drawerWidth - SIDE_PILL_MARGIN).coerceAtLeast(NuvioTheme.spacing.none)))
                                 .then(
                                     if (drawerWidth <= SIDE_PILL_MARGIN) Modifier
                                     else if (NuvioTheme.skin.monolith) Modifier.monolithSlab(NuvioTheme.shapes.sidebar, open = drawerValue == DrawerValue.Open)

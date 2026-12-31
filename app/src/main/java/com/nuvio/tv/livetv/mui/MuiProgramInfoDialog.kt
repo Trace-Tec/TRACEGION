@@ -51,7 +51,7 @@ import kotlinx.coroutines.delay
 /** A small coloured tag (LIVE, CATCH-UP). */
 @Composable
 private fun InfoTag(text: String, fg: Color, bg: Color) {
-    Box(Modifier.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 11.dp, vertical = 4.dp)) {
+    Box(Modifier.clip(com.nuvio.tv.ui.theme.pillShape()).background(bg).padding(horizontal = 11.dp, vertical = 4.dp)) {
         MuiText(text, size = 12, weight = FontWeight.Black, color = fg)
     }
 }

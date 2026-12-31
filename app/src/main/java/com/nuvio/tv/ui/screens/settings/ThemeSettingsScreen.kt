@@ -482,7 +482,7 @@ private fun ThemeSwatchChip(
                     isFocused = nowFocused
                 }
             },
-        shape = RoundedCornerShape(SettingsSecondaryCardRadius),
+        shape = com.nuvio.tv.ui.theme.softShape(SettingsSecondaryCardRadius),
         fill = NuvioTheme.colors.Inset,
         focusFill = skinFocusFill(NuvioTheme.colors.Inset) // theme-check: ok: Classic gains the ring only
     ) {

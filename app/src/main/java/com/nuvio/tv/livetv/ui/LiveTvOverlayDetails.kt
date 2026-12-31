@@ -134,7 +134,7 @@ internal fun ModernDetailsCard(
                 buttons.forEachIndexed { i, label ->
                     val on = i == focusedButton
                     val iconOnly = compact && !on
-                    val shape = RoundedCornerShape(50)
+                    val shape = com.nuvio.tv.ui.theme.pillShape()
                     val icon = when (label) {
                         labelWatch -> androidx.compose.material.icons.Icons.Filled.PlayArrow
                         labelRecord -> androidx.compose.material.icons.Icons.Filled.FiberManualRecord

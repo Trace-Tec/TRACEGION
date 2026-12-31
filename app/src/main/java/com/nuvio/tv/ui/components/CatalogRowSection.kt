@@ -152,7 +152,7 @@ fun CatalogRowSection(
         }
     }
 
-    val seeAllCardShape = RoundedCornerShape(posterCardStyle.cornerRadius)
+    val seeAllCardShape = com.nuvio.tv.ui.theme.softShape(posterCardStyle.cornerRadius)
     val internalRowFocusRequester = remember { FocusRequester() }
     val resolvedRowFocusRequester = rowFocusRequester ?: internalRowFocusRequester
     val itemFocusRequestersByKey = remember { mutableMapOf<String, FocusRequester>() }

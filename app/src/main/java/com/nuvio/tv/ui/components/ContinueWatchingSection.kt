@@ -476,12 +476,12 @@ fun ContinueWatchingCard(
     val textBelowArtwork = isPosterStyle
 
     // Follow the user's poster corner radius so these cards match the catalog rows.
-    val cwCardShape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
+    val cwCardShape = com.nuvio.tv.ui.theme.softShape(cornerRadius)
     val cwClipShape = remember(cornerRadius, textBelowArtwork) {
         if (textBelowArtwork) {
-            RoundedCornerShape(cornerRadius)
+            com.nuvio.tv.ui.theme.softShape(cornerRadius)
         } else {
-            RoundedCornerShape(topStart = cornerRadius, topEnd = cornerRadius)
+            com.nuvio.tv.ui.theme.softCorner(cornerRadius).let { RoundedCornerShape(topStart = it, topEnd = it) }
         }
     }
     var longPressTriggered by remember { mutableStateOf(false) }

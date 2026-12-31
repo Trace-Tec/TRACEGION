@@ -654,7 +654,7 @@ internal fun MuiTitleRow(
                 }
                 if (watched) {
                     Box(
-                        Modifier.align(Alignment.TopEnd).padding(5.dp).clip(RoundedCornerShape(50))
+                        Modifier.align(Alignment.TopEnd).padding(5.dp).clip(com.nuvio.tv.ui.theme.pillShape())
                             .background(Mui.accent).padding(horizontal = 6.dp, vertical = 1.dp),
                     ) { MuiText("✓", size = 11, color = Mui.onAccent, strong = true) }
                 }

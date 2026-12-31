@@ -649,7 +649,7 @@ private fun TabbedGridContent(
                     item(
                         key = "loading_more"
                     ) {
-                        val cardShape = RoundedCornerShape(posterCardStyle.cornerRadius)
+                        val cardShape = com.nuvio.tv.ui.theme.softShape(posterCardStyle.cornerRadius)
                         val cardDepthStyle = LocalCardDepthStyle.current
                         val globalLandscape = LocalLandscapePosterMode.current
                         val loadingCardHeight = if (globalLandscape) {

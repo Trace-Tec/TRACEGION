@@ -102,7 +102,7 @@ private fun Modifier.muiCursor(on: Boolean, shape: androidx.compose.ui.graphics.
 /** Edit order: a round icon that shows its name only while highlighted, like the other round buttons. */
 @Composable
 private fun MuiBackupEditPill(focused: Boolean) {
-    val shape = RoundedCornerShape(50)
+    val shape = com.nuvio.tv.ui.theme.pillShape()
     Row(
         Modifier.height(34.dp).muiCursor(focused, shape, Mui.Raised).padding(horizontal = if (focused) 12.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,

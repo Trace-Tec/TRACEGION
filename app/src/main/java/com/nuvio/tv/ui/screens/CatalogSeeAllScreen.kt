@@ -327,7 +327,7 @@ fun CatalogSeeAllScreen(
                     if (catalogRow.isLoading) {
                         item(key = "loading_more") {
                             val cardShape = remember(posterCardStyle.cornerRadius) {
-                                androidx.compose.foundation.shape.RoundedCornerShape(posterCardStyle.cornerRadius)
+                                com.nuvio.tv.ui.theme.softShape(posterCardStyle.cornerRadius)
                             }
                             val cardDepthStyle = com.nuvio.tv.ui.components.LocalCardDepthStyle.current
                             val globalLandscape = com.nuvio.tv.ui.components.LocalLandscapePosterMode.current

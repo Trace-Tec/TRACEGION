@@ -484,7 +484,7 @@ private fun GroupItem(
     val modern = ModernLook.on
     // Modern Interface: a pill; the group on screen is a plain grey (no outline), the focused one
     // uses the theme's focus look.
-    val shape = if (modern) RoundedCornerShape(50) else RoundedCornerShape(liveCorner())
+    val shape = if (modern) com.nuvio.tv.ui.theme.pillShape() else RoundedCornerShape(liveCorner())
     // Tiles like the channel rows; the group on screen is tinted, with a thin accent outline.
     val colors = if (modern) com.nuvio.tv.livetv.modern.modernRowColors(focused, selected) else liveCellColors(
         focused = focused,

@@ -66,7 +66,7 @@ internal fun Modifier.youTubeTabCarried(
     if (move.carrying != tab.name) return this
     val context = LocalContext.current
     return this
-        .border(NuvioStrokes.tokens.heavy, NuvioTheme.colors.Secondary, RoundedCornerShape(percent = 50))
+        .border(NuvioStrokes.tokens.heavy, NuvioTheme.colors.Secondary, com.nuvio.tv.ui.theme.pillShape())
         .appMoveKeys(move) { step -> moveTabInStrip(context, tab, step, showing)?.let(onMoved) }
 }
 

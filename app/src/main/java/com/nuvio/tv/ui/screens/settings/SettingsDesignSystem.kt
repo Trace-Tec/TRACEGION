@@ -129,7 +129,7 @@ internal fun settingsGroupShape(): RoundedCornerShape =
     if (isFlatSettingsStyle()) {
         SettingsHorizonGroupShape
     } else {
-        RoundedCornerShape(SettingsSecondaryCardRadius)
+        com.nuvio.tv.ui.theme.softShape(SettingsSecondaryCardRadius)
     }
 
 /**
@@ -178,7 +178,7 @@ internal fun settingsRowShape(): RoundedCornerShape = when (NuvioTheme.settingsU
     // On a phone the rows are several lines tall, and a pill's ends cut into the text.
     SettingsUiStyle.CLASSIC -> when {
         NuvioTheme.skin.softRows -> SettingsHorizonGroupShape
-        com.nuvio.tv.mobile.MobileMode.phoneDevice -> RoundedCornerShape(SettingsSecondaryCardRadius)
+        com.nuvio.tv.mobile.MobileMode.phoneDevice -> com.nuvio.tv.ui.theme.softShape(SettingsSecondaryCardRadius)
         else -> RoundedCornerShape(SettingsPillRadius)
     }
     SettingsUiStyle.ZEN -> SettingsZenRowShape
@@ -188,7 +188,7 @@ internal fun settingsRowShape(): RoundedCornerShape = when (NuvioTheme.settingsU
 @Composable
 @androidx.compose.runtime.ReadOnlyComposable
 internal fun settingsTallRowShape(): RoundedCornerShape =
-    if (isFlatSettingsStyle()) settingsRowShape() else RoundedCornerShape(SettingsSecondaryCardRadius)
+    if (isFlatSettingsStyle()) settingsRowShape() else com.nuvio.tv.ui.theme.softShape(SettingsSecondaryCardRadius)
 
 @Composable
 internal fun settingsRowColors(): CardColors = if (settingsRowsAreSoft()) {
@@ -292,7 +292,7 @@ internal fun SettingsWorkspaceSurface(
     } else {
         Box(
             modifier = modifier
-                .skinPanel(RoundedCornerShape(SettingsContainerRadius), kind = SkinPanelKind.IN_PAGE)
+                .skinPanel(com.nuvio.tv.ui.theme.softShape(SettingsContainerRadius), kind = SkinPanelKind.IN_PAGE)
                 .padding(20.dp),
             content = content
         )

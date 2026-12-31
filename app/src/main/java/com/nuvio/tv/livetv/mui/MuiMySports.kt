@@ -221,7 +221,7 @@ private fun SpotlightCard(
 
 @Composable
 internal fun SpotlightChip(text: String) {
-    MuiText(text, size = 13, strong = true, modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x80000000)).padding(horizontal = 10.dp, vertical = 4.dp))
+    MuiText(text, size = 13, strong = true, modifier = Modifier.clip(com.nuvio.tv.ui.theme.pillShape()).background(Color(0x80000000)).padding(horizontal = 10.dp, vertical = 4.dp))
 }
 
 @Composable
@@ -288,7 +288,7 @@ internal fun MuiMyNowPlaying(
         Box(room) {
             MuiSportsVideo(vm, Modifier.fillMaxSize())
             if (channelName != null) Row(
-                Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(50)).background(Color(0x9E000000)).padding(horizontal = 10.dp, vertical = 4.dp),
+                Modifier.align(Alignment.TopStart).padding(10.dp).clip(com.nuvio.tv.ui.theme.pillShape()).background(Color(0x9E000000)).padding(horizontal = 10.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(8.dp).clip(RoundedCornerShape(50)).background(Mui.Live))

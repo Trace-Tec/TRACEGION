@@ -114,8 +114,8 @@ fun InstalledAppCard(
     // The tile shape setting. Banners keep the original tile; pills are a capsule as wide as a banner; the
     // other shapes are as tall as the banner.
     val cardShape: androidx.compose.ui.graphics.Shape = when (tileShape) {
-        com.nuvio.tv.core.apps.AppTileShape.BANNER -> RoundedCornerShape(cornerRadius)
-        com.nuvio.tv.core.apps.AppTileShape.ROUNDED_SQUARE -> RoundedCornerShape(maxOf(cornerRadius, 20.dp))
+        com.nuvio.tv.core.apps.AppTileShape.BANNER -> com.nuvio.tv.ui.theme.softShape(cornerRadius)
+        com.nuvio.tv.core.apps.AppTileShape.ROUNDED_SQUARE -> com.nuvio.tv.ui.theme.softShape(maxOf(cornerRadius, 20.dp))
         com.nuvio.tv.core.apps.AppTileShape.CIRCLE -> CircleShape
         com.nuvio.tv.core.apps.AppTileShape.SQUARE -> androidx.compose.ui.graphics.RectangleShape
         com.nuvio.tv.core.apps.AppTileShape.PILL -> RoundedCornerShape(50)

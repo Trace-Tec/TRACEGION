@@ -1113,7 +1113,7 @@ shared helpers: `docs/HELPERS.md`.
 
 ## tv/ui/theme
 
-- `MonolithPaint.kt`: MonolithPaint, SpaceBrush, softCorner(), softShape()
+- `MonolithPaint.kt`: MonolithPaint, SpaceBrush, softCorner(), softShape(), pillShape()
 - `MyThemes.kt`: MyTheme, MyThemes
 - `NuvioButtonColors.kt`: NuvioButtonColors
 - `NuvioSkin.kt`: SkinPanel, SkinNavEntry, SkinPageColors, SkinParts, NuvioSkin, SkinFont, SkinPaletteSpec, SkinPanelSpec, SkinNavSpec, SkinPagesSpec, +3

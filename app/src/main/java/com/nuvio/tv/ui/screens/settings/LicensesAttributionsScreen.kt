@@ -164,7 +164,7 @@ private fun LicensesAttributionsDetailsPanel(
 
     Column(
         modifier = modifier
-            .skinPanel(RoundedCornerShape(SettingsSecondaryCardRadius), NuvioTheme.colors.BackgroundElevated.copy(alpha = 0.35f), NuvioTheme.colors.Border.faded(0.5f), kind = SkinPanelKind.IN_PAGE)
+            .skinPanel(com.nuvio.tv.ui.theme.softShape(SettingsSecondaryCardRadius), NuvioTheme.colors.BackgroundElevated.copy(alpha = 0.35f), NuvioTheme.colors.Border.faded(0.5f), kind = SkinPanelKind.IN_PAGE)
             .padding(20.dp)
     ) {
         Box(
@@ -257,7 +257,7 @@ private fun AttributionDetailRow(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 76.dp),
-        shape = RoundedCornerShape(SettingsSecondaryCardRadius),
+        shape = com.nuvio.tv.ui.theme.softShape(SettingsSecondaryCardRadius),
         fill = NuvioTheme.colors.Inset,
         focusFill = skinFocusFill(NuvioTheme.colors.Inset) // theme-check: ok: Classic gains the ring only
     ) {

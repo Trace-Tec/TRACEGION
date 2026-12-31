@@ -186,7 +186,7 @@ fun CalendarNextLine(meta: Meta, onFocused: () -> Unit = {}) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .padding(bottom = 10.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(com.nuvio.tv.ui.theme.pillShape())
             .background(CalendarLook.Shade.copy(alpha = 0.62f))
             .padding(start = 6.dp, end = 14.dp, top = 5.dp, bottom = 5.dp)
     ) {

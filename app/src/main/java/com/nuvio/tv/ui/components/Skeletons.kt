@@ -437,7 +437,7 @@ fun SkeletonBar(
         modifier = Modifier
             .width(width)
             .height(height)
-            .clip(RoundedCornerShape(cornerRadius))
+            .clip(com.nuvio.tv.ui.theme.softShape(cornerRadius))
             .background(brush)
     )
 }
@@ -453,7 +453,7 @@ fun SkeletonBar(
         modifier = Modifier
             .fillMaxWidth(width)
             .height(height)
-            .clip(RoundedCornerShape(cornerRadius))
+            .clip(com.nuvio.tv.ui.theme.softShape(cornerRadius))
             .background(brush)
     )
 }
@@ -523,7 +523,7 @@ private fun ShimmerBar(
         modifier = Modifier
             .width(width)
             .height(height)
-            .clip(RoundedCornerShape(cornerRadius))
+            .clip(com.nuvio.tv.ui.theme.softShape(cornerRadius))
             .shimmerBackground(shimmer)
     )
 }
@@ -539,7 +539,7 @@ private fun ShimmerBar(
         modifier = Modifier
             .fillMaxWidth(width)
             .height(height)
-            .clip(RoundedCornerShape(cornerRadius))
+            .clip(com.nuvio.tv.ui.theme.softShape(cornerRadius))
             .shimmerBackground(shimmer)
     )
 }

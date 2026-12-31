@@ -213,12 +213,12 @@ private fun CopyChips(channels: List<LiveChannel>) {
     ) {
         channels.take(3).forEach { c ->
             androidx.compose.foundation.layout.Box(
-                Modifier.skinCard(RoundedCornerShape(50), Mui.Raised).padding(horizontal = 14.dp, vertical = 7.dp)
+                Modifier.skinCard(com.nuvio.tv.ui.theme.pillShape(), Mui.Raised).padding(horizontal = 14.dp, vertical = 7.dp)
             ) { MuiText(c.name, size = 14, weight = FontWeight.SemiBold, maxLines = 1) }
         }
         if (channels.size > 3) {
             androidx.compose.foundation.layout.Box(
-                Modifier.skinCard(RoundedCornerShape(50), Mui.Raised).padding(horizontal = 14.dp, vertical = 7.dp)
+                Modifier.skinCard(com.nuvio.tv.ui.theme.pillShape(), Mui.Raised).padding(horizontal = 14.dp, vertical = 7.dp)
             ) { MuiText("+${channels.size - 3}", size = 14, weight = FontWeight.SemiBold, color = Mui.Dim) }
         }
     }

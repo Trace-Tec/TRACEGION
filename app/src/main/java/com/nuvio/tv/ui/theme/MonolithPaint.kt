@@ -79,7 +79,10 @@ internal object SpaceBrush : androidx.compose.ui.graphics.ShaderBrush() {
 }
 
 /** A corner typed into a page, [corner] in the older themes: Monolith cuts everything square, with only the edge taken off. */
-fun softCorner(corner: Dp): Dp = if (NuvioRadii.square) minOf(corner * 0.4f, 6.dp) else corner
+fun softCorner(corner: Dp): Dp = if (NuvioRadii.square) minOf(corner, 6.dp) else corner
 
 /** [RoundedCornerShape] with [softCorner]: use it for every corner typed into a page. */
 fun softShape(corner: Dp): RoundedCornerShape = RoundedCornerShape(softCorner(corner))
+
+/** A label or button with round ends; Monolith cuts those square too. Dots and pictures of people stay round. */
+fun pillShape(): RoundedCornerShape = if (NuvioRadii.square) RoundedCornerShape(4.dp) else RoundedCornerShape(percent = 50)

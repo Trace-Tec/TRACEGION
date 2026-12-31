@@ -115,7 +115,7 @@ private fun Sample(modifier: Modifier) = Column(
     Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)) {
         for (lit in listOf(false, true)) Box(
             Modifier.weight(1f).height(tile.width * 0.75f)
-                .nuvioTileLook(lit, RoundedCornerShape(tile.cornerRadius), NuvioTheme.colors.BackgroundCard)
+                .nuvioTileLook(lit, com.nuvio.tv.ui.theme.softShape(tile.cornerRadius), NuvioTheme.colors.BackgroundCard)
         ) {
             Text(stringResource(R.string.my_themes_web_card), Modifier.padding(NuvioTheme.spacing.md), color = NuvioTheme.colors.TextPrimary, style = MaterialTheme.typography.bodyMedium)
         }

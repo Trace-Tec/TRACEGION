@@ -159,7 +159,7 @@ internal fun GuideFilteredTag(filters: GuideChannelFilters, coverage: GuideFilte
     val color = com.nuvio.tv.ui.theme.NuvioTheme.colors.FocusRing
     androidx.compose.foundation.layout.Row(
         modifier = modifier
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
+            .clip(com.nuvio.tv.ui.theme.pillShape())
             .background(com.nuvio.tv.ui.theme.NuvioTheme.colors.FocusBackground)
             .padding(horizontal = 8.dp, vertical = 2.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically

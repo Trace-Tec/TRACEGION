@@ -1888,7 +1888,7 @@ private fun GuideInfoPanel(
         ) {
             if (playing != null && !small) {
                 Box(
-                    Modifier.align(Alignment.BottomStart).padding(10.dp).clip(RoundedCornerShape(50)).background(Color(0x99000000))
+                    Modifier.align(Alignment.BottomStart).padding(10.dp).clip(com.nuvio.tv.ui.theme.pillShape()).background(Color(0x99000000))
                         .padding(horizontal = 9.dp, vertical = 3.dp)
                 ) {
                     MuiText("${playing.number} ${playing.name} · " + stringResource(R.string.mpb_playing), size = 12, weight = FontWeight.SemiBold)

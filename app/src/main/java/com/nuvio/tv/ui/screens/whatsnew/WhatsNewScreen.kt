@@ -226,7 +226,7 @@ private fun ServiceTabs(selected: StreamingService, logos: Map<StreamingService,
 private fun ServicePill(service: StreamingService, logo: String?, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
     var broken by remember(logo) { mutableStateOf(false) }
     val name = service.label
-    val shape = RoundedCornerShape(percent = 50)
+    val shape = com.nuvio.tv.ui.theme.pillShape()
     // The picked one: a ring, and a little room between it and the colour.
     val picked = if (selected) Modifier.border(PICKED_RING, NuvioTheme.colors.FocusRing, shape).padding(NuvioTheme.spacing.xs + NuvioTheme.spacing.xxs) else Modifier
     NuvioTile(

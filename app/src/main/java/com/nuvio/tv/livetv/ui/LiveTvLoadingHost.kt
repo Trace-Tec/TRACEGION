@@ -217,7 +217,7 @@ fun LiveTvLoadingHost(navController: NavController) {
                     notice?.text.orEmpty(),
                     modifier = Modifier
                         .padding(bottom = 64.dp, start = 48.dp, end = 48.dp)
-                        .skinPanel(RoundedCornerShape(50), fill = com.nuvio.tv.livetv.mui.Mui.Raised, border = null, kind = SkinPanelKind.OVER_VIDEO)
+                        .skinPanel(com.nuvio.tv.ui.theme.pillShape(), fill = com.nuvio.tv.livetv.mui.Mui.Raised, border = null, kind = SkinPanelKind.OVER_VIDEO)
                         .padding(horizontal = 22.dp, vertical = 12.dp),
                     size = 16,
                     maxLines = 3
@@ -228,8 +228,8 @@ fun LiveTvLoadingHost(navController: NavController) {
             Row(
                 modifier = Modifier
                     .padding(end = 28.dp, bottom = 22.dp)
-                    .background(Color(0xFF1B2230), RoundedCornerShape(50))
-                    .border(0.dp, NuvioTheme.colors.Border, RoundedCornerShape(50))
+                    .background(Color(0xFF1B2230), com.nuvio.tv.ui.theme.pillShape())
+                    .border(0.dp, NuvioTheme.colors.Border, com.nuvio.tv.ui.theme.pillShape())
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

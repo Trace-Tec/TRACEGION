@@ -262,12 +262,12 @@ private fun AfrCapabilityWarningCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(SettingsSecondaryCardRadius))
+            .clip(com.nuvio.tv.ui.theme.softShape(SettingsSecondaryCardRadius))
             .background(NuvioTheme.colors.BackgroundCard)
             .border(
                 width = NuvioTheme.spacing.hairline,
                 color = warningTone.copy(alpha = 0.55f),
-                shape = RoundedCornerShape(SettingsSecondaryCardRadius)
+                shape = com.nuvio.tv.ui.theme.softShape(SettingsSecondaryCardRadius)
             )
             .padding(14.dp)
     ) {

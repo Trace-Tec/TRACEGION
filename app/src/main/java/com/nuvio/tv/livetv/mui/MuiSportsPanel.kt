@@ -154,7 +154,7 @@ private fun ColumnScope.PanelHighlight(
 @Composable
 private fun PlayingChip(name: String, modifier: Modifier) {
     Row(
-        modifier.clip(RoundedCornerShape(50)).background(Color(0x9E000000)).padding(horizontal = 10.dp, vertical = 4.dp),
+        modifier.clip(com.nuvio.tv.ui.theme.pillShape()).background(Color(0x9E000000)).padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(7.dp).clip(RoundedCornerShape(50)).background(Mui.Live))

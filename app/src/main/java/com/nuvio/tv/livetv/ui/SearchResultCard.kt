@@ -99,7 +99,7 @@ internal fun SearchResultCard(
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
-    val shape = remember(posterCardStyle.cornerRadius) { RoundedCornerShape(posterCardStyle.cornerRadius) }
+    val shape = com.nuvio.tv.ui.theme.softShape(posterCardStyle.cornerRadius)
     val depth = LocalCardDepthStyle.current
     val spoken = (listOf(title) + lines).joinToString(", ")
     val pictured = !poster.isNullOrBlank() || !logo.isNullOrBlank()
@@ -188,7 +188,7 @@ internal fun SearchResultWideCard(
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
-    val shape = remember(posterCardStyle.cornerRadius) { RoundedCornerShape(posterCardStyle.cornerRadius) }
+    val shape = com.nuvio.tv.ui.theme.softShape(posterCardStyle.cornerRadius)
     val depth = LocalCardDepthStyle.current
     NuvioTile(
         onClick = onClick,
@@ -263,7 +263,7 @@ internal fun SearchResultListRow(
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
-    val shape = remember(posterCardStyle.cornerRadius) { RoundedCornerShape(posterCardStyle.cornerRadius) }
+    val shape = com.nuvio.tv.ui.theme.softShape(posterCardStyle.cornerRadius)
     val depth = LocalCardDepthStyle.current
     NuvioTile(
         onClick = onClick,

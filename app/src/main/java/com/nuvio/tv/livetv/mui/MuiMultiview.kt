@@ -109,7 +109,7 @@ internal fun MuiMiniPill(
 /** The top bar's layout button: a picture of the layout, its name and an arrow. */
 @Composable
 internal fun MuiLayoutPill(label: String, modifier: Modifier = Modifier, icon: @Composable () -> Unit, onClick: () -> Unit) {
-    MuiFocusBox(modifier = modifier, shape = RoundedCornerShape(50), scale = 1f, onClick = onClick) { _ ->
+    MuiFocusBox(modifier = modifier, shape = com.nuvio.tv.ui.theme.pillShape(), scale = 1f, onClick = onClick) { _ ->
         Row(
             Modifier.height(muiButtonHeight(small = true)).muiButton(focused = false, selected = false, off = Mui.Card).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,

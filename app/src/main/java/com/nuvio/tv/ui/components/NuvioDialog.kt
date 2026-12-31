@@ -68,7 +68,7 @@ fun NuvioDialog(
 ) = AppColors {
     var isReady by remember { mutableStateOf(!suppressFirstKeyUp) }
     val maxDialogHeight = (LocalConfiguration.current.screenHeightDp.dp - NuvioTheme.spacing.xxxl).coerceAtLeast(320.dp)
-    val containerShape = RoundedCornerShape(containerCornerRadius)
+    val containerShape = com.nuvio.tv.ui.theme.softShape(containerCornerRadius)
     val barShown = rememberStatusBarShown()
     Dialog(
         onDismissRequest = onDismiss,

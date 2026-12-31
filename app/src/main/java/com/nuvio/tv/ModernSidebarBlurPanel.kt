@@ -1,5 +1,7 @@
 package com.nuvio.tv
 
+import com.nuvio.tv.ui.components.skinPlate
+import com.nuvio.tv.ui.components.monolithSlab
 import com.nuvio.tv.mobile.mobileTap
 
 import androidx.compose.animation.animateColorAsState
@@ -140,7 +142,8 @@ internal fun ModernSidebarBlurPanel(
                 transformOrigin = TransformOrigin(0f, 0f)
             }
             .then(
-                if (NuvioTheme.skin.panel != null) Modifier.skinPanel(panelShape)
+                if (NuvioTheme.skin.monolith) Modifier.monolithSlab(panelShape, open = true)
+                else if (NuvioTheme.skin.panel != null) Modifier.skinPanel(panelShape)
                 else Modifier
                     .clip(panelShape)
                     .then(expandedPanelBlurModifier)
@@ -302,7 +305,7 @@ private fun SidebarNavigationItem(
         else -> colors.text.onOverlay
     })
     val itemScale = animateFloatAsState(
-        targetValue = if (isFocused) 1.1f else 1f,
+        targetValue = if (isFocused && !NuvioTheme.skin.monolith) 1.1f else 1f,
         animationSpec = tween(durationMillis = NuvioMotion.tokens.durations.fast, easing = NuvioMotion.tokens.easings.standard),
         label = "sidebarItemScale"
     )
@@ -320,7 +323,8 @@ private fun SidebarNavigationItem(
                 isFocused = it.hasFocus
                 onFocusChanged(it.hasFocus)
             }
-            .focusProperties { canFocus = focusEnabled },
+            .focusProperties { canFocus = focusEnabled }
+            .skinPlate(isFocused, shape),
         colors = CardDefaults.colors(
             containerColor = Color.Transparent,
             focusedContainerColor = Color.Transparent,

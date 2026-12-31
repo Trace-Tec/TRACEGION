@@ -546,7 +546,7 @@ private fun MixCard(
     bare: Boolean = false,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val shape = remember(corner) { RoundedCornerShape(corner) }
+    val shape = com.nuvio.tv.ui.theme.softShape(corner)
     NuvioTile(
         onClick = onClick,
         shape = shape,

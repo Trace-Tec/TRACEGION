@@ -118,7 +118,7 @@ fun Modifier.nuvioTileLook(
 fun NuvioTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(NuvioComponents.tokens.posterCard.cornerRadius),
+    shape: Shape = com.nuvio.tv.ui.theme.softShape(NuvioComponents.tokens.posterCard.cornerRadius),
     onLongClick: (() -> Unit)? = null,
     fill: Color = NuvioTheme.colors.BackgroundCard,
     /** The tile's own glow (a collection's, in its cover's colour) in place of the theme's. */

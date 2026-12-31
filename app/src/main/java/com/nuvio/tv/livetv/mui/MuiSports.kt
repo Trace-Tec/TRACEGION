@@ -984,7 +984,7 @@ private fun LastResultPill(ev: SportsEvent, hideScores: Boolean) {
     val text = if (hideScores || a.score == null || h.score == null) "${a.team.abbr} – ${h.team.abbr}"
         else "${a.team.abbr} ${a.score} – ${h.score} ${h.team.abbr}"
     Row(
-        Modifier.padding(start = 14.dp).skinCard(RoundedCornerShape(50), Mui.Raised).padding(start = 6.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+        Modifier.padding(start = 14.dp).skinCard(com.nuvio.tv.ui.theme.pillShape(), Mui.Raised).padding(start = 6.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = Mui.Dim, modifier = Modifier.size(16.dp))
@@ -1809,10 +1809,10 @@ internal fun MuiMatchCard(
                     Box(Modifier.fillMaxWidth().height(46.dp).align(Alignment.TopCenter).background(Brush.verticalGradient(listOf(Color(0xB3000000), Color.Transparent))))
                 }
                 if (playing) MuiText(stringResource(R.string.iptv_sports_playing_badge), size = 12, weight = FontWeight.Black, color = Mui.onAccent, maxLines = 1,
-                    modifier = Modifier.align(Alignment.TopStart).padding(ch * 0.07f).clip(RoundedCornerShape(50)).background(Mui.accent).padding(horizontal = 8.dp, vertical = 2.dp))
+                    modifier = Modifier.align(Alignment.TopStart).padding(ch * 0.07f).clip(com.nuvio.tv.ui.theme.pillShape()).background(Mui.accent).padding(horizontal = 8.dp, vertical = 2.dp))
                 else if (ev.state == GameState.LIVE) MuiLiveTag(Modifier.align(Alignment.TopStart).padding(ch * 0.07f), pill = true)
                 else if (badge != null) MuiText(badge, size = 12, weight = FontWeight.Bold, color = Color.White, maxLines = 1,
-                    modifier = Modifier.align(Alignment.TopStart).padding(ch * 0.07f).clip(RoundedCornerShape(50)).background(Color(0xAD000000)).padding(horizontal = 8.dp, vertical = 2.dp))
+                    modifier = Modifier.align(Alignment.TopStart).padding(ch * 0.07f).clip(com.nuvio.tv.ui.theme.pillShape()).background(Color(0xAD000000)).padding(horizontal = 8.dp, vertical = 2.dp))
                 if (reminded) Icon(Icons.Filled.NotificationsActive, null, tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(ch * 0.07f).size(ch * 0.14f))
                 if (league != null && imagesReady) GameLeagueBadge(league, rowArtwork.badges, ch, fullArt)
                 if (showImage || (crests && !imagesReady)) Unit

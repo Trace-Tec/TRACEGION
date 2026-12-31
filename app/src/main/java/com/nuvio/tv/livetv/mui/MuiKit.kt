@@ -1100,7 +1100,7 @@ private fun logoInitials(name: String): String {
 internal fun MuiLiveTag(modifier: Modifier = Modifier, text: String = "LIVE", dot: Boolean = false, solid: Boolean = false, pill: Boolean = false) {
     if (pill) {
         // The match card's tag (the design spec): a small pill, black at 68%, red text, top left.
-        Box(modifier.clip(RoundedCornerShape(50)).background(Color(0xAD000000)).padding(horizontal = 9.dp, vertical = 2.dp)) {
+        Box(modifier.clip(com.nuvio.tv.ui.theme.pillShape()).background(Color(0xAD000000)).padding(horizontal = 9.dp, vertical = 2.dp)) {
             MuiText(text, size = 12, weight = FontWeight.Black, color = Color(0xFFE0262D))
         }
         return

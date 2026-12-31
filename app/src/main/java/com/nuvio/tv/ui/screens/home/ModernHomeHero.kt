@@ -948,7 +948,7 @@ private fun HeroMetaDivider(
     Box(
         modifier = Modifier
             .size((NuvioTheme.spacing.xs * scale).coerceAtLeast(NuvioTheme.spacing.xxs))
-            .clip(RoundedCornerShape(percent = 50))
+            .clip(com.nuvio.tv.ui.theme.pillShape())
             .graphicsLayer { alpha = if (visible) 1f else 0f }
             .background(NuvioTheme.colors.TextTertiary.copy(alpha = 0.78f))
     )

@@ -470,7 +470,7 @@ private fun HeroCarouselMetaDivider() {
     Box(
         modifier = Modifier
             .size(NuvioTheme.spacing.xs.coerceAtLeast(NuvioTheme.spacing.xxs))
-            .clip(RoundedCornerShape(percent = 50))
+            .clip(com.nuvio.tv.ui.theme.pillShape())
             .background(NuvioTheme.colors.TextTertiary.copy(alpha = 0.78f))
     )
 }

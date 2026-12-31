@@ -110,11 +110,11 @@ internal fun RepositoryCard(
                 scaleX = cardScale
                 scaleY = cardScale
             }
-            .skinCard(RoundedCornerShape(SettingsSecondaryCardRadius), NuvioTheme.colors.BackgroundCard)
+            .skinCard(com.nuvio.tv.ui.theme.softShape(SettingsSecondaryCardRadius), NuvioTheme.colors.BackgroundCard)
             .border(
                 width = if (isCardFocused) NuvioTheme.spacing.xxs else NuvioTheme.spacing.none,
                 color = cardBorderColor,
-                shape = RoundedCornerShape(SettingsSecondaryCardRadius)
+                shape = com.nuvio.tv.ui.theme.softShape(SettingsSecondaryCardRadius)
             )
     ) {
         Row(
@@ -244,11 +244,11 @@ internal fun ScraperCard(
                 scaleX = cardScale
                 scaleY = cardScale
             }
-            .skinCard(RoundedCornerShape(SettingsSecondaryCardRadius), NuvioTheme.colors.BackgroundCard)
+            .skinCard(com.nuvio.tv.ui.theme.softShape(SettingsSecondaryCardRadius), NuvioTheme.colors.BackgroundCard)
             .border(
                 width = if (isCardFocused) NuvioTheme.spacing.xxs else NuvioTheme.spacing.none,
                 color = cardBorderColor,
-                shape = RoundedCornerShape(SettingsSecondaryCardRadius)
+                shape = com.nuvio.tv.ui.theme.softShape(SettingsSecondaryCardRadius)
             )
     ) {
         Column(

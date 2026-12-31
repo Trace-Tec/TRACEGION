@@ -105,7 +105,7 @@ internal fun MuiRecordGameDialog(
                         }
                         val sure = m.sure
                         Box(
-                            Modifier.clip(RoundedCornerShape(50))
+                            Modifier.clip(com.nuvio.tv.ui.theme.pillShape())
                                 .background(if (sure) Color(0x331FBF6B) else Color(0x33F5B041))
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {

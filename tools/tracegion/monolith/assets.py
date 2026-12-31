@@ -41,7 +41,7 @@ for q in paths:
     for a,z in zip(q,q[1:]): dr.line([a[0]-x0,a[1]-y0,z[0]-x0,z[1]-y0],fill=255,width=4)
 bl=lambda s:np.asarray(im.filter(ImageFilter.GaussianBlur(s)),np.float32)/255
 mix=np.linspace(1,0,y1-y0)[:,None,None]; cy=np.array([.31,.89,1]); vi=np.array([.62,.42,1]); col=cy*(1-mix*.75)+vi*mix*.75
-G=bl(0)[...,None]*np.array([.85,1,1])*.8+bl(6)[...,None]*2.4*col*.45+bl(26)[...,None]*4.5*col*.34
+G=bl(6)[...,None]*2.4*col*.45+bl(26)[...,None]*4.5*col*.34
 Image.fromarray((np.clip(G,0,1)*255).astype('uint8')).resize((240,440),Image.LANCZOS).save(R+'monolith_glow.webp',quality=92,method=6)
 def F(s,w):
     f=ImageFont.truetype('Mont.ttf',s); f.set_variation_by_axes([w]); return f

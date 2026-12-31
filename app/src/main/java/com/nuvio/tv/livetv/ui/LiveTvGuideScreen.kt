@@ -2125,7 +2125,7 @@ private fun LiveTvGuideScreenBody(
                                             modifier = Modifier
                                                 .offset(x = x - 4.dp)
                                                 .size(10.dp)
-                                                .clip(RoundedCornerShape(50))
+                                                .clip(com.nuvio.tv.ui.theme.pillShape())
                                                 .background(NuvioTheme.colors.Secondary)
                                         )
                                     }

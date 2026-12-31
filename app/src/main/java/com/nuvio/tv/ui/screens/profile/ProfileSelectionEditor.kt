@@ -798,7 +798,7 @@ private fun ProfileNameField(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(ProfileSelectionSpacing.EditorFieldRadius))
+            .clip(com.nuvio.tv.ui.theme.softShape(ProfileSelectionSpacing.EditorFieldRadius))
             .background(backgroundColor)
             .border(
                 border = if (isFocused) {
@@ -806,7 +806,7 @@ private fun ProfileNameField(
                 } else {
                     BorderStroke(borderWidth, NuvioTheme.colors.Border)
                 },
-                shape = RoundedCornerShape(ProfileSelectionSpacing.EditorFieldRadius)
+                shape = com.nuvio.tv.ui.theme.softShape(ProfileSelectionSpacing.EditorFieldRadius)
             )
             .padding(horizontal = NuvioTheme.spacing.lg, vertical = 14.dp)
     ) {

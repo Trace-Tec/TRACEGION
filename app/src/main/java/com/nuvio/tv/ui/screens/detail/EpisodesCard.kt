@@ -153,7 +153,7 @@ internal fun EpisodeCard(
     var isFocused by isFocusedState
     var longPressTriggered by remember { mutableStateOf(false) }
     val longPressKeyTracker = rememberLongPressKeyTracker()
-    val shape = remember(cardMetrics.cornerRadius) { RoundedCornerShape(cardMetrics.cornerRadius) }
+    val shape = com.nuvio.tv.ui.theme.softShape(cardMetrics.cornerRadius)
     val cardDepthStyle = LocalCardDepthStyle.current
     val thumbnailWidthPx = remember(cardMetrics.cardWidth, density) {
         with(density) { cardMetrics.cardWidth.roundToPx() }
@@ -202,7 +202,7 @@ internal fun EpisodeCard(
         )
     }
     val badgeBgColor = remember { Color.Black.copy(alpha = 0.42f) }
-    val badgeShape = remember(cardMetrics.episodeBadgeCornerRadius) { RoundedCornerShape(cardMetrics.episodeBadgeCornerRadius) }
+    val badgeShape = com.nuvio.tv.ui.theme.softShape(cardMetrics.episodeBadgeCornerRadius)
     val progressBgColor = remember { Color.Black.copy(alpha = 0.45f) }
     val notStartedBadgeColor = remember(textSecondary) { textSecondary.copy(alpha = 0.9f) }
     val thumbnailRequest = remember(context, episode.thumbnail, thumbnailWidthPx, thumbnailHeightPx, shouldBlur) {

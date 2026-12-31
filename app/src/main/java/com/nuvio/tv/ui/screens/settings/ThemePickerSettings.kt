@@ -100,7 +100,7 @@ internal fun SettingsOptionCard(
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val soft = NuvioTheme.skin.softRows
-    val cardShape = RoundedCornerShape(SettingsSecondaryCardRadius)
+    val cardShape = com.nuvio.tv.ui.theme.softShape(SettingsSecondaryCardRadius)
 
     NuvioRowCard(
         onClick = onClick,

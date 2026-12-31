@@ -879,7 +879,7 @@ internal fun SportsAction(
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(50)
+    val shape = com.nuvio.tv.ui.theme.pillShape()
     if (tint != null && dot == null) {
         LiveText(
             text,

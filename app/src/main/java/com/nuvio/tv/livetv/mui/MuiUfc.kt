@@ -344,7 +344,7 @@ internal fun MuiUfcEventPage(
             item {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.skinCard(RoundedCornerShape(50), Mui.Raised).padding(horizontal = 12.dp, vertical = 4.dp)) {
+                        Box(Modifier.skinCard(com.nuvio.tv.ui.theme.pillShape(), Mui.Raised).padding(horizontal = 12.dp, vertical = 4.dp)) {
                             MuiText(dateFmt.format(Date(ev.startMs)) + (if (hasRealTime(ev)) " · " + formatClock(ev.startMs, use24h) else ""), size = 15, weight = FontWeight.SemiBold, color = Mui.Dim)
                         }
                     }

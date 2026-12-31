@@ -549,6 +549,7 @@ to change a line, change the KDoc.
   - `SpaceBrush`: What a page in space is painted with.
   - `softCorner()`: A corner typed into a page, [corner] in the older themes: Monolith cuts everything square, with only the edge taken off.
   - `softShape()`: [RoundedCornerShape] with [softCorner]: use it for every corner typed into a page.
+  - `pillShape()`: A label or button with round ends; Monolith cuts those square too.
 - `MotionFocusTokens.kt`
   - `NuvioMotionDurations`
   - `NuvioMotionEasings`

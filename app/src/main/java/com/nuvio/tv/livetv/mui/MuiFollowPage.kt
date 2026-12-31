@@ -347,7 +347,7 @@ private fun TeamCard(team: TeamInfo, followed: Boolean, outlined: Boolean, modif
 @Composable
 private fun LeaguePill(league: League, selected: Boolean, followed: Boolean, requester: FocusRequester?, onPick: () -> Unit) {
     MuiFocusBox(
-        shape = RoundedCornerShape(50), scale = MUI_BUTTON_LIFT, ring = false, requester = requester,
+        shape = com.nuvio.tv.ui.theme.pillShape(), scale = MUI_BUTTON_LIFT, ring = false, requester = requester,
         onFocusChange = { if (it) onPick() }, onClick = onPick,
     ) { focused ->
         val fg = muiButtonText(focused)

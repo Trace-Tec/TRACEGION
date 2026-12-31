@@ -1288,7 +1288,7 @@ private fun ModernChannelsPanel(
     }
     Column(Modifier.overlayPanel(360.dp, PanelDark).padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp).overlayTap(Part.OPEN_GROUPS)) {
-            val chip = Modifier.clip(RoundedCornerShape(50)).background(mui.Card).padding(horizontal = 12.dp, vertical = 6.dp)
+            val chip = Modifier.clip(com.nuvio.tv.ui.theme.pillShape()).background(mui.Card).padding(horizontal = 12.dp, vertical = 6.dp)
             if (playlistTitle != null) {
                 LiveText(playlistTitle, size = osp(13f), weight = FontWeight.SemiBold, modifier = chip.widthIn(max = 130.dp))
                 LiveText("  ›  ", color = mui.Dim, size = osp(13f))

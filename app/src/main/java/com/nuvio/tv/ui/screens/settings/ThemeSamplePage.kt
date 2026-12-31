@@ -154,7 +154,7 @@ private fun LazyListScope.tiles() = item(key = "tiles") {
             NuvioTile({}, Modifier.size(poster.height, poster.width)) { Words("Wide") }
             Box(
                 Modifier.size(poster.height, poster.width)
-                    .nuvioTileLook(true, RoundedCornerShape(poster.cornerRadius), NuvioTheme.colors.BackgroundCard)
+                    .nuvioTileLook(true, com.nuvio.tv.ui.theme.softShape(poster.cornerRadius), NuvioTheme.colors.BackgroundCard)
             ) { Words("Highlighted") }
         }
     }

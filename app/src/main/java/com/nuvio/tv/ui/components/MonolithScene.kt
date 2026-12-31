@@ -16,6 +16,7 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 
 /**
  * The loading screen's picture: a steel monolith standing on a far world. It never moves. Light runs along its outline,
@@ -39,7 +40,7 @@ internal class MonolithScene(context: Context) {
     private val light = Paint(Paint.FILTER_BITMAP_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD) }
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
+        strokeCap = Paint.Cap.BUTT
         xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
     }
 
@@ -54,7 +55,7 @@ internal class MonolithScene(context: Context) {
         image(canvas, world, WORLD, plain, ease(0f, 500f, ms))
         image(canvas, cracks, CRACKS, light, lit * (0.30f + 0.70f * pulse))
         image(canvas, glow, GLOW, light, lit * (0.42f + 0.50f * pulse))
-        outline(canvas, ms)
+        outline(canvas, ms, pulse)
         image(canvas, name, NAME, plain, ease(900f, 1_700f, ms))
         image(canvas, maker, MAKER, plain, 0.9f * ease(1_500f, 2_200f, ms))
         canvas.restore()
@@ -67,17 +68,21 @@ internal class MonolithScene(context: Context) {
     }
 
     /** First the light draws the edges from the ground up, then a short piece of it keeps running along them. */
-    private fun outline(canvas: Canvas, ms: Float) {
+    private fun outline(canvas: Canvas, ms: Float, pulse: Float) {
         val drawn = ease(300f, LIT_MS, ms)
         if (drawn <= 0f) return
-        val head = if (ms < LIT_MS) drawn else ((ms - LIT_MS) / PULSE_MS % 1f) * 1.25f
+        val head = if (ms < LIT_MS) drawn else ((ms - LIT_MS) / PULSE_MS % 1f) * (1f + TAIL)
         for (edge in EDGES) {
-            if (ms < LIT_MS) stroke(canvas, edge, 0f, drawn, 0.40f)
-            stroke(canvas, edge, max(0f, head - 0.16f), min(1f, head), 1f)
+            stroke(canvas, edge, 0f, drawn, 0.34f + 0.30f * pulse, halo = false)
+            // Brightest in its middle and fading to both ends, in small steps.
+            for (i in 0 until TAIL_STEPS) {
+                val at = head - TAIL + TAIL * i / TAIL_STEPS
+                stroke(canvas, edge, max(0f, at), min(1f, at + TAIL / TAIL_STEPS), sin(PI * (i + 0.5) / TAIL_STEPS).toFloat(), halo = true)
+            }
         }
     }
 
-    private fun stroke(canvas: Canvas, edge: FloatArray, from: Float, to: Float, strength: Float) {
+    private fun stroke(canvas: Canvas, edge: FloatArray, from: Float, to: Float, strength: Float, halo: Boolean) {
         if (to <= from) return
         var all = 0f
         for (i in 0 until edge.size - 2 step 2) all += hypot(edge[i + 2] - edge[i], edge[i + 3] - edge[i + 1])
@@ -89,6 +94,7 @@ internal class MonolithScene(context: Context) {
             done += long
             if (b <= a) continue
             for (k in WIDTHS.indices) {
+                if (!halo && k < WIDTHS.lastIndex) continue
                 line.strokeWidth = WIDTHS[k]
                 line.color = Color.argb((ALPHAS[k] * strength).toInt(), 150, 235, 255) // theme-check: ok: the light itself
                 canvas.drawLine(
@@ -108,6 +114,9 @@ internal class MonolithScene(context: Context) {
         /** When the outline is closed and starts to pulse. */
         private const val LIT_MS = 1_500f
         private const val PULSE_MS = 2_600f
+        /** How long the running light is, as a share of an edge. */
+        private const val TAIL = 0.24f
+        private const val TAIL_STEPS = 16
         private const val SHEET_W = 1920f
         private const val SHEET_H = 1080f
 
@@ -124,7 +133,7 @@ internal class MonolithScene(context: Context) {
             floatArrayOf(932.2f, 752.3f, 939.5f, 75.5f),
             floatArrayOf(1047.7f, 740.4f, 1025.1f, 111f, 939.5f, 75.5f)
         )
-        private val WIDTHS = floatArrayOf(26f, 12f, 4f)
-        private val ALPHAS = floatArrayOf(34f, 70f, 230f)
+        private val WIDTHS = floatArrayOf(22f, 15f, 9f, 4f)
+        private val ALPHAS = floatArrayOf(18f, 26f, 46f, 235f)
     }
 }

@@ -406,7 +406,7 @@ private fun EpisodeRow(
             }
             if (state.watched) {
                 Box(
-                    Modifier.align(Alignment.TopEnd).padding(6.dp).clip(RoundedCornerShape(50))
+                    Modifier.align(Alignment.TopEnd).padding(6.dp).clip(com.nuvio.tv.ui.theme.pillShape())
                         .background(colors.Secondary).padding(horizontal = 6.dp, vertical = 1.dp)
                 ) { LiveText("✓", modifier = Modifier.spokenName(stringResource(R.string.episodes_cd_watched)), size = LiveType.Small, weight = FontWeight.Bold, color = colors.Background) }
             }
@@ -452,7 +452,7 @@ private fun EpisodeRow(
             state.watched -> LiveText(stringResource(R.string.iptv_recordings_watched), size = LiveType.Body, color = colors.TextTertiary)
             minutesLeft != null -> LiveText(stringResource(R.string.iptv_recui_min_left, minutesLeft), size = LiveType.Body, weight = FontWeight.SemiBold)
             else -> Box(
-                Modifier.clip(RoundedCornerShape(50)).background(colors.Secondary).padding(horizontal = 10.dp, vertical = 2.dp)
+                Modifier.clip(com.nuvio.tv.ui.theme.pillShape()).background(colors.Secondary).padding(horizontal = 10.dp, vertical = 2.dp)
             ) { LiveText(stringResource(R.string.iptv_recordings_new), size = LiveType.Small, weight = FontWeight.Bold, color = colors.Background) }
         }
     }

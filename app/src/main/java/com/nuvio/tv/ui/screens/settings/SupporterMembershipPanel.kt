@@ -426,7 +426,7 @@ private fun MembershipPrimaryButton(
             contentColor = MembershipCardColor,
             focusedContentColor = NuvioTheme.colors.OnPrimary
         ),
-        shape = ButtonDefaults.shape(RoundedCornerShape(50))
+        shape = ButtonDefaults.shape(com.nuvio.tv.ui.theme.pillShape())
     ) {
         Text(
             text = label,

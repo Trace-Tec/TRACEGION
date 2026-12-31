@@ -266,7 +266,7 @@ private fun ChannelsRow(
 /** A focusable card frame: the theme's highlight ring and a small lift when highlighted. */
 @Composable
 private fun Modifier.homeCardFrame(focused: Boolean, corner: Dp, background: Color): Modifier =
-    nuvioTileLook(focused, RoundedCornerShape(corner), background, BorderStroke(1.dp, LiveLook.Tint.copy(alpha = 0.16f)))
+    nuvioTileLook(focused, com.nuvio.tv.ui.theme.softShape(corner), background, BorderStroke(1.dp, LiveLook.Tint.copy(alpha = 0.16f)))
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

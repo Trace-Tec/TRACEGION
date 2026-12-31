@@ -466,7 +466,7 @@ private fun CwStyleCard(
                 role = Role.RadioButton
                 this.selected = isSelected
             },
-        shape = RoundedCornerShape(SettingsSecondaryCardRadius),
+        shape = com.nuvio.tv.ui.theme.softShape(SettingsSecondaryCardRadius),
         fill = NuvioTheme.colors.Inset,
         focusFill = skinFocusFill(NuvioTheme.colors.Inset), // theme-check: ok: Classic gains the ring only
         edge = if (isSelected) NuvioTheme.focusRing.border(NuvioTheme.spacing.hairline) else null // theme-check: ok: the choice in use, not the highlight
@@ -812,7 +812,7 @@ private fun CardDepthResetButton(
     NuvioRowCard(
         onClick = onClick,
         modifier = modifier.semantics { role = Role.Button },
-        shape = RoundedCornerShape(SettingsSecondaryCardRadius),
+        shape = com.nuvio.tv.ui.theme.softShape(SettingsSecondaryCardRadius),
         fill = NuvioTheme.colors.Inset,
         focusFill = skinFocusFill(NuvioTheme.colors.Inset), // theme-check: ok: Classic gains the ring only
         edge = BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border),

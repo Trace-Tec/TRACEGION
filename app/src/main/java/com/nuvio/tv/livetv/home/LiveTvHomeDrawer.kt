@@ -139,7 +139,7 @@ fun LiveTvHomeHint(modifier: Modifier = Modifier) {
         exit = fadeOut(),
         modifier = modifier
     ) {
-        val shape = RoundedCornerShape(50)
+        val shape = com.nuvio.tv.ui.theme.pillShape()
         Row(
             modifier = Modifier
                 .padding(start = 12.dp)

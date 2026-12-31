@@ -133,7 +133,7 @@ internal fun PreGameTimeColumn(ev: SportsEvent, sides: List<Side>, x: GameExtras
         }
         (channel?.takeIf { it.isNotBlank() } ?: ev.broadcasts.firstOrNull())?.let { b ->
             Spacer(Modifier.height(5.dp))
-            Box(Modifier.clip(RoundedCornerShape(50)).background(NuvioColors.TextPrimary.copy(alpha = 0.09f)).padding(horizontal = 9.dp, vertical = 2.dp)) {
+            Box(Modifier.clip(com.nuvio.tv.ui.theme.pillShape()).background(NuvioColors.TextPrimary.copy(alpha = 0.09f)).padding(horizontal = 9.dp, vertical = 2.dp)) {
                 LiveText(b, color = NuvioColors.TextPrimary, size = SportsType.Tiny, weight = FontWeight.SemiBold, maxLines = 1)
             }
         }

@@ -878,7 +878,7 @@ private fun CastDetailSkeleton(personName: String) {
                             modifier = Modifier
                                 .width(112.dp)
                                 .height(168.dp)
-                                .clip(RoundedCornerShape(PosterCardDefaults.Style.cornerRadius))
+                                .clip(com.nuvio.tv.ui.theme.softShape(PosterCardDefaults.Style.cornerRadius))
                                 .background(shimmerBrush)
                         )
                         Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))

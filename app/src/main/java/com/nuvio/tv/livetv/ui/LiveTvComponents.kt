@@ -646,7 +646,7 @@ internal fun LiveDialog(
     // press (its repeats and its release) so it can't click the first menu item and close the menu.
     var sawKeyDown by remember { mutableStateOf(false) }
     val openedAt = remember { android.os.SystemClock.uptimeMillis() }
-    val shape = RoundedCornerShape(corner)
+    val shape = com.nuvio.tv.ui.theme.softShape(corner)
     val body: @Composable () -> Unit = {
         Column(
             modifier = Modifier.mobileDialogMargin()

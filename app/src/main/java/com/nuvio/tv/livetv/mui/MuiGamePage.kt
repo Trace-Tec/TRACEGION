@@ -386,7 +386,7 @@ internal fun MuiGamePage(
                         val channel = vm.windowChannel(playingKey) ?: matches.firstOrNull { it.channel.key == playingKey }?.channel
                         val name = channel?.name?.ifBlank { channel.sourceName }?.takeIf { it.isNotBlank() }
                         if (name != null) Row(
-                            Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(50)).background(Color(0x9E000000))
+                            Modifier.align(Alignment.TopStart).padding(10.dp).clip(com.nuvio.tv.ui.theme.pillShape()).background(Color(0x9E000000))
                                 .padding(horizontal = 10.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -663,7 +663,7 @@ private fun GameHeader(
                         if (ev.hasTime) MuiText(com.nuvio.tv.livetv.ui.formatClock(ev.startMs, use24h), size = 26, weight = FontWeight.Black)
                         else MuiText(startLabel(ctx, ev, use24h), size = 20, weight = FontWeight.Black)
                         if (ev.hasTime) MuiText(com.nuvio.tv.livetv.sports.dayWord(ctx, ev.startMs, now) + " · " + com.nuvio.tv.livetv.sports.countdownLabel(ctx, ev.startMs, now), size = 14, weight = FontWeight.SemiBold, color = Color(0xFFE3E7EE))
-                        Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0x99000000)).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                        Box(Modifier.clip(com.nuvio.tv.ui.theme.pillShape()).background(Color(0x99000000)).padding(horizontal = 10.dp, vertical = 4.dp)) {
                             MuiText(league?.name ?: "", size = 12, weight = FontWeight.SemiBold)
                         }
                         x?.meetings?.firstOrNull()?.let { m ->
@@ -695,7 +695,7 @@ private fun GameHeader(
                 )
                 else MuiText(stringResource(R.string.iptv_calendar_vs), size = 30, weight = FontWeight.Black)
                 Row(
-                    Modifier.clip(RoundedCornerShape(50)).background(Color(0xCC000000)).padding(horizontal = 14.dp, vertical = 5.dp),
+                    Modifier.clip(com.nuvio.tv.ui.theme.pillShape()).background(Color(0xCC000000)).padding(horizontal = 14.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (logo != null) { com.nuvio.tv.livetv.sports.SportsLogoImage(logo, 22.dp, null); Spacer(Modifier.width(8.dp)) }
@@ -872,7 +872,7 @@ internal fun SportsWindow.playingKeyForPage(pageId: String, pickedGameId: String
 private fun PlayingChannelBadge() {
     MuiText(
         stringResource(R.string.iptv_sports_playing_badge), size = 12, strong = true, color = Mui.onAccent,
-        modifier = Modifier.clip(RoundedCornerShape(50)).background(Mui.accent).padding(horizontal = 8.dp, vertical = 2.dp),
+        modifier = Modifier.clip(com.nuvio.tv.ui.theme.pillShape()).background(Mui.accent).padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }
 

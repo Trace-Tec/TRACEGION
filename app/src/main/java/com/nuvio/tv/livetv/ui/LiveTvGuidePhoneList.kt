@@ -136,7 +136,7 @@ internal fun GuidePhoneTop(
         LazyRow(state = row, contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item(key = "all_groups") {
                 Box(
-                    Modifier.size(width = 44.dp, height = 40.dp).clip(RoundedCornerShape(50)).background(guideSurface())
+                    Modifier.size(width = 44.dp, height = 40.dp).clip(com.nuvio.tv.ui.theme.pillShape()).background(guideSurface())
                         .clickable(role = Role.Button) { allGroups = true },
                     contentAlignment = Alignment.Center
                 ) {

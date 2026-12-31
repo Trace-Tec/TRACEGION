@@ -264,7 +264,7 @@ private fun FolderCard(
         PosterShape.SQUARE -> { tileWidth = posterCardStyle.width; tileHeight = posterCardStyle.width }
     }
 
-    val shape = RoundedCornerShape(posterCardStyle.cornerRadius)
+    val shape = com.nuvio.tv.ui.theme.softShape(posterCardStyle.cornerRadius)
     val cardDepthStyle = LocalCardDepthStyle.current
     val activeImageUrl = collectionFolderCardImageUrl(folder, isFocused)
     val coverRequest = rememberCollectionFolderCover(activeImageUrl)
