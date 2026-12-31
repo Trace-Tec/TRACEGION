@@ -46,7 +46,7 @@
     <string name="whats_new_title">What\'s New</string>
     <string name="whats_new_on">What\'s New on %1$s</string>
     <string name="whats_new_subtitle">Released in the last 30 days. From TMDB, with streaming information by JustWatch.</string>
-    <string name="whats_new_subtitle_month">Released in %1$s and still on the service. From TMDB, with streaming information by JustWatch.</string>
+    <string name="whats_new_subtitle_month">Released in %1$s. From TMDB, with streaming information by JustWatch.</string>
     <string name="whats_new_last_30">Last 30 Days</string>
     <string name="whats_new_when">Show What\'s New In</string>
     <string name="whats_new_out_on">Out %1$s</string>

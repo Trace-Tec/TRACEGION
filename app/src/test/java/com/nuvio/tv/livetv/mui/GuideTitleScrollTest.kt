@@ -102,15 +102,17 @@ class GuideTitleScrollTest {
         after(5_000)
         val still = compose.runOnUiThread { picture() }
         for (row in 0..3) assertFalse("$row", moved(before, still, row))
-        on = true
-        after(5_000)
+        fun row(now: Boolean) = compose.runOnUiThread { on = now; androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications() }
+        row(true)
+        // In small steps, as a TV draws them.
+        repeat(250) { after(16) }
         val sliding = compose.runOnUiThread { picture() }
         shot("title-sliding", sliding)
         for (row in 0..2) assertTrue("$row", moved(before, sliding, row))
         // One that fits stays where it is.
         assertFalse(moved(before, sliding, 3))
-        on = false
-        after(1_000)
+        row(false)
+        repeat(60) { after(16) }
         val back = compose.runOnUiThread { picture() }
         assertFalse(moved(before, back, 0))
     }
