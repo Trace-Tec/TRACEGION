@@ -37,6 +37,7 @@ PIECES = [
 
 # Windows that draw their own look whatever the theme, and why. Nothing else may.
 ON_PURPOSE = {
+    "cameras/CameraGrid.kt": "All the cameras, full screen.",
     "cameras/CameraView.kt": "A full-screen video.",
     "livetv/ui/RemoteButtonTester.kt": "A full black page to read key codes on.",
     "mobile/MobileTouchDialog.kt": "Only adds touch to a dialog; the screens that use it draw the themed body.",

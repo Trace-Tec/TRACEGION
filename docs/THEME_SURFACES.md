@@ -799,6 +799,7 @@ Windows that keep one look in every theme.
 
 | File | Why |
 |---|---|
+| `cameras/CameraGrid.kt` | All the cameras, full screen. |
 | `cameras/CameraView.kt` | A full-screen video. |
 | `livetv/ui/RemoteButtonTester.kt` | A full black page to read key codes on. |
 | `mobile/MobileTouchDialog.kt` | Only adds touch to a dialog; the screens that use it draw the themed body. |

@@ -11,6 +11,7 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"os/signal"
@@ -105,7 +106,7 @@ func code(err error) string {
 		case se.MsgID == 1 && se.Code == 401:
 			return "LOGIN"
 		case se.MsgID == 1: // not the password: a login that is locked, for one
-			return "LOCKED"
+			return fmt.Sprintf("LOCKED %d", se.Code)
 		case se.Code == 430:
 			return "FULL"
 		}

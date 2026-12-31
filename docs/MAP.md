@@ -567,6 +567,7 @@ shared helpers: `docs/HELPERS.md`.
 
 ## tv/livetv/sync
 
+- `CameraSync.kt`: CameraSync
 - `DeviceSecret.kt`: DeviceSecret, AndroidDeviceSecret
 - `DiscoverSync.kt`: DiscoverSync, DiscoverList
 - `DriveSetupFile.kt`: DriveSetupFile
@@ -3296,7 +3297,6 @@ shared helpers: `docs/HELPERS.md`.
 
 ## tv/livetv/sync
 
-- `CameraSync.kt`: CameraSync
 - `CloudPreferencePatch.kt`: CloudPreferencePatch
 - `CloudSpotTags.kt`: CloudSpotTags
 - `CloudSyncHost.kt`: CloudSyncEntryPoint, CloudSyncHost(), rememberCloudSync(), CloudSyncQuestion()

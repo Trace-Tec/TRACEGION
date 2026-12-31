@@ -243,7 +243,10 @@ private fun ReolinkDialog(onDone: () -> Unit) {
         LiveTextField(user, { user = it }, stringResource(R.string.camera_user_admin), exact = true)
         LiveTextField(password, { password = it }, stringResource(R.string.camera_password), password = true, shown = shown, onDone = add)
         NuvioMenuRow(stringResource(if (shown) R.string.camera_password_hide else R.string.camera_password_show), onClick = { shown = !shown })
-        message?.let { Note(it) }
+        message?.let {
+            val code = ReolinkPlayer.refusedWith.takeIf { _ -> it == R.string.camera_login_locked && ReolinkPlayer.refusedWith.isNotEmpty() }
+            Note(stringResource(it) + code?.let { number -> " ($number)" }.orEmpty())
+        }
         NuvioMenuRow(stringResource(R.string.camera_add), onClick = add)
     }
 }

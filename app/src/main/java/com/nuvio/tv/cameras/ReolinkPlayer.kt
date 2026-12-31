@@ -388,7 +388,11 @@ internal class ReolinkPlayer(private val context: Context, private val software:
         private const val CHECK_MS = 12_000L
         private val RATES = intArrayOf(96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000)
 
-        private fun end(why: ByteArray?) = when (why?.decodeToString()) {
+        /** The number the last camera turned a login away with, when it was neither the password nor its account. */
+        @Volatile var refusedWith = ""
+            private set
+
+        private fun end(why: ByteArray?) = when (why?.decodeToString()?.also { refusedWith = it.substringAfter("LOCKED ", "") }?.substringBefore(' ')) {
             "LOGIN" -> End.WRONG_LOGIN
             "ACCOUNT" -> End.ACCOUNT_ONLY
             "LOCKED" -> End.LOCKED
