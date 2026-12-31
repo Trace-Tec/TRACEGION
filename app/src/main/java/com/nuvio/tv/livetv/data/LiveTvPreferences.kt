@@ -370,6 +370,8 @@ class LiveTvPreferences @Inject internal constructor(
          * older versions and sync keep working; a profile with no copy here follows that one.
          */
         val sportsInSidebar = booleanPreferencesKey("sports_in_sidebar")
+        /** Sports was put in the menu once ([showSportsOnce]); taken off after that, it stays off. */
+        val sportsShownOnce = booleanPreferencesKey("sports_shown_once")
         /** Sports: the teams, leagues and names you follow, and game reminders (per profile), as JSON. */
         val sportsMine = stringPreferencesKey("sports_mine")
         /** Live TV and Sports rows added to Nuvio's home screen (per profile), as JSON. */
@@ -788,6 +790,19 @@ class LiveTvPreferences @Inject internal constructor(
             // The first profile's choice also stays in the shared Sports settings, where older
             // versions and sync read it.
             if (owner <= 1) p[Keys.sports] = withSportsFlag(p[Keys.sports], on)
+        }
+    }
+
+    /** Puts Sports in every profile's menu, once: an "off" saved before the page showed the day's games kept it hidden. */
+    suspend fun showSportsOnce() {
+        store.edit { p ->
+            if (p[Keys.sportsShownOnce] == true) return@edit
+            p[Keys.sportsShownOnce] = true
+            p[Keys.sports] = withSportsFlag(p[Keys.sports], true)
+            p.asMap().keys.filter { it.name.startsWith(Keys.sportsInSidebar.name) }.forEach {
+                @Suppress("UNCHECKED_CAST")
+                p.remove(it as Preferences.Key<Any>)
+            }
         }
     }
 

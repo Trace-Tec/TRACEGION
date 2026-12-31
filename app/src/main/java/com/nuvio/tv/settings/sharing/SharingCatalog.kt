@@ -39,7 +39,7 @@ internal object SharingCatalog {
         SharingField("profile:layout_settings","poster_card_width_dp","Poster width",SharingCategory.APPEARANCE,"Cards & presentation",true,false,null,emptyList(),false,"layout_settings","i",false),
         SharingField("profile:layout_settings","poster_labels_enabled","Poster titles",SharingCategory.APPEARANCE,"Cards & presentation",true,false,null,emptyList(),false,"layout_settings","b",false),
         SharingField("profile:layout_settings","selected_layout","Home layout",SharingCategory.APPEARANCE,"Cards & presentation",true,false,null,emptyList(),false,"layout_settings","str",false),
-        SharingField("profile:layout_settings","sidebar_collapsed_by_default","Start with sidebar collapsed",SharingCategory.APPEARANCE,"Cards & presentation",true,false,null,emptyList(),false,"layout_settings","b",false),
+        SharingField("profile:layout_settings","sidebar_slides_away","Start with sidebar collapsed",SharingCategory.APPEARANCE,"Cards & presentation",true,false,null,emptyList(),false,"layout_settings","b",false),
         SharingField("live","clock_24h","24-hour clock",SharingCategory.APPEARANCE,"Clock",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","clock_background","Clock background",SharingCategory.APPEARANCE,"Clock",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","clock_mode","Clock",SharingCategory.APPEARANCE,"Clock",true,false,null,emptyList(),true,null,"str",false),

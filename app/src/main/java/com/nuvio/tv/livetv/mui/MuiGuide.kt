@@ -527,7 +527,7 @@ internal fun MuiGuide(
             selection
         }
         val lookupDelay = if (holdingLeft) 500L else 250L
-        if (pictures) GuideNowPlaying(playing, playing?.let { ch -> programs[ch.key]?.firstOrNull { it.isLive(now) } }, now, settings, previewWidth, onPreviewRect)
+        if (pictures) GuideNowPlaying(vm, playing, panel.takeUnless { groupsOpen } ?: playing?.let { ch -> ch to programs[ch.key]?.firstOrNull { it.isLive(now) } }, now, use24h, settings, previewWidth, onPreviewRect)
         else GuideInfoPanel(vm, settings, panel ?: com.nuvio.tv.mobile.playingInGuide(playing, programs, now), now, use24h, playing, previewWidth, onPreviewRect,
             showSelectionHint = channels.isNotEmpty(), lookupDelay = lookupDelay)
 

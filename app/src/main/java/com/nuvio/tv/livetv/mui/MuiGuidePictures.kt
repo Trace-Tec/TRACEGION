@@ -60,6 +60,8 @@ import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
+import com.nuvio.tv.livetv.ui.formatClock
+import com.nuvio.tv.livetv.ui.titleMarks
 import com.nuvio.tv.livetv.ui.guideArt
 import com.nuvio.tv.ui.components.pageCardShape
 import com.nuvio.tv.ui.components.skinCard
@@ -106,33 +108,55 @@ internal fun pictureNameWidth(guideW: Dp): Dp = if (guideW <= 0.dp) PICTURE_NAME
 
 internal fun pictureMinuteWidth(room: Dp): Dp = (room / PICTURE_MINUTES).coerceIn(4.dp, 9.dp)
 
-/** The strip above the times while something plays; its picture also uses the height of the bar above, as the plain guide's does. */
-private val PLAYING_H = 76.dp
+/** The strip above the times; the playing channel's picture also uses the height of the bar above, as the plain guide's does. */
+private val PLAYING_H = 96.dp
 
 /** How wide the playing channel's picture is: 0 with nothing playing. */
 @Composable
 internal fun playingPictureWidth(playing: LiveChannel?): Dp =
     if (playing == null) 0.dp else (PLAYING_H + MuiTopBarRowHeight + 8.dp) * (16f / 9f)
 
-/** What you are watching while you look through the guide: its picture (the screen draws it into the box) and what is on it. */
+/**
+ * The strip over the times: the show the highlight is on ([about]; what is playing while the highlight is elsewhere), with
+ * the playing channel's picture at the right (the screen draws it into the box), which stays on that channel.
+ */
 @Composable
-internal fun GuideNowPlaying(playing: LiveChannel?, program: EpgProgram?, now: Long, s: LiveTvSettings, width: Dp, onRect: (Rect?) -> Unit) {
-    if (playing == null || !s.showPreview || width <= 0.dp) {
-        SideEffect { onRect(null) }
+internal fun GuideNowPlaying(
+    vm: LiveTvViewModel,
+    playing: LiveChannel?,
+    about: Pair<LiveChannel, EpgProgram?>?,
+    now: Long,
+    use24h: Boolean,
+    s: LiveTvSettings,
+    width: Dp,
+    onRect: (Rect?) -> Unit,
+) {
+    val box = playing != null && s.showPreview && width > 0.dp
+    if (!box) SideEffect { onRect(null) }
+    if (about == null || !s.showPreview) {
         Spacer(Modifier.height(4.dp))
         return
     }
+    val (ch, p) = about
+    val title = p?.let { titleMarks(it.title).title } ?: ch.name
     Row(Modifier.fillMaxWidth().height(PLAYING_H), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (s.showChannelLogos && !playing.logo.isNullOrBlank()) MuiLogo(playing.logo, 52.dp, wide = 1.7f, name = playing.name)
+        if (s.showChannelLogos && !ch.logo.isNullOrBlank()) MuiLogo(ch.logo, 60.dp, wide = 1.7f, name = ch.name)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            MuiText(stringResource(R.string.guide_you_are_watching, playing.name), size = 15, color = Mui.accent, weight = FontWeight.SemiBold)
-            MuiText(program?.title ?: playing.name, size = 23, strong = true, weight = FontWeight.Bold)
-            if (program != null && program.isLive(now)) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MuiProgress(program.progress(now), Modifier.width(180.dp), height = 5.dp)
-                MuiText(stringResource(R.string.mpb_min_left, ((program.stopMs - now) / 60_000L).coerceAtLeast(0).toInt()), size = 15, color = Mui.Dim)
+            val name = if (s.showChannelNumbers) "${ch.number} · ${ch.name}" else ch.name
+            MuiText(if (ch.key == playing?.key) stringResource(R.string.guide_you_are_watching, ch.name) else name, size = 15, color = Mui.accent, weight = FontWeight.SemiBold)
+            MuiText(title, size = 23, strong = true, weight = FontWeight.Bold)
+            if (p != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                val days = com.nuvio.tv.livetv.ui.rememberGuideDayLabels()
+                MuiText("${days.dayClock(p.startMs, now, use24h)} – ${formatClock(p.stopMs, use24h)}", size = 15, color = Mui.Text)
+                if (p.isLive(now)) {
+                    MuiProgress(p.progress(now), Modifier.width(140.dp), height = 5.dp)
+                    MuiText(stringResource(R.string.mpb_min_left, ((p.stopMs - now) / 60_000L).coerceAtLeast(0).toInt()), size = 15, color = Mui.Dim)
+                }
             }
+            val words = rememberMuiShowInfo(vm, ch, p).description
+            if (!words.isNullOrBlank()) MuiText(words, size = 14, color = Mui.Dim)
         }
-        Box(
+        if (box) Box(
             Modifier.width(width).fillMaxHeight().wrapContentHeight(Alignment.Bottom, unbounded = true)
                 .aspectRatio(16f / 9f).clip(pageCardShape(14.dp)).background(Color.Black) // theme-check: ok: behind the video, as in every player
                 .onGloballyPositioned { onRect(it.boundsInWindow()) }

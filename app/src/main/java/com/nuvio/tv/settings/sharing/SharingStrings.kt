@@ -121,7 +121,7 @@ internal object SharingStrings {
         "profile:layout_settings/poster_card_width_dp" to R.string.sharing_f_profile_layout_settings_poster_card_width_dp,
         "profile:layout_settings/poster_labels_enabled" to R.string.sharing_f_profile_layout_settings_poster_labels_enabled,
         "profile:layout_settings/selected_layout" to R.string.sharing_f_profile_layout_settings_selected_layout,
-        "profile:layout_settings/sidebar_collapsed_by_default" to R.string.sharing_f_profile_layout_settings_sidebar_collapsed_by_default,
+        "profile:layout_settings/sidebar_slides_away" to R.string.sharing_f_profile_layout_settings_sidebar_collapsed_by_default,
         "live/clock_24h" to R.string.sharing_f_live_clock_24h,
         "live/clock_background" to R.string.sharing_f_live_clock_background,
         "live/clock_mode" to R.string.sharing_f_live_clock_mode,

@@ -230,6 +230,10 @@ class GuidePicturesTest {
         press(Key.DirectionUp)
         press(Key.DirectionUp)
         on("The Harbor Lights")
+        // The words at the top are about the show the highlight is on; the picture stays on the channel playing.
+        compose.onNode(hasText("You're watching Movie Max")).assertDoesNotExist()
+        compose.onNode(hasText("101 · Harbor")).assertExists()
+        shot("guide-watching-other")
         assertEquals(r, box)
     }
 

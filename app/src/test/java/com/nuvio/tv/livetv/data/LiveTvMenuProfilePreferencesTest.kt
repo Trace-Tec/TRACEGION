@@ -324,4 +324,18 @@ class LiveTvMenuProfilePreferencesTest {
         activeProfile.value = 1
         assertTrue(preferences.currentSettings().showInSidebar)
     }
+
+    @Test
+    fun `Sports comes back to the menu once, and stays off when taken off after that`() = runTest {
+        preferences.setSportsShowInSidebar(false)
+        activeProfile.value = 2
+        preferences.setSportsShowInSidebar(false)
+        preferences.showSportsOnce()
+        assertTrue(preferences.sportsShowInSidebarNow())
+        activeProfile.value = 1
+        assertTrue(preferences.sportsShowInSidebarNow())
+        preferences.setSportsShowInSidebar(false)
+        preferences.showSportsOnce()
+        assertFalse(preferences.sportsShowInSidebarNow())
+    }
 }

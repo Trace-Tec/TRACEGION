@@ -231,6 +231,7 @@ class SportsRepository @Inject constructor(
 
     /** The artwork key typed in Sports settings reaches the poster lookups (see [SportsPosters]). */
     init {
+        scope.launch { runCatching { prefs.showSportsOnce() } }
         SportsPosters.setUserKey(settings.value.tsdbKey)
         scope.launch { settings.map { it.tsdbKey }.distinctUntilChanged().collect { SportsPosters.setUserKey(it) } }
         // The match card design and the logo provider reach the drawing code the same way.
