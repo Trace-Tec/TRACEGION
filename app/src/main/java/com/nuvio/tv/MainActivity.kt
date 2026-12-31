@@ -427,10 +427,11 @@ open class MainActivity : ComponentActivity() {
             intentFlags = intent?.flags ?: 0
         )
         val launchContentId = intent?.getStringExtra("contentId")?.takeIf { isFreshLaunch }
-        if (isFreshLaunch && launchContentId == null && animationRes != 0 &&
+        // Put back by Android after it closed the app: the finished picture, not the whole opening again.
+        if (launchContentId == null && animationRes != 0 &&
             intent?.action != Intent.ACTION_VIEW && intent?.data == null
         ) {
-            launchAnimation = com.nuvio.tv.launcher.AppIconSplash.launchAnimation(this, quick = com.nuvio.tv.ui.screens.profile.ProfileResume.canResume(this)) // The chosen icon colour's.
+            launchAnimation = com.nuvio.tv.launcher.AppIconSplash.launchAnimation(this, quick = !isFreshLaunch || com.nuvio.tv.ui.screens.profile.ProfileResume.canResume(this)) // The chosen icon colour's.
             splashScreen.setOnExitAnimationListener { it.remove() }
         }
         val launchContentType = intent?.getStringExtra("contentType")

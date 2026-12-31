@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -50,7 +51,12 @@ import com.nuvio.tv.ui.components.NuvioMenuRow
 import com.nuvio.tv.ui.components.NuvioTile
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.theme.NuvioTheme
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** The most cameras played at once: each is a stream to receive and to decode. More go on the next page. */
 internal const val GRID_CAMERAS = 6
@@ -89,6 +95,7 @@ internal fun CameraGrid() {
     val pages = cameras.chunked(GRID_CAMERAS)
     val shown = pages.getOrNull(page) ?: pages.firstOrNull().orEmpty()
     val first = remember { FocusRequester() }
+    val turns = remember { Mutex() }
     LaunchedEffect(Unit) {
         // Up to six videos are about to start: a small box closed the whole launcher when it ran out of memory.
         if (PerformanceMode.smallBox) MemoryPressure.makeRoom(context)
@@ -115,7 +122,7 @@ internal fun CameraGrid() {
                         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                             line.forEachIndexed { column, camera ->
                                 val index = row * gridColumns(shown.size) + column
-                                key(camera.link) { GridTile(camera, index, !managing, Modifier.width(wide).then(if (index == at) Modifier.focusRequester(first) else Modifier)) }
+                                key(camera.link) { GridTile(camera, index, !managing, turns, Modifier.width(wide).then(if (index == at) Modifier.focusRequester(first) else Modifier)) }
                             }
                         }
                     }
@@ -134,11 +141,13 @@ internal fun CameraGrid() {
 }
 
 @Composable
-private fun GridTile(camera: Camera, index: Int, plays: Boolean, modifier: Modifier) {
-    NuvioTile(onClick = { CameraView.open(camera) }, modifier = modifier) {
+private fun GridTile(camera: Camera, index: Int, plays: Boolean, turns: Mutex, modifier: Modifier) {
+    var on by remember { mutableStateOf(false) }
+    NuvioTile(onClick = { CameraView.open(camera) }, modifier = modifier.onFocusChanged { on = it.hasFocus }) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
             // Not behind the page that adds cameras: six videos leave a small box no time to follow what is typed.
-            if (plays) GridPicture(camera, index)
+            if (plays && PerformanceMode.tightBox) GridTurn(camera, on, turns)
+            else if (plays) GridPicture(camera, index)
             else CameraStills[camera.link]?.let { Image(it.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize(), alpha = 0.5f) }
             Text(
                 camera.name,
@@ -168,4 +177,47 @@ private fun BoxScope.GridPicture(camera: Camera, index: Int) {
     CameraPicture(player)
 }
 
+/**
+ * On a TV with very little memory: the camera the highlight is on plays, and the others take turns ([turns]), a few
+ * seconds each, their last picture staying up in between. So two play at once, never six.
+ */
+@Composable
+private fun BoxScope.GridTurn(camera: Camera, highlighted: Boolean, turns: Mutex) {
+    val context = LocalContext.current.applicationContext
+    val scope = rememberCoroutineScope()
+    val player = remember(camera.link) { CameraPlayer(context, camera, light = true, scope, small = true) }
+    var onScreen by remember(player) { mutableStateOf(false) }
+    LifecycleStartEffect(player) {
+        onScreen = true
+        onStopOrDispose { onScreen = false; player.stopPlaying() }
+    }
+    LaunchedEffect(player, onScreen, highlighted) {
+        if (!onScreen) return@LaunchedEffect
+        try {
+            if (highlighted) {
+                delay(TURN_REST_MS) // Not while the highlight only passes
+                player.start()
+                awaitCancellation()
+            }
+            while (true) {
+                turns.withLock {
+                    player.start()
+                    withTimeoutOrNull(TURN_WAIT_MS) { player.state.first { it == CameraPlayer.State.LIVE } }?.let { delay(TURN_MS) }
+                    player.stopPlaying()
+                }
+                delay(TURN_REST_MS)
+            }
+        } finally {
+            player.stopPlaying()
+        }
+    }
+    DisposableEffect(player) { onDispose { player.release() } }
+    CameraPicture(player, inTurns = true)
+}
+
 private const val GRID_STEP_MS = 120L
+
+/** How long a camera waits for its first picture when it has its turn, and how long it then plays. */
+private const val TURN_WAIT_MS = 10_000L
+private const val TURN_MS = 2_500L
+private const val TURN_REST_MS = 400L

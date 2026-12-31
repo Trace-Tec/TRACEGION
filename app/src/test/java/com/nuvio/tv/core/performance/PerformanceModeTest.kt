@@ -45,4 +45,10 @@ class PerformanceModeTest {
         assertEquals(540, PerformanceMode.backdropPx(1080, 1920, lighter = true))
         assertEquals(720, PerformanceMode.backdropPx(720, 960, lighter = true))
     }
+
+    @Test
+    fun `a Chromecast HD plays its cameras in turns, a 2 GB stick all at once`() {
+        val mb = 1024L * 1024
+        org.junit.Assert.assertEquals(listOf(true, false, false), listOf(1405 * mb, 1900 * mb, 0L).map(::isTightBox))
+    }
 }

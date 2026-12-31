@@ -113,10 +113,15 @@ internal fun rememberCameraPlayer(filmPlaying: Boolean): CameraPlayer? {
     return player
 }
 
-/** The camera's picture in its own shape, and what's going on while there is none. */
+/**
+ * The camera's picture in its own shape, and what's going on while there is none. [inTurns]: it plays now and then, and
+ * its last picture stays up in between, without words.
+ */
 @Composable
-internal fun BoxScope.CameraPicture(player: CameraPlayer) {
+internal fun BoxScope.CameraPicture(player: CameraPlayer, inTurns: Boolean = false) {
     val state by player.state.collectAsState()
+    var seen by remember(player) { mutableStateOf(false) }
+    LaunchedEffect(player, state) { if (state == CameraPlayer.State.LIVE) seen = true }
     val shape by player.shape.collectAsState()
     val still by player.picture.collectAsState()
     KeepScreenAwake(state == CameraPlayer.State.LIVE)
@@ -148,6 +153,7 @@ internal fun BoxScope.CameraPicture(player: CameraPlayer) {
             )
         }
     }
+    if (inTurns && seen && state == CameraPlayer.State.CONNECTING) return
     val words = when (state) {
         CameraPlayer.State.CONNECTING -> R.string.camera_connecting
         CameraPlayer.State.FAILED -> player.failedBecause

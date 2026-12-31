@@ -16,6 +16,9 @@ private const val SMALL_BOX_MAX_BYTES = 2_300L * 1024 * 1024
 /** Whether a box with [ramBytes] of real RAM is a small one (2 GB or less); an unknown amount is not. */
 internal fun isSmallBox(ramBytes: Long): Boolean = ramBytes in 1..SMALL_BOX_MAX_BYTES
 
+/** 1.5 GB or less, such as the Chromecast HD (1.4 GB): Android closed the launcher there when six cameras played at once. */
+internal fun isTightBox(ramBytes: Long): Boolean = ramBytes in 1..1_600L * 1024 * 1024
+
 /**
  * Settings › Advanced › Performance Mode: a lighter app for weak boxes. The choice belongs to this device, so it is
  * never synced, and what it turns off is only passed over while it is on: the user's own settings stay as they were.
@@ -40,6 +43,10 @@ object PerformanceMode {
     @Volatile var smallBox = false
         private set
 
+    /** Too little RAM for several videos at once ([isTightBox]). */
+    @Volatile var tightBox = false
+        private set
+
     private val _setting = MutableStateFlow(Setting.AUTOMATIC)
     val setting: StateFlow<Setting> = _setting.asStateFlow()
 
@@ -51,7 +58,9 @@ object PerformanceMode {
     fun init(context: Context) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         preferences = prefs
-        smallBox = isSmallBox(NuvioExoPlayerPerformanceHelper.getDevicePhysicalRamBytes(context))
+        val ram = NuvioExoPlayerPerformanceHelper.getDevicePhysicalRamBytes(context)
+        smallBox = isSmallBox(ram)
+        tightBox = isTightBox(ram)
         struggled = prefs.getInt(KEY_STRUGGLED_VERSION, 0) == BuildConfig.VERSION_CODE
         _setting.value = Setting.entries.firstOrNull { it.name == prefs.getString(KEY_SETTING, null) } ?: Setting.AUTOMATIC
         refresh()
