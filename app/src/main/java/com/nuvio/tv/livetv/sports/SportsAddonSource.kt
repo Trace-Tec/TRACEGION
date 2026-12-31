@@ -24,6 +24,12 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
+ * Off in Monolith: a game's channels come only from the person's own playlists and their TV guide, so nothing on the
+ * Sports page depends on what else is installed.
+ */
+internal const val SPORTS_ASKS_ADDONS = false
+
+/**
  * Games from the sports addons you already have installed (HighFly, StremVerse, MediaFusion…).
  *
  * Nothing to switch on: every installed addon is looked at, and one counts as a sports addon when

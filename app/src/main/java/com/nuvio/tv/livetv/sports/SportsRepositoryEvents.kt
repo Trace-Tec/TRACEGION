@@ -291,10 +291,11 @@ internal fun SportsRepository.rankGameMatches(
     return ranked
 }
 /** Add-ons that give live game streams (Backups & Game Channels' order). */
-suspend fun SportsRepository.liveStreamAddonNames(): List<String> = addonSource.liveStreamAddonNames()
+suspend fun SportsRepository.liveStreamAddonNames(): List<String> =
+    if (SPORTS_ASKS_ADDONS) addonSource.liveStreamAddonNames() else emptyList()
 /** An explicit live lookup for one game, independent of the replay cache. */
 internal suspend fun SportsRepository.liveAddonsForEndedGame(ev: SportsEvent): List<LiveChannel> = withContext(Dispatchers.IO) {
-    addonSource.findLive(ev).map { it.channel }
+    if (SPORTS_ASKS_ADDONS) addonSource.findLive(ev).map { it.channel } else emptyList()
 }
 
 // ---- games from the sports addons you have installed (see SportsAddonSource)

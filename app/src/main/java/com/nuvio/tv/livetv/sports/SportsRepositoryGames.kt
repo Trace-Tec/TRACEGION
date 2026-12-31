@@ -163,7 +163,7 @@ internal suspend fun SportsRepository.lookInAddons(ev: SportsEvent): Boolean {
         _suggestNuvioSports.value = found.suggestNuvioSports
     }
     val found = try {
-        addonSource.find(ev) { show(it, false) }
+        if (SPORTS_ASKS_ADDONS) addonSource.find(ev) { show(it, false) } else SportsAddonSource.Found(emptyList(), emptyList())
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
     } catch (_: Throwable) {
