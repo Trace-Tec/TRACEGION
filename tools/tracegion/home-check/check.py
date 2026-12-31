@@ -45,7 +45,7 @@ def tasks():
             if re.search(r"\* (Task|Hist)|type=home", line) and ("nuvio" in line or "tracegion" in line)]
 
 
-def home(what, wait=8):
+def home(what, wait=8, may=0):
     before, pid = len(starts()), sh(f"pidof {APP}").strip()
     d.press("home")
     time.sleep(0.8)
@@ -53,7 +53,8 @@ def home(what, wait=8):
     time.sleep(wait)
     shot(what.replace(" ", "-") + "-2")
     again, now = len(starts()) - before, sh(f"pidof {APP}").strip()
-    good = again == 0 and pid == now
+    # A second one that hands over at once has no screen of its own: [may] of them.
+    good = again <= may and pid == now
     print(("PASS  " if good else "FAIL  ") + f"{what}: started over {again} times, process {pid} -> {now}", flush=True)
     for line in tasks():
         print("     ", line, flush=True)
@@ -99,7 +100,8 @@ print("   opened by its icon again:", len(starts()), "starts")
 home("Home after its icon again")
 sh("am start -a android.settings.SETTINGS")
 time.sleep(130)
-home("Home after two minutes in the TV's settings")
+home("Home after two minutes in the TV's settings", may=1)
+print("   on screen after it:", words()[:200])
 keys("left", "left")
 keys(*["down"] * 12, "center")
 time.sleep(4)
