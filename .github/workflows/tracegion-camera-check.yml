@@ -12,6 +12,30 @@ permissions:
   actions: read
 
 jobs:
+  # The helper from the app, on an ARM computer with Android's own system libraries (Termux's image has them).
+  helper:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: vpn-android/native/go.mod
+          cache: false
+      - name: Try it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh run list -R "$GITHUB_REPOSITORY" -w tracegion-build.yml -b "$GITHUB_REF_NAME" -s success -L 1 --json databaseId -q '.[0].databaseId')
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" -q '.artifacts[] | select(.name | endswith(".apk")) | .id')
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > app.apk
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          sh native/reolink/testcam/media.sh "$RUNNER_TEMP/media"
+          (cd native/reolink && go build -o "$RUNNER_TEMP/testcam" ./testcam)
+          docker run --rm --privileged tonistiigi/binfmt --install arm >/dev/null
+          lscpu | grep -E 'Architecture|Model name|op-mode'
+          python3 tools/tracegion/camera-check/helper.py app.apk "$RUNNER_TEMP/testcam" "$RUNNER_TEMP/media"
+
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -66,6 +90,12 @@ jobs:
           adb install --abi ${{ matrix.abi }} -g "$RUNNER_TEMP/app.apk"
           dir=$(adb shell pm path com.tracegion.launcher | tr -d '\r' | sed 's/package://;s/base.apk//' | head -1)
           adb shell "ls -lR ${dir}lib | grep reolink"
+          # The emulator's stand-in for an ARM processor can't run Go programs (the "helper" job runs those on a real one).
+          # So here the same helper made for this computer takes its place. All the rest is the app as built.
+          (cd native/reolink && CGO_ENABLED=0 go build -o "$RUNNER_TEMP/helper" .)
+          program=$(adb shell "find ${dir}lib -name libnuvio_reolink.so" | tr -d '\r')
+          adb push "$RUNNER_TEMP/helper" /data/local/tmp/helper
+          adb shell "cat /data/local/tmp/helper > $program; ls -l $program"
           python3 tools/tracegion/camera-check/check.py
       - name: Pictures
         if: always()

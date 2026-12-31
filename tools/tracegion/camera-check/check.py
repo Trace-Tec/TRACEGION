@@ -135,6 +135,10 @@ def setup():
         shot(f"start{step}")
         now = words()
         print("   start:", now[:600], flush=True)
+        if "Continue without account" in now:
+            keys("right", "right", "center")
+            time.sleep(8)
+            continue
         if "| Skip" not in now:
             break
         keys("up", "up", "up", "down", "center")
