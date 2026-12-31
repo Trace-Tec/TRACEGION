@@ -5,10 +5,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class OneLauncherTest {
-    private fun step(another: Boolean = false, plain: Boolean = false, isHome: Boolean = true, restored: Boolean = false) =
-        OneLauncher.step(another, plain, isHome, restored)
+    private fun step(another: Boolean = false, byHome: Boolean = false, plain: Boolean = false, isHome: Boolean = true, restored: Boolean = false) =
+        OneLauncher.step(another, byHome, plain, isHome, restored)
 
     @Test fun `there is only ever one launcher open`() {
+        assertEquals(Step.TAKE_OVER, step(another = true, byHome = true))
         assertEquals(Step.HAND_OVER, step(another = true, plain = true))
         assertEquals(Step.HAND_OVER, step(another = true))
     }

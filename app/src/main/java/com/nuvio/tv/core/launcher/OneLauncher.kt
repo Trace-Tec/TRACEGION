@@ -16,14 +16,16 @@ internal object OneLauncher {
     private const val TAG = "OneLauncher"
     private var open: WeakReference<ComponentActivity>? = null
 
-    enum class Step { STAY, HAND_OVER, OPEN_AS_HOME }
+    enum class Step { STAY, TAKE_OVER, HAND_OVER, OPEN_AS_HOME }
 
     /**
-     * What a launcher that is just being created does. [another]: one is already open, and it is the one that stays,
-     * however this one was opened: it has its page and its data. [plain]: opened by its icon, with nothing asked of it.
-     * [isHome]: this app is the TV's Home app.
+     * What a launcher that is just being created does. [another]: one is already open. [byHome]: this one was opened as
+     * the Home app, and then it stays: closing it again showed the TV's own home screen. So the launcher loads once more
+     * the first time Home is pressed after it was made the Home app, and never after. [plain]: by its icon, with nothing
+     * asked of it. [isHome]: this app is the TV's Home app.
      */
-    internal fun step(another: Boolean, plain: Boolean, isHome: Boolean, restored: Boolean): Step = when {
+    internal fun step(another: Boolean, byHome: Boolean, plain: Boolean, isHome: Boolean, restored: Boolean): Step = when {
+        another && byHome -> Step.TAKE_OVER
         another -> Step.HAND_OVER
         plain && isHome && !restored -> Step.OPEN_AS_HOME
         else -> Step.STAY
@@ -33,10 +35,12 @@ internal object OneLauncher {
     fun settle(activity: ComponentActivity, restored: Boolean, pass: (ComponentActivity, Intent) -> Unit): Boolean {
         val intent = activity.intent
         val other = open?.get()?.takeIf { it !== activity && !it.isFinishing && !it.isDestroyed }
+        val byHome = intent?.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)
         val plain = intent?.action == Intent.ACTION_MAIN && intent.data == null &&
             (intent.hasCategory(Intent.CATEGORY_LAUNCHER) || intent.hasCategory(Intent.CATEGORY_LEANBACK_LAUNCHER))
-        when (step(other != null, plain, LauncherSetup.isDefaultHome(activity), restored)) {
+        when (step(other != null, byHome, plain, LauncherSetup.isDefaultHome(activity), restored)) {
             Step.STAY -> Unit
+            Step.TAKE_OVER -> other?.finishAndRemoveTask()
             Step.HAND_OVER -> if (other != null && toFront(activity, other)) {
                 if (!plain && intent != null) pass(other, intent)
                 if (activity.taskId == other.taskId) activity.finish() else activity.finishAndRemoveTask()
