@@ -139,6 +139,7 @@ internal fun ModernSidebarScaffold(
     val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
 
     var isSidebarExpanded by remember { mutableStateOf(false) }
+    val pageChange = rememberMenuPageChange()
     // Side-menu Move (hold OK on a page): what's shown, and the carried page keeps the focus.
     androidx.compose.runtime.SideEffect { com.nuvio.tv.launcher.SidebarPageMenuRequest.publish(drawerItems, isSidebarExpanded) }
     com.nuvio.tv.launcher.SidebarCarriedFocus(drawerItems, drawerItemFocusRequesters)
@@ -464,6 +465,7 @@ internal fun ModernSidebarScaffold(
                     hideBuiltInHeaders = hideBuiltInHeaders,
                     discoverInMenu = drawerItems.any { it.route == Screen.Discover.route }
                 )
+                MenuPageCover(pageChange)
             }
         }
 
@@ -583,11 +585,9 @@ internal fun ModernSidebarScaffold(
                             }
                             keyboardController?.hide()
                             onNavigate(targetRoute)
-                            navigateToDrawerRoute(
-                                navController = navController,
-                                currentRoute = currentRoute,
-                                targetRoute = targetRoute
-                            )
+                            pageChange.go(currentRoute, targetRoute) {
+                                navigateToDrawerRoute(navController, currentRoute, targetRoute)
+                            }
                             pendingSidebarFocusRequest = false
                             isSidebarExpanded = false
                             sidebarCollapsePending = false

@@ -206,6 +206,9 @@ class GuidePicturesTest {
 
     @Test fun `the blocks take over the info panel, not the preview`() {
         val s = LiveTvSettings()
+        // OK plays in the box first, whatever the setting for the other guide says.
+        assertEquals(false, s.copy(openFullscreenOnSelect = true).asPictureGuide(false).openFullscreenOnSelect)
+        assertEquals(true, s.copy(openFullscreenOnSelect = true, guidePictures = false).asPictureGuide(false).openFullscreenOnSelect)
         assertEquals(Triple(s.showPreview, false, true), s.asPictureGuide(false).let { Triple(it.showPreview, it.showProgramDetails, it.showProgramTimes) })
         assertEquals(s.copy(guidePictures = false), s.asPictureGuide(true))
         assertEquals(s.copy(guidePictures = false), s.copy(guidePictures = false).asPictureGuide(false))

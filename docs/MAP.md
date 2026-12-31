@@ -2035,6 +2035,7 @@ shared helpers: `docs/HELPERS.md`.
 
 - `LaunchIntentReplay.kt`: isFreshLaunchIntent()
 - `MainActivity.kt`: LocalSidebarExpanded, LocalRootContentInset, LocalForkPageInset, LocalOpenSidebar, LocalContentFocusRequester, SplashBackground, LocalSplashBackground, SIDEBAR_AUTO_COLLAPSE_DELAY_MS, SIDEBAR_FOCUS_RECOVERY_ATTEMPTS, MAX_SUPPORTED_FONT_SCALE, +4
+- `MenuPageChange.kt`: MenuPageChange, rememberMenuPageChange(), MenuPageCover()
 - `ModernSidebarBlurPanel.kt`: ModernSidebarBlurPanel()
 - `NuvioApplication.kt`: NuvioApplication
 - `SidebarLabels.kt`: SidebarLabelSizes, SidebarLabel()

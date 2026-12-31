@@ -235,7 +235,9 @@ internal fun MuiLiveTvScreen(
     // last on this TV (kept on the TV only, not synced).
     val appCtx = androidx.compose.ui.platform.LocalContext.current
     val tabStore = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("mui_live_tv", android.content.Context.MODE_PRIVATE)
-    fun openingTab() = when (vm.settings.value.openLiveTvTab) {
+    // Channels is for phones: on a TV the guide has the same channels and groups, and what plays, in one place.
+    val phoneDevice = com.nuvio.tv.mobile.rememberIsPhoneDevice()
+    fun openingTab() = if (!phoneDevice) 1 else when (vm.settings.value.openLiveTvTab) {
         "channels" -> 0
         "last" -> tabStore.getInt("last_tab", 1)
         else -> 1
@@ -243,7 +245,6 @@ internal fun MuiLiveTvScreen(
     var tab by rememberSaveable { mutableIntStateOf(openingTab()) }
     val saved = vm.settings.collectAsStateWithLifecycle().value.let { if (com.nuvio.tv.mobile.rememberIsCompact()) it.copy(smallHeader = true) else it } // A sideways phone is short
     // The guide with pictures leaves out the info panel. Channels has no guide to change.
-    val phoneDevice = com.nuvio.tv.mobile.rememberIsPhoneDevice()
     val settings = remember(saved, phoneDevice, tab) { if (tab == 1) saved.asPictureGuide(phoneDevice) else saved }
     // Right after the app starts the saved settings may not be read yet: pick the opening tab again once they are.
     var tabFromSettings by rememberSaveable { mutableStateOf(vm.settingsLoaded.value) }
@@ -1178,8 +1179,8 @@ private fun MuiBrowse(
             }
             // Tabs always show their names.
             MuiTab(stringResource(R.string.iptv_settings_guide), selected = tab == 1, modifier = downToList, requester = tabReq1, onClick = { onTab(1) })
-            Spacer(Modifier.width(MuiTopBarGap))
-            MuiTab(stringResource(R.string.iptv_settings_channels), selected = tab == 0, modifier = downToList, requester = tabReq0, onClick = { onTab(0) })
+            if (com.nuvio.tv.mobile.rememberIsPhoneDevice()) Spacer(Modifier.width(MuiTopBarGap))
+            if (com.nuvio.tv.mobile.rememberIsPhoneDevice()) MuiTab(stringResource(R.string.iptv_settings_channels), selected = tab == 0, modifier = downToList, requester = tabReq0, onClick = { onTab(0) })
             if (guide) {
                 Spacer(Modifier.width(MuiTopBarGap))
                 MuiRoundButton(Icons.Filled.Search, stringResource(R.string.nav_search), onClick = onSearch)

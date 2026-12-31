@@ -10,6 +10,7 @@ Settings › Advanced › Performance Mode: Automatic (default), On or Off. It b
 |---|---|
 | Effects | No side menu, stream list, Live TV panel or Glass theme blur, no expanding posters, no trailers on Home, no carousel motion, still loading placeholders |
 | Live TV lists | Cut off straight at the screen's edge instead of fading out, which drew the whole list twice in every frame |
+| Side menu | The page fades out under the closing menu first; Live TV's video stops and the next page is built while it is covered, and it fades in once frames come on time (`MenuPageChange.kt`) |
 | Home rows | 2 catalog rows loaded first instead of 4, 1 row ahead instead of 2; Modern rows start with 30 titles and open 30 more at their end (settled when Home is created) |
 | Backdrops | Loaded as if the screen were 960 px wide |
 | Live TV and Sports updates | Wait until the remote has been still for 5 seconds, at most a minute each time; what you ask for yourself never waits |

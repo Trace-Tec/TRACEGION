@@ -71,7 +71,8 @@ import kotlinx.coroutines.delay
  * info panel: the block itself says what is on, so there is room for tall rows. While a channel plays, its picture is in a
  * box at the top right with what is on it beside it; with nothing playing the rows have that room too.
  *
- * Light enough for a small TV stick: only the blocks on screen ask for a picture, one small copy each, and nothing here moves.
+ * Light enough for a small TV stick: only the blocks on screen ask for a picture, one small copy each, and only the long
+ * titles of the channel you are on move.
  */
 
 internal val PICTURE_ROW_H = 108.dp
@@ -90,11 +91,15 @@ private const val PICTURE_PX_H = 360
 /** Moving quickly through the channels asks for nothing: a picture is looked for once its block has stayed this long. */
 private const val PICTURE_WAIT_MS = 220L
 
+/** The titles of the channel you are on start to slide once you have stayed on it this long. */
+private const val TITLE_WAIT_MS = 500L
+
 /** With pictures on, the parts the blocks take over are off in the guide. The saved settings stay as they are. */
 internal fun LiveTvSettings.asPictureGuide(phone: Boolean): LiveTvSettings =
     if (!guidePictures) this
     else if (phone) copy(guidePictures = false)
-    else copy(showProgramDetails = false, showProgramTimes = true)
+    // OK plays a channel in the box, and OK on it again is full screen: always so here, as the box is part of this guide.
+    else copy(showProgramDetails = false, showProgramTimes = true, openFullscreenOnSelect = false)
 
 internal fun pictureNameWidth(guideW: Dp): Dp = if (guideW <= 0.dp) PICTURE_NAME_W else (guideW * 0.2f).coerceIn(112.dp, PICTURE_NAME_W)
 
@@ -154,6 +159,10 @@ internal fun GuidePictureFace(
     focused: Boolean,
     moving: () -> Boolean,
     scrollPx: () -> Int,
+    /** How wide the part of the times on screen is; 0 while that isn't known. */
+    viewPx: () -> Int = { 0 },
+    /** The channel you are on: its long titles slide. */
+    rowOn: () -> Boolean = { false },
 ) {
     val accent = Mui.accent
     val shape = pageCardShape(14.dp)
@@ -174,11 +183,11 @@ internal fun GuidePictureFace(
                 }
             },
     ) {
-        // A show under way starts left of the screen: its picture and words keep to the part you can see.
+        // A show can start left of the screen or end right of it: its picture and words keep to the part you can see.
         Box(
             Modifier.layout { measurable, constraints ->
                 val shift = offScreen(scrollPx(), x, constraints.maxWidth)
-                val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = constraints.maxWidth - shift))
+                val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = seen(scrollPx(), viewPx(), x, shift, constraints.maxWidth)))
                 layout(constraints.maxWidth, placeable.height) { placeable.placeRelative(shift, 0) }
             },
         ) {
@@ -189,7 +198,7 @@ internal fun GuidePictureFace(
                 val block = w.toPx() - BLOCK_EDGES.toPx()
                 drawRect(accent, Offset(block * progress - offScreen(scrollPx(), x, block.toInt()) - 1.5.dp.toPx(), 0f), Size(3.dp.toPx(), size.height), alpha = 0.6f)
             })
-            if (w >= 56.dp) GuidePictureWords(of, w, title, times, live, past, replay, liveTag, newTag, focused, moving)
+            if (w >= 56.dp) GuidePictureWords(of, w, title, times, live, past, replay, liveTag, newTag, focused, moving, rowOn)
         }
     }
 }
@@ -200,6 +209,13 @@ private val BLOCK_EDGES = 6.dp
 /** How much of a block is past the left edge of the times; its last part always keeps some of the words. */
 private fun Density.offScreen(scroll: Int, x: Dp, width: Int): Int =
     (scroll - x.roundToPx()).coerceIn(0, (width - 72.dp.roundToPx()).coerceAtLeast(0))
+
+/** How much of a block, from [shift] on, is on screen before the right edge of the times. */
+private fun Density.seen(scroll: Int, view: Int, x: Dp, shift: Int, width: Int): Int {
+    val rest = width - shift
+    if (view <= 0) return rest
+    return (scroll + view - x.roundToPx() - shift).coerceIn(minOf(72.dp.roundToPx(), rest), rest)
+}
 
 /** "9:00 PM – 9:30 PM" as "9:00 – 9:30" where there is no room for more; the times above say which half of the day. */
 internal fun shortRange(times: String): String = times.replace(HALF_OF_DAY, "")
@@ -273,11 +289,21 @@ private fun GuidePictureWords(
     newTag: Boolean,
     focused: Boolean,
     moving: () -> Boolean,
+    rowOn: () -> Boolean,
 ) {
     val narrow = w < 170.dp
     val twoLines = w < 330.dp
     val quiet = if (past && !focused) Mui.Dim else Mui.Text
     val slide = focused && !moving()
+    // Once you stay on a channel, not on every one you pass.
+    val on = rowOn()
+    val titles by produceState(false, on) {
+        value = false
+        if (on) { delay(TITLE_WAIT_MS); value = true }
+    }
+    // Two lines are enough for most titles of a short show; one that is still cut goes on one line to slide.
+    var cut by remember(title, w) { mutableStateOf(false) }
+    val slideTitle = titles && !moving() && (!twoLines || cut)
     Column(
         Modifier.fillMaxSize().padding(start = if (narrow) 10.dp else 16.dp, end = 10.dp, bottom = 3.dp),
         verticalArrangement = Arrangement.Center,
@@ -286,7 +312,8 @@ private fun GuidePictureWords(
             if (replay) Icon(Icons.Filled.Replay, null, tint = if (focused) Mui.accent else Mui.Dim, modifier = Modifier.padding(end = 6.dp).size(18.dp))
             MuiText(
                 title, size = if (w < 130.dp) 15 else if (narrow) 18 else 25, strong = true, weight = FontWeight.Bold, color = quiet,
-                maxLines = if (twoLines) 2 else 1, marquee = slide && !twoLines, modifier = Modifier.weight(1f, fill = false),
+                maxLines = if (twoLines && !slideTitle) 2 else 1, marquee = slideTitle, marqueeForever = true,
+                onCut = if (twoLines) { c -> if (c && !slideTitle) cut = true } else null, modifier = Modifier.weight(1f, fill = false),
             )
             if (!twoLines) Tags(liveTag, newTag)
         }

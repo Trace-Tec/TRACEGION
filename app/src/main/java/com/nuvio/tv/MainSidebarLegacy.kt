@@ -110,6 +110,7 @@ internal fun LegacySidebarScaffold(
     onSidebarExpandedChange: (Boolean) -> Unit = {}
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val pageChange = rememberMenuPageChange()
     val drawerItemFocusRequesters = rememberDrawerItemFocusRequesters(drawerItems)
     // Side-menu Move (hold OK on a page): what's shown, and the carried page keeps the focus.
     androidx.compose.runtime.SideEffect { com.nuvio.tv.launcher.SidebarPageMenuRequest.publish(drawerItems, drawerState.currentValue == DrawerValue.Open) }
@@ -330,11 +331,9 @@ internal fun LegacySidebarScaffold(
                                             return@LegacySidebarButton
                                         }
                                         onNavigate(item.route)
-                                        navigateToDrawerRoute(
-                                            navController = navController,
-                                            currentRoute = currentRoute,
-                                            targetRoute = item.route
-                                        )
+                                        pageChange.go(currentRoute, item.route) {
+                                            navigateToDrawerRoute(navController, currentRoute, item.route)
+                                        }
                                         drawerState.setValue(DrawerValue.Closed)
                                         pendingContentFocusTransfer = currentRoute == item.route
                                     },
@@ -505,6 +504,7 @@ internal fun LegacySidebarScaffold(
                     hideBuiltInHeaders = hideBuiltInHeaders,
                     discoverInMenu = drawerItems.any { it.route == Screen.Discover.route }
                 )
+                MenuPageCover(pageChange)
             }
             com.nuvio.tv.mobile.MobileMenuBackdrop(drawerState.currentValue == DrawerValue.Open) { drawerState.setValue(DrawerValue.Closed) }
         }

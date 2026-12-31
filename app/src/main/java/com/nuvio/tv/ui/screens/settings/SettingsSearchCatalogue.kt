@@ -134,7 +134,6 @@ internal fun settingsSearchCatalogue(
     }
     live(SettingsCategory.LIVE_TV, LiveTvPage.PLAYBACK, "watching") {
         row(R.string.iptv_settings_open_live_tv_on, R.string.iptv_settings_open_live_tv_on_summary)
-        row(R.string.mui_set_open_tab, R.string.mui_set_open_tab_summary)
         row(R.string.iptv_settings_play_last_channel_in_the_preview, R.string.iptv_settings_opening_live_tv_starts_the_channel_you_watched)
         row(R.string.iptv_settings_start_in_full_screen, R.string.iptv_settings_the_first_time_you_open_live_tv_after)
         row(R.string.home_live_keep, R.string.home_live_keep_hint)
@@ -142,7 +141,6 @@ internal fun settingsSearchCatalogue(
         row(R.string.home_live_mute, R.string.home_live_mute_hint)
         row(R.string.home_live_timeout, R.string.home_live_timeout_hint)
         row(R.string.iptv_settings_simple_live_tv, R.string.iptv_settings_simple_live_tv_description)
-        row(R.string.iptv_settings_ok_opens_full_screen, R.string.iptv_settings_ok_on_a_show_goes_straight_to_full)
         row(R.string.iptv_settings_land_on_channel_names_like_a_cable_box, R.string.iptv_settings_picking_a_group_lands_on_the_channel_names)
         row(R.string.iptv_settings_groups_on_hold_left, R.string.iptv_settings_groups_on_hold_left_hint)
         row(R.string.iptv_settings_overlay_mode, R.string.iptv_settings_left_while_watching_shows_channels_and_schedules_over)

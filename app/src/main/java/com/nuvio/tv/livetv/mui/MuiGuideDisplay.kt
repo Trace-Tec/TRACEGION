@@ -150,20 +150,22 @@ internal fun MuiGuideDisplayPanel(
                 OpenGroup.FAVORITES -> stringResource(R.string.iptv_settings_favorites)
                 OpenGroup.DEFAULT -> stringResource(R.string.iptv_settings_open_group_default)
             }
-            Two({ m -> ValueTile(stringResource(R.string.mui_set_open_tab), openTab, m) {
+            val tabTile: @Composable (Modifier) -> Unit = { m -> ValueTile(stringResource(R.string.mui_set_open_tab), openTab, m) {
                     vm.updateSettings { it.copy(openLiveTvTab = com.nuvio.tv.livetv.modern.modernNext(it.openLiveTvTab, listOf("guide", "channels", "last"))) }
-                } },
-                { m -> ValueTile(stringResource(R.string.mui_disp_open_group), openGroup, m) {
+                } }
+            val groupTile: @Composable (Modifier) -> Unit = { m -> ValueTile(stringResource(R.string.mui_disp_open_group), openGroup, m) {
                     vm.updateSettings {
                         val all = OpenGroup.entries
                         val next = all[(all.indexOf(it.openGroup) + 1) % all.size]
                         it.copy(openGroup = next, rememberLastGroup = next == OpenGroup.LAST)
                     }
-                } })
+                } }
+            // A TV has the guide alone.
+            if (com.nuvio.tv.mobile.MobileMode.phoneDevice) Two(tabTile, groupTile) else Two(groupTile)
         }
         when (tab) {
             MuiDisplayTab.GROUPS -> {
-                Heading(stringResource(R.string.mui_disp_group_list), stringResource(R.string.mui_disp_both_tabs))
+                Heading(stringResource(R.string.mui_disp_group_list), stringResource(R.string.mui_disp_both_tabs).takeIf { com.nuvio.tv.mobile.MobileMode.phoneDevice })
                 Two({ m -> SwitchTile(stringResource(R.string.mui_set_group_icons), stringResource(R.string.mui_disp_group_icons_note), settings.groupIcons, m) { vm.updateSettings { it.copy(groupIcons = !it.groupIcons) } } },
                     { m -> SwitchTile(stringResource(R.string.mui_disp_counts), stringResource(R.string.mui_disp_counts_note), settings.showGroupCounts, m) { vm.updateSettings { it.copy(showGroupCounts = !it.showGroupCounts) } } })
                 val builtIns = listOfNotNull(

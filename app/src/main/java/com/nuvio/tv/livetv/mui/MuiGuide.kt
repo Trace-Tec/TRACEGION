@@ -1213,6 +1213,7 @@ internal fun MuiGuide(
                                         requester = reqFor(cellKey(ch, p)), scrollPx = { hScroll.value },
                                         moving = { holdingLeft },
                                         picture = if (pictures) GuidePicture(vm, ch, p, now) else null,
+                                        viewPx = { hScroll.viewportSize }, rowOn = { rowSel && !groupsOpen },
                                         onFocus = {
                                             onName = false
                                             onChannelFocus(ch.key)
@@ -1619,6 +1620,8 @@ private fun GuideCell(
     onFocusChange: ((Boolean) -> Unit)? = null,
     /** The guide with pictures: what fills the block instead of the plain cell. */
     picture: GuidePicture? = null,
+    viewPx: () -> Int = { 0 },
+    rowOn: () -> Boolean = { false },
 ) {
     MuiFocusBox(
         Modifier.offset(x = x).width(w).fillMaxHeight().padding(vertical = 4.dp, horizontal = 3.dp),
@@ -1635,7 +1638,7 @@ private fun GuideCell(
         // The outer focusable box keeps its exact width and position, including during fast-forward.
         if (!render && !focused) return@MuiFocusBox
         if (picture != null) {
-            GuidePictureFace(picture, x, w, title, times, live, past, progress, replay, liveTag, newTag, focused, moving, scrollPx)
+            GuidePictureFace(picture, x, w, title, times, live, past, progress, replay, liveTag, newTag, focused, moving, scrollPx, viewPx, rowOn)
             return@MuiFocusBox
         }
         val accent = Mui.accent

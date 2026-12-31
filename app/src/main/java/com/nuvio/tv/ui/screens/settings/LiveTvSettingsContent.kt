@@ -927,8 +927,8 @@ internal fun LiveTvSettingsContent(
                         value = openGroupLabel(context, s.openGroup),
                         onClick = { dialog = LiveDialog.OpenGroupChoice }
                     )
-                    // Which tab (Guide or Channels) Live TV opens on.
-                    SettingsActionRow(
+                    // Which tab (Guide or Channels) Live TV opens on; a TV has the guide alone.
+                    if (com.nuvio.tv.mobile.MobileMode.phoneDevice) SettingsActionRow(
                         title = context.getString(R.string.mui_set_open_tab),
                         subtitle = context.getString(R.string.mui_set_open_tab_summary),
                         value = context.getString(when (s.openLiveTvTab) { "channels" -> R.string.mui_channels; "last" -> R.string.mui_set_open_tab_last; else -> R.string.mui_guide }),
@@ -985,7 +985,8 @@ internal fun LiveTvSettingsContent(
                         s.simpleLiveTv,
                         { update { it.copy(simpleLiveTv = !it.simpleLiveTv) } }
                     )
-                    SettingsToggleRow(
+                    // The guide with pictures plays a channel in its box first, always.
+                    if (com.nuvio.tv.mobile.MobileMode.phoneDevice || !s.guidePictures) SettingsToggleRow(
                         context.getString(R.string.iptv_settings_ok_opens_full_screen),
                         context.getString(R.string.iptv_settings_ok_on_a_show_goes_straight_to_full),
                         s.openFullscreenOnSelect,

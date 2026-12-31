@@ -697,13 +697,19 @@ internal fun MuiText(
     strong: Boolean = false,
     /** A single line too long for its room slides along once, as the classic guide does. Only for the focused item. */
     marquee: Boolean = false,
+    /** With [marquee]: again and again, resting at the start each time, for as long as it is on. */
+    marqueeForever: Boolean = false,
+    /** Whether the text had to be cut to fit. */
+    onCut: ((Boolean) -> Unit)? = null,
 ) {
     val slide = marquee && maxLines == 1
     // A different text starts a fresh pass even if it measures to the same width.
     androidx.compose.runtime.key(if (slide) text else null) {
         Text(
             text = text,
-            modifier = if (slide) modifier.basicMarquee(iterations = 1, initialDelayMillis = 1_200) else modifier,
+            modifier = if (!slide) modifier
+            else if (marqueeForever) modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 900, repeatDelayMillis = 2_200, velocity = 45.dp)
+            else modifier.basicMarquee(iterations = 1, initialDelayMillis = 1_200),
             color = color,
             fontSize = size.sp,
             fontWeight = if (strong) FontWeight.Bold else FontWeight.Normal,
@@ -711,6 +717,7 @@ internal fun MuiText(
             textAlign = align,
             softWrap = !slide,
             overflow = if (slide) TextOverflow.Clip else TextOverflow.Ellipsis,
+            onTextLayout = onCut?.let { cut -> { layout -> cut(layout.hasVisualOverflow) } },
         )
     }
 }
