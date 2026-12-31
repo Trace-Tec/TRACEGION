@@ -49,6 +49,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
@@ -56,19 +59,28 @@ import coil3.request.ImageRequest
 import com.nuvio.tv.R
 import com.nuvio.tv.core.whatsnew.NewTitle
 import com.nuvio.tv.core.whatsnew.StreamingService
+import com.nuvio.tv.core.whatsnew.WhatsNewRepository
 import com.nuvio.tv.ui.components.LoadingIndicator
+import com.nuvio.tv.ui.components.MenuButton
 import com.nuvio.tv.ui.components.NUVIO_TAB_LIFT_ROOM
+import com.nuvio.tv.ui.components.NuvioChoice
+import com.nuvio.tv.ui.components.NuvioChoiceMenu
 import com.nuvio.tv.ui.components.NuvioMessage
 import com.nuvio.tv.ui.components.NuvioPageTop
 import com.nuvio.tv.ui.components.NuvioSectionHeading
+import com.nuvio.tv.ui.components.NuvioTabSurface
 import com.nuvio.tv.ui.components.NuvioTile
 import com.nuvio.tv.ui.components.TabLine
 import com.nuvio.tv.ui.components.menuReturn
 import com.nuvio.tv.ui.components.selectedTabFocus
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.util.datePattern
 import com.nuvio.tv.ui.util.tryRequestFocus
 import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
+import java.util.Locale
 import kotlinx.coroutines.delay
 
 /** Going along the services loads each one the highlight rests on, not every one it passes. */
@@ -89,17 +101,18 @@ private val TILE_HEIGHT = 137.dp
 private const val PICTURE_PX_W = 512
 private const val PICTURE_PX_H = 288
 
-/** What's New: the streaming services along the top, and what came out on the one picked in the last 30 days. */
+/** What's New: the streaming services along the top, and what came out on the one picked in the last 30 days, or in a month of the past year. */
 @Composable
 fun WhatsNewScreen(onOpenTitle: (id: String, type: String) -> Unit, viewModel: WhatsNewViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    WhatsNewPage(state, onPick = viewModel::pick, onRetry = viewModel::retry, onOpenTitle = onOpenTitle)
+    WhatsNewPage(state, onPick = viewModel::pick, onMonth = viewModel::pickMonth, onRetry = viewModel::retry, onOpenTitle = onOpenTitle)
 }
 
 @Composable
 internal fun WhatsNewPage(
     state: WhatsNewState,
     onPick: (StreamingService) -> Unit,
+    onMonth: (YearMonth?) -> Unit,
     onRetry: () -> Unit,
     onOpenTitle: (id: String, type: String) -> Unit,
     today: LocalDate = LocalDate.now()
@@ -119,7 +132,8 @@ internal fun WhatsNewPage(
     Column(Modifier.fillMaxSize().menuReturn().padding(top = NuvioTheme.spacing.xl)) {
         NuvioPageTop(
             stringResource(R.string.whats_new_on, state.service.label), Modifier.padding(edge),
-            subtitle = stringResource(R.string.whats_new_subtitle)
+            subtitle = state.month?.let { stringResource(R.string.whats_new_subtitle_month, it.label()) } ?: stringResource(R.string.whats_new_subtitle),
+            beside = { MonthButton(state.month, today, onMonth) }
         )
         TabLine(selectedTab = selectedTab) {
             ServiceTabs(state.service, state.logos, selectedTab, onPick)
@@ -131,8 +145,11 @@ internal fun WhatsNewPage(
                 action = stringResource(R.string.action_retry), onAction = onRetry
             )
             titles == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
-            titles.isEmpty -> NuvioMessage(stringResource(R.string.whats_new_nothing, state.service.label), null, Modifier.fillMaxSize())
-            else -> key(state.service) {
+            titles.isEmpty -> NuvioMessage(
+                state.month?.let { stringResource(R.string.whats_new_nothing_month, state.service.label, it.label()) } ?: stringResource(R.string.whats_new_nothing, state.service.label),
+                null, Modifier.fillMaxSize()
+            )
+            else -> key(state.service, state.month) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     @Composable
                     fun Titles(heading: Int, all: List<NewTitle>) {
@@ -144,7 +161,7 @@ internal fun WhatsNewPage(
                             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)
                         ) {
                             items(all, key = { it.key }) { title ->
-                                NewTitleTile(title, today, if (opened == title.key) Modifier.focusRequester(lastTile) else Modifier) {
+                                NewTitleTile(title, today, state.month != null, if (opened == title.key) Modifier.focusRequester(lastTile) else Modifier) {
                                     opened = title.key
                                     onOpenTitle("tmdb:${title.tmdbId}", if (title.series) "series" else "movie")
                                 }
@@ -158,6 +175,27 @@ internal fun WhatsNewPage(
         }
     }
 }
+
+/** Which stretch of time the page is about: the last 30 days, or one of the past twelve months from a list. */
+@Composable
+private fun MonthButton(month: YearMonth?, today: LocalDate, onMonth: (YearMonth?) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val lately = stringResource(R.string.whats_new_last_30)
+    MenuButton({ open = true }) { place, press ->
+        NuvioTabSurface(selected = month != null, onClick = press, modifier = place) {
+            Text(month?.label() ?: lately, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+            Icon(Icons.Default.ArrowDropDown, null, Modifier.size(NuvioTheme.spacing.xl))
+        }
+    }
+    if (open) NuvioChoiceMenu(
+        stringResource(R.string.whats_new_when),
+        listOf(NuvioChoice<YearMonth?>(null, lately)) + WhatsNewRepository.months(today).map { NuvioChoice<YearMonth?>(it, it.label()) },
+        selected = month, onPick = { open = false; onMonth(it) }, onDismiss = { open = false }
+    )
+}
+
+/** "March 2026", as the region writes it. */
+private fun YearMonth.label(): String = DateTimeFormatter.ofPattern(datePattern("MMMMyyyy"), Locale.getDefault()).format(atDay(1))
 
 private val NewTitle.key: String get() = "$series:$tmdbId"
 
@@ -240,7 +278,9 @@ private fun NewTitleTile(title: NewTitle, today: LocalDate, modifier: Modifier, 
                 )
                 daysAgo(title.date, today)?.let { days ->
                     Text(
-                        when (days) {
+                        // "Out Mar 14" in a month of its own: "290 days ago" says nothing.
+                        if (dated) stringResource(R.string.whats_new_out_on, DateTimeFormatter.ofPattern(datePattern("MMMd"), Locale.getDefault()).format(LocalDate.parse(title.date)))
+                        else when (days) {
                             0 -> stringResource(R.string.whats_new_today)
                             1 -> stringResource(R.string.whats_new_yesterday)
                             else -> pluralStringResource(R.plurals.whats_new_days_ago, days, days)

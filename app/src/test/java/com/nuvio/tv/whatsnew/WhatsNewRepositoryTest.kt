@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import java.time.YearMonth
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -66,7 +68,7 @@ class WhatsNewRepositoryTest {
         coEvery { api.getTvDetails(12, any(), any()) } returns seasons(6 to "2025-01-01", 7 to "2026-10-01")
         val settings = mockk<TmdbSettingsDataStore> { every { settings } returns MutableStateFlow(TmdbSettings()) }
 
-        val found = WhatsNewRepository(app, api, settings).load(StreamingService.NETFLIX, today).getOrThrow()
+        val found = WhatsNewRepository(app, api, settings).load(StreamingService.NETFLIX, today = today).getOrThrow()
         assertEquals(listOf("Newer", "Older"), found.movies.map { it.name })
         assertEquals(listOf("Back again" to 3, "Brand new" to 1), found.shows.map { it.name to it.season })
 
@@ -79,5 +81,27 @@ class WhatsNewRepositoryTest {
 
         // Kept on the TV for the next time.
         assertEquals(found, WhatsNewRepository(app, api, settings).saved(StreamingService.NETFLIX))
+
+        // A month of its own: from its first day to its last, kept apart from the last 30 days.
+        coEvery { api.newStreamingMovies(any(), any(), any(), "2026-02-01", "2026-02-28", any(), firstOut = "2025-02-28") } returns found(
+            TmdbDiscoverResult(20, title = "In February", backdropPath = "/f.jpg", releaseDate = "2026-02-14")
+        )
+        coEvery { api.newStreamingShows(any(), any(), any(), any(), firstFrom = "2026-02-01", firstTo = "2026-02-28") } returns found()
+        coEvery { api.newStreamingShows(any(), any(), any(), any(), airFrom = "2026-02-01", airTo = "2026-02-28") } returns found()
+        val february = YearMonth.of(2026, 2)
+        val then = whatsNew.load(StreamingService.NETFLIX, february, today).getOrThrow()
+        assertEquals(listOf("In February"), then.movies.map { it.name })
+        assertEquals(then, WhatsNewRepository(app, api, settings).saved(StreamingService.NETFLIX, february))
+        assertEquals(found, WhatsNewRepository(app, api, settings).saved(StreamingService.NETFLIX))
+        // A month that is over is asked for once a week, not every day.
+        assertTrue(whatsNew.isFresh(StreamingService.NETFLIX, february, today.plusDays(2)))
+        assertFalse(whatsNew.isFresh(StreamingService.NETFLIX, null, today.plusDays(2)))
+    }
+
+    @Test fun `the past twelve months can be picked, this one first`() {
+        val months = WhatsNewRepository.months(LocalDate.of(2027, 1, 5))
+        assertEquals(12, months.size)
+        assertEquals(YearMonth.of(2027, 1), months.first())
+        assertEquals(YearMonth.of(2026, 2), months.last())
     }
 }

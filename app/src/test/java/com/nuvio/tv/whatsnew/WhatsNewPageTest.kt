@@ -94,7 +94,7 @@ class WhatsNewPageTest {
             view = LocalView.current
             NuvioTheme(appTheme = AppTheme.TRACEGION, launcherSkin = AppSkin.GLASS) {
                 Box(Modifier.fillMaxSize().pageBackground()) {
-                    WhatsNewPage(state, onPick = { state = WhatsNewState(it, titles, logos = logos) }, onRetry = {}, onOpenTitle = { id, type -> opened += "$type $id" }, today = today)
+                    WhatsNewPage(state, onPick = { state = WhatsNewState(it, titles, logos = logos) }, onMonth = { state = state.copy(month = it) }, onRetry = {}, onOpenTitle = { id, type -> opened += "$type $id" }, today = today)
                 }
             }
         }
@@ -122,5 +122,15 @@ class WhatsNewPageTest {
         on("Open Range Road")
         press(Key.DirectionCenter)
         assertEquals(listOf("movie tmdb:6"), opened)
+        // Up to the month, beside the page's name.
+        press(Key.DirectionUp); press(Key.DirectionUp); press(Key.DirectionUp)
+        on("Last 30 Days")
+        compose.runOnIdle { state = state.copy(month = java.time.YearMonth.from(today)) }
+        settle()
+        compose.onAllNodes(hasText("Released in", substring = true)).fetchSemanticsNodes().let { assertTrue(it.isNotEmpty()) }
+        compose.onAllNodes(hasText("Last 30 Days")).fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+        shot("whats-new-month")
+        press(Key.DirectionCenter)
+        on(java.time.format.DateTimeFormatter.ofPattern("MMMM").format(today))
     }
 }

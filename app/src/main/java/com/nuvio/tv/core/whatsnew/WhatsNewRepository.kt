@@ -9,6 +9,7 @@ import com.nuvio.tv.data.remote.api.TmdbDiscoverResult
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.time.LocalDate
+import java.time.YearMonth
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -29,6 +30,7 @@ import retrofit2.Response
 /**
  * What came out on each streaming service in the last [DAYS] days, from TMDB (which has it from JustWatch), for the United
  * States. A film counts from the day it could be watched at home, a show from its first episode or a new season's first.
+ * Or in one month of the past year: what of it is still on the service, which is all TMDB knows.
  * Kept on the TV for [KEEP_MS], so the page opens at once and TMDB is asked a few times a day at most.
  */
 @Singleton
@@ -39,30 +41,32 @@ class WhatsNewRepository @Inject constructor(
 ) {
     private class Kept(val at: Long, val day: String, val titles: NewOnService)
 
-    private val kept = mutableMapOf<StreamingService, Kept>()
+    private val kept = mutableMapOf<String, Kept>()
     private val providers = mutableMapOf<String, Map<Int, String>>()
     private val providersLock = Mutex()
     private val asking = Semaphore(4)
     private val folder get() = File(context.cacheDir, "whats_new")
 
-    /** What was found last time, however old, unless it is from another month. */
-    suspend fun saved(service: StreamingService): NewOnService? = withContext(Dispatchers.IO) { keptFor(service)?.titles }
+    /** What was found last time, for up to a week. [month]: a month of the past year, or null for the last [DAYS] days. */
+    suspend fun saved(service: StreamingService, month: YearMonth? = null): NewOnService? = withContext(Dispatchers.IO) { keptFor(name(service, month))?.titles }
 
-    suspend fun isFresh(service: StreamingService): Boolean = withContext(Dispatchers.IO) {
-        keptFor(service)?.let { System.currentTimeMillis() - it.at in 0 until KEEP_MS && it.day == LocalDate.now().toString() } == true
+    suspend fun isFresh(service: StreamingService, month: YearMonth? = null, today: LocalDate = LocalDate.now()): Boolean = withContext(Dispatchers.IO) {
+        // A month that is over hardly changes: once a week is enough for it.
+        val over = month != null && month < YearMonth.from(today)
+        keptFor(name(service, month))?.let { System.currentTimeMillis() - it.at in 0 until (if (over) SHOW_MS else KEEP_MS) && (over || it.day == today.toString()) } == true
     }
 
-    suspend fun load(service: StreamingService, today: LocalDate = LocalDate.now()): Result<NewOnService> = withContext(Dispatchers.IO) {
+    suspend fun load(service: StreamingService, month: YearMonth? = null, today: LocalDate = LocalDate.now()): Result<NewOnService> = withContext(Dispatchers.IO) {
         try {
             val language = tmdbSettings.settings.first().language
-            val from = today.minusDays(DAYS).toString()
-            val to = today.toString()
+            val from = (month?.atDay(1) ?: today.minusDays(DAYS)).toString()
+            val to = (month?.atEndOfMonth()?.takeIf { it < today } ?: today).toString()
             val titles = coroutineScope {
                 val movies = async { movies(service, language, from, to) }
                 val shows = async { shows(service, language, from, to) }
                 NewOnService(shows.await(), movies.await())
             }
-            keep(service, Kept(System.currentTimeMillis(), to, titles))
+            keep(name(service, month), Kept(System.currentTimeMillis(), today.toString(), titles))
             Result.success(titles)
         } catch (e: CancellationException) {
             throw e
@@ -163,13 +167,15 @@ class WhatsNewRepository @Inject constructor(
 
     private fun List<NewTitle>.newestFirst() = sortedByDescending { it.date.orEmpty() }
 
-    private fun keptFor(service: StreamingService): Kept? = synchronized(kept) {
-        kept[service] ?: runCatching { read(File(folder, "${service.name}.json").readText()) }.getOrNull()?.also { kept[service] = it }
+    private fun name(service: StreamingService, month: YearMonth?) = if (month == null) service.name else "${service.name}-$month"
+
+    private fun keptFor(name: String): Kept? = synchronized(kept) {
+        kept[name] ?: runCatching { read(File(folder, "$name.json").readText()) }.getOrNull()?.also { kept[name] = it }
     }?.takeIf { System.currentTimeMillis() - it.at in 0 until SHOW_MS }
 
-    private fun keep(service: StreamingService, now: Kept) {
-        synchronized(kept) { kept[service] = now }
-        runCatching { folder.mkdirs(); File(folder, "${service.name}.json").writeText(write(now)) }
+    private fun keep(name: String, now: Kept) {
+        synchronized(kept) { kept[name] = now }
+        runCatching { folder.mkdirs(); File(folder, "$name.json").writeText(write(now)) }
     }
 
     private fun write(k: Kept): String {
@@ -192,6 +198,9 @@ class WhatsNewRepository @Inject constructor(
 
     companion object {
         const val DAYS = 30L
+
+        /** The months there are to pick from: this one, and back to the same time last year. */
+        fun months(today: LocalDate): List<YearMonth> = (0L until 12L).map { YearMonth.from(today).minusMonths(it) }
 
         /** How long the services' logos are kept: a week. */
         private const val LOGO_MS = 7L * 24 * 60 * 60 * 1000
