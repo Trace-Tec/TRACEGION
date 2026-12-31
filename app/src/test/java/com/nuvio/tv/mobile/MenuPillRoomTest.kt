@@ -220,8 +220,11 @@ class MenuPillRoomTest {
         television()
         val apps = MutableStateFlow(List(20) { InstalledApp("app$it", "App $it", true) })
         val model = mockk<InstalledAppsViewModel>(relaxed = true) { every { pageApps } returns apps; every { this@mockk.apps } returns apps; coEvery { image(any(), any()) } returns null }
+        // The tiles: the wheel is one button the size of the page, with its words and cards in the middle.
+        com.nuvio.tv.core.apps.AppsPageStyle.set(androidx.test.core.app.ApplicationProvider.getApplicationContext(), com.nuvio.tv.core.apps.AppsPageStyle.TILES)
         show { tablet.Page { AppsScreen(model) } }
         tablet.assertClear(compose, "tv-apps")
+        com.nuvio.tv.core.apps.AppsPageStyle.set(androidx.test.core.app.ApplicationProvider.getApplicationContext(), com.nuvio.tv.core.apps.AppsPageStyle.ROLODEX)
     }
 
     @Test

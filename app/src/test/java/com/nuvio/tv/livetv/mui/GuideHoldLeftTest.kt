@@ -107,9 +107,9 @@ class GuideHoldLeftTest {
         guide(LiveTvSettings(groupsOnHoldLeft = true))
         left(2_000)
         assertEquals(true to 0, groupsShown() to menus)
-        // The rest of the hold didn't move the highlight on from the group: Left goes up to Search first.
+        // A press of its own goes on to the side menu, straight from the group.
         left(50)
-        assertEquals(true to 0, groupsShown() to menus)
+        assertEquals(true to 1, groupsShown() to menus)
     }
 
     @Test fun `on, catch-up channels do the same`() {
