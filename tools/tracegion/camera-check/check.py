@@ -141,8 +141,18 @@ def setup():
         time.sleep(3)
 
 
+def helper_alone():
+    """The helper from the installed app, started from a shell: tells a problem of its own from one of the app's."""
+    where = sh(f"pm path {APP}").split("package:")[1].strip().rsplit("/", 1)[0]
+    program = sh(f"find {where}/lib -name libnuvio_reolink.so").strip()
+    print("   ", sh(f"ls -lZ {program}; ls /proc/sys/fs/binfmt_misc").replace("\n", " "), flush=True)
+    ask = '{"Host":"%s","User":"admin","Password":"%s","High":true}' % (HOST, PASSWORD)
+    print("   helper says:", sh(f"(echo '{ask}'; sleep 6) | timeout 10 {program} > /data/local/tmp/out 2> /data/local/tmp/err; echo ended $?; ls -l /data/local/tmp/out; xxd /data/local/tmp/out | head -5; head -c 1500 /data/local/tmp/err"), flush=True)
+
+
 def main():
     testcam()
+    helper_alone()
     setup()
     first = app_pid()
     check("the app runs", bool(first))
@@ -236,6 +246,9 @@ try:
     main()
 except Exception as e:  # say where it was
     print("STOPPED", repr(e)); shot("stopped"); print(words()); failed.append("stopped")
+    for line in sh("logcat -d").splitlines():
+        if re.search(r" Cameras *:| CameraPlayer *:|reolink|avc: +denied.*tracegion|FATAL EXCEPTION| E AndroidRuntime", line):
+            print("   log:", line.replace(PASSWORD, "(password)")[:300])
 finally:
     if camera:
         camera.kill()
