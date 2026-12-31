@@ -110,7 +110,15 @@ def manage():
     return wait("Add a Camera", 10)
 
 
+def in_front():
+    """Monolith on screen again, when a Back too many left it (here it isn't the Home app)."""
+    if APP not in sh("dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity'"):
+        sh(f"am start -n {APP}/com.nuvio.tv.MainActivity")
+        time.sleep(5)
+
+
 def all_cameras():
+    in_front()
     sh(f"am start -n {APP}/com.nuvio.tv.ui.screens.home.GearPanelActivity")
     time.sleep(4)
     keys("down", "right", "center")
@@ -244,6 +252,7 @@ def alerts():
     check("OK turns on people for a camera", wait("People"))
     shot("alerts")
     close()
+    in_front()
     check("only motion shows nothing", not d(textMatches="(Activity|Person) at .*").wait(timeout=4))
     check("a person shows the bubble", wait("Person at .*", 25))
     shot("bubble")
