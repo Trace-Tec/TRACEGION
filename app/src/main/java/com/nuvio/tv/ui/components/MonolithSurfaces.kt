@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.nuvio.tv.mobile.rememberIsPhoneDevice
 import com.nuvio.tv.ui.theme.MonolithPaint
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlin.math.roundToInt

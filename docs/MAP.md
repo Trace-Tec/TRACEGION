@@ -233,6 +233,7 @@ shared helpers: `docs/HELPERS.md`.
 - `PhonePairingSession.kt`: PhonePairingSession, friendlyError()
 - `PhoneSetupExtras.kt`: PhoneSetupHost, PhoneSignInBridge, PhoneSetupChecks
 - `PreviousChannelButton.kt`: PreviousChannelButton
+- `SpaceSounds.kt`: SpaceSounds
 - `StartPageReturn.kt`: StartPageReturn
 - `StartupTiming.kt`: StartupTiming
 - `StockLauncherSwitch.kt`: StockLauncherSwitch
@@ -693,6 +694,8 @@ shared helpers: `docs/HELPERS.md`.
 - `LongListJumps.kt`: LongListJumps, rememberLongListJumps()
 - `MenuButton.kt`: MenuButton(), MenuButtonSpot, LocalShowsName
 - `MenuReturn.kt`: PageHighlight, knownToMenu(), menuReturn()
+- `MonolithScene.kt`: MonolithScene
+- `MonolithSurfaces.kt`: SLAB_SIDE, skinPlate(), skinPlateOnFocus(), drawPlate(), monolithSlab(), drawSpace(), skinWord()
 - `NuvioButtons.kt`: NuvioActionButton(), NuvioRoundButton(), NUVIO_ROUND_ICON, NuvioButtonSurface(), LocalButtonRest, LocalGlassButtons, GLASS_BUTTON_ALPHA, GLASS_SELECTED_ALPHA, buttonRest(), nuvioButtonColors(), +1
 - `NuvioDropDown.kt`: NuvioChoice, NuvioChoiceMenu(), LONG_MENU, NuvioLongMenu(), DropDownFrom(), DropDownRows(), DropDownPanel(), DropDownPlace
 - `NuvioMenu.kt`: NuvioMenuDialog(), NuvioMenuWidth, NuvioMenuHeading(), menuRowLift(), NuvioMenuRow(), MenuBar, NuvioMenuDropDown()
@@ -747,6 +750,7 @@ shared helpers: `docs/HELPERS.md`.
 ## tv/ui/screens/ambient
 
 - `AmbientPhotos.kt`: AmbientPhotoAlbum, AmbientPhoto, AmbientPhotos, isUpright(), ambientPhotoSlides()
+- `MonolithScenes.kt`: MonolithScenes
 
 ## tv/ui/screens/apps
 
@@ -1109,6 +1113,7 @@ shared helpers: `docs/HELPERS.md`.
 
 ## tv/ui/theme
 
+- `MonolithPaint.kt`: MonolithPaint, SpaceBrush, softCorner(), softShape()
 - `MyThemes.kt`: MyTheme, MyThemes
 - `NuvioButtonColors.kt`: NuvioButtonColors
 - `NuvioSkin.kt`: SkinPanel, SkinNavEntry, SkinPageColors, SkinParts, NuvioSkin, SkinFont, SkinPaletteSpec, SkinPanelSpec, SkinNavSpec, SkinPagesSpec, +3
@@ -1504,6 +1509,7 @@ shared helpers: `docs/HELPERS.md`.
 - `DropDownMenusTest.kt`: DropDownMenusTest, picture()
 - `FocusFromStartTest.kt`: FocusFromStartTest
 - `InstalledAppMenuTest.kt`: InstalledAppMenuTest
+- `MonolithSceneTest.kt`: MonolithSceneTest
 - `NuvioButtonsTest.kt`: NuvioButtonsTest
 - `NuvioMenuRowTest.kt`: NuvioMenuRowTest
 - `NuvioPartsTest.kt`: NuvioPartsTest
@@ -2131,10 +2137,6 @@ shared helpers: `docs/HELPERS.md`.
 - `PlaybackImageCache.kt`: PlaybackImageCache, PlaybackImageCacheBudget
 - `RememberImageRevalidationKey.kt`: rememberImageRevalidationKey()
 - `StaleWhileRevalidateCacheStrategy.kt`: StaleWhileRevalidateCacheStrategy, BoundedArtworkRevalidation, cachedResponseCanRevalidate(), StaleRevalidationResult, classifyRevalidationResponse()
-
-## tv/core/launcher
-
-- `SpaceSounds.kt`: SpaceSounds
 
 ## tv/core/logging
 
@@ -3427,8 +3429,6 @@ shared helpers: `docs/HELPERS.md`.
 - `MDBListRatingsRow.kt`: MDBListRatingsRow()
 - `MemberBrandWordmark.kt`: MemberBadgeGradientAngleDegrees, MemberBadgeGradientWidthMultiplier, MemberBadgeSweepHalfDurationMs, MemberBadgeStyle, badgeStyle(), MemberBrandWordmark(), rememberMemberBadgeGradientBrush()
 - `MonochromePosterPlaceholder.kt`: MonochromePosterPlaceholder()
-- `MonolithScene.kt`: MonolithScene
-- `MonolithSurfaces.kt`: SLAB_SIDE, skinPlate(), skinPlateOnFocus(), drawPlate(), monolithSlab(), drawSpace(), skinWord()
 - `NuvioDialog.kt`: NuvioDialog()
 - `NuvioScrollDefaults.kt`: NuvioScrollDefaults
 - `P2pConsentDialog.kt`: P2pConsentDialog()
@@ -3519,7 +3519,6 @@ shared helpers: `docs/HELPERS.md`.
 - `AmbientSlideLoader.kt`: AmbientSlideLoader
 - `AmbientSlideshow.kt`: AmbientSlideshow()
 - `AmbientWatching.kt`: AmbientWatching, AmbientWatchingWindow()
-- `MonolithScenes.kt`: MonolithScenes
 
 ## tv/ui/screens/calendar
 
@@ -4028,7 +4027,6 @@ shared helpers: `docs/HELPERS.md`.
 - `CustomThemePalette.kt`: toColorPalette()
 - `FocusRingStyle.kt`: NuvioFocusRingStyle, accentBrush(), createThemeBrush(), createFocusRingStyle()
 - `LayoutMediaTokens.kt`: NuvioLayoutTokens, NuvioMediaTokens, NuvioLayout, NuvioMedia
-- `MonolithPaint.kt`: MonolithPaint, SpaceBrush, softCorner(), softShape()
 - `MotionFocusTokens.kt`: NuvioMotionDurations, NuvioMotionEasings, NuvioMotionTokens, NuvioFocusTokens, NuvioMotion, NuvioFocus
 - `PrimitiveTokens.kt`: NuvioPrimitives
 - `ShapeTokens.kt`: NuvioRadiusTokens, NuvioShapeTokens, NuvioRadii, NuvioShapes
