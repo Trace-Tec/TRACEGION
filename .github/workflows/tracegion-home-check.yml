@@ -28,6 +28,8 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/shots"
           run=$(gh run list -R "$GITHUB_REPOSITORY" -w tracegion-build.yml -b "$GITHUB_REF_NAME" -s success -L 1 --json databaseId -q '.[0].databaseId')
+          # A certain build, when one is named.
+          [ -s tools/tracegion/home-check/build ] && run=$(cat tools/tracegion/home-check/build)
           echo "App from run $run"
           # The app is kept as it is, not in a zip, so gh run download would take the APK itself apart.
           artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" -q '.artifacts[] | select(.name | endswith(".apk")) | .id')

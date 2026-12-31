@@ -82,35 +82,62 @@ def setup():
     print(sh(f"cmd package set-home-activity {MAIN}"), sh("cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN"))
 
 
+def icon():
+    sh(f"monkey -p {APP} -c android.intent.category.LEANBACK_LAUNCHER 1 || monkey -p {APP} -c android.intent.category.LAUNCHER 1")
+    time.sleep(12)
+
+
+def link():
+    sh(f"am start -a android.intent.action.VIEW -d stremio:///detail/movie/tt0111161 -n {MAIN}")
+    time.sleep(10)
+
+
+def tv_settings(seconds):
+    sh("am start -a android.settings.SETTINGS")
+    time.sleep(seconds)
+
+
+def ours(what):
+    """Monolith is what is on screen, and there is one of it."""
+    top = sh("dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity'")
+    left = sum("Hist" in line for line in tasks())
+    good = APP in top and left == 1
+    shot(what.replace(" ", "-"))
+    print(("PASS  " if good else "FAIL  ") + f"{what}: Monolith in front, once  ({left}, {top.strip()[:120]})", flush=True)
+    if not good:
+        failed.append(what)
+
+
 setup()
-# Made the Home app only now, so Android opens it once more as Home: one start, and one launcher left.
-d.press("home")
-time.sleep(12)
-shot("first-home")
-print("   launchers open after the first Home:", sum("Hist" in line for line in tasks()), flush=True)
 home("Home on Home")
-sh(f"am start -a android.intent.action.VIEW -d stremio:///detail/movie/tt0111161 -n {MAIN}")
-time.sleep(8)
-shot("link")
-print("   a link:", words()[:200])
-home("Home after a link")
-sh(f"monkey -p {APP} -c android.intent.category.LEANBACK_LAUNCHER 1 || monkey -p {APP} -c android.intent.category.LAUNCHER 1")
-time.sleep(8)
-print("   opened by its icon again:", len(starts()), "starts")
-home("Home after its icon again")
-sh("am start -a android.settings.SETTINGS")
+tv_settings(130)
+home("the first Home from elsewhere after it was made the Home app", may=1)
+ours("after that")
+tv_settings(130)
+home("Home after two minutes in the TV's settings")
+ours("after the TV's settings")
+icon()
+ours("opened by its icon while it is open as Home")
+home("Home after its icon")
+tv_settings(5)
+icon()
+ours("opened by its icon from another app")
+home("Home after its icon from another app")
+link()
+ours("a link while it is open as Home")
+tv_settings(5)
+home("Home after a link and another app")
+ours("after the link")
+# As after an update: nothing runs, and the installer's Open starts it by its icon.
+sh(f"am force-stop {APP}")
+icon()
+ours("opened by its icon after an update")
+tv_settings(130)
+home("Home after an update and two minutes in the TV's settings")
+ours("after the update")
 time.sleep(130)
-home("Home after two minutes in the TV's settings", may=1)
-print("   on screen after it:", words()[:200])
-keys("left", "left")
-keys(*["down"] * 12, "center")
-time.sleep(4)
-print("   Monolith's settings:", words()[:300])
-shot("settings")
-time.sleep(130)
-home("Home after two minutes in Monolith's settings")
-time.sleep(400)
-home("Home after seven minutes on Home")
+home("Home after two minutes on Home")
+ours("at the end")
 for line in sh("logcat -d -b events").splitlines():
     if re.search(r"am_(crash|anr|kill|proc_died)|wm_destroy_activity|wm_on_create_called", line) and ("nuvio" in line or "tracegion" in line):
         print("   event:", line[:220])
@@ -118,8 +145,5 @@ print(sh(f"dumpsys activity exit-info {APP}")[:3000])
 for line in sh("logcat -d").splitlines():
     if re.search(r"FATAL EXCEPTION|E AndroidRuntime|LiveTvCrashCatcher", line):
         print("   log:", line[:260])
-left = sum("Hist" in line and "nuvio" in line for line in tasks())
-if left != 1:
-    failed.append(f"{left} launchers open at the end")
 print(f"{len(failed)} failed: {failed}")
 sys.exit(1 if failed else 0)
