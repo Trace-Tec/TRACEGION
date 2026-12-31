@@ -189,6 +189,10 @@ def main():
         raise Stop("not added")
     shot("added")
 
+    sh(f"am start -n {APP}/com.nuvio.tv.MainActivity")  # closes the panel
+    time.sleep(3)
+    shot("home")
+    check("the saved camera is listed", cameras() and wait("Test Camera"))
     keys("center")
     time.sleep(8)
     shot("full")
