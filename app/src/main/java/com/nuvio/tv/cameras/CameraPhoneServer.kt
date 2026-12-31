@@ -24,11 +24,13 @@ internal class CameraPhoneServer private constructor(context: Context, port: Int
         if ((session.headers["content-length"]?.toLongOrNull() ?: Long.MAX_VALUE) > MAX_BODY) return answer(Response.Status.BAD_REQUEST, "text/plain", "")
         session.parseBody(HashMap())
         fun field(name: String) = session.parameters[name]?.firstOrNull().orEmpty().trim()
+        fun secret(name: String) = session.parameters[name]?.firstOrNull().orEmpty()
         return page(
             when (session.uri) {
-                "/link" -> addLink(field("name"), field("link"))
-                "/reolink" -> runBlocking { addReolink(context, field("name"), field("ip"), field("user"), session.parameters["password"]?.firstOrNull().orEmpty()) } ?: R.string.camera_phone_added
-                else -> connect(field("address"), field("token"))
+                "/reolinks" -> runBlocking { addReolinks(context, field("user"), secret("password"), secret("second")) }.words(context)
+                "/link" -> context.getString(addLink(field("name"), field("link")))
+                "/reolink" -> context.getString(runBlocking { addReolink(context, field("name"), field("ip"), field("user"), secret("password")) } ?: R.string.camera_phone_added)
+                else -> context.getString(connect(field("address"), field("token")))
             }
         )
     }
@@ -44,13 +46,16 @@ internal class CameraPhoneServer private constructor(context: Context, port: Int
         return runBlocking { checkHomeAssistant(context, login) } ?: R.string.camera_phone_connected
     }
 
-    private fun page(message: Int?): Response {
+    private fun page(message: String?): Response {
         fun text(id: Int) = escape(context.getString(id))
         val html = context.assets.open("cameras/phone.html").bufferedReader().use { it.readText() }
         val words = mapOf(
             "code" to code,
-            "message" to message?.let { "<p class=\"message\">${text(it)}</p>" }.orEmpty(),
+            "message" to message?.let { "<p class=\"message\">${escape(it).replace("\n", "<br>")}</p>" }.orEmpty(),
             "title" to text(R.string.cameras_title),
+            "reolinks" to text(R.string.cameras_reolinks),
+            "reolinksSub" to text(R.string.cameras_reolinks_sub),
+            "second" to text(R.string.camera_password_second),
             "reolink" to text(R.string.cameras_reolink),
             "reolinkSub" to text(R.string.cameras_reolink_sub),
             "ip" to text(R.string.camera_phone_ip_label),

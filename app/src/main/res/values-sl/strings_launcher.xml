@@ -463,6 +463,13 @@
     <string name="cameras_add">Dodaj kamero</string>
     <string name="cameras_find">Poišči v omrežju</string>
     <string name="cameras_find_sub">Večina znamk: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolinks">Poišči moje Reolink kamere</string>
+    <string name="cameras_reolinks_sub">Geslo vpišite enkrat in najde vse</string>
+    <string name="camera_password_second">Drugo geslo, če imajo nekatere drugačno</string>
+    <string name="cameras_reolinks_added">Dodano: %1$s</string>
+    <string name="cameras_reolinks_refused">Te niso sprejele gesla: %1$s</string>
+    <string name="cameras_vpn">VPN je vklopljen in morda blokira domače omrežje. Dovolite lokalno omrežje v nastavitvah VPN ali ga izklopite in poskusite znova.</string>
+    <string name="cameras_reolinks_none">Nobena kamera Reolink ni odgovorila. Preverite, ali so vklopljene in v istem omrežju kot ta naprava.</string>
     <string name="cameras_reolink">Reolink po naslovu</string>
     <string name="cameras_reolink_sub">Za Reolink, ki ga iskanje ne najde, na primer E1</string>
     <string name="camera_ip_wrong">Vnesite naslov kamere v domačem omrežju, na primer 192.168.1.20.</string>

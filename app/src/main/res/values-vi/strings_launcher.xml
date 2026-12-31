@@ -454,6 +454,13 @@
     <string name="cameras_add">Thêm camera</string>
     <string name="cameras_find">Tìm trên mạng của bạn</string>
     <string name="cameras_find_sub">Hầu hết các hãng: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolinks">Tìm Reolink của tôi</string>
+    <string name="cameras_reolinks_sub">Nhập mật khẩu một lần, tìm được tất cả</string>
+    <string name="camera_password_second">Mật khẩu thứ hai, nếu một số dùng mật khẩu khác</string>
+    <string name="cameras_reolinks_added">Đã thêm: %1$s</string>
+    <string name="cameras_reolinks_refused">Các camera này không chấp nhận mật khẩu: %1$s</string>
+    <string name="cameras_vpn">VPN đang bật và có thể chặn mạng gia đình. Hãy cho phép mạng cục bộ trong cài đặt VPN hoặc tắt VPN rồi thử lại.</string>
+    <string name="cameras_reolinks_none">Không có camera Reolink nào trả lời. Hãy kiểm tra xem chúng đã bật và cùng mạng với thiết bị này chưa.</string>
     <string name="cameras_reolink">Reolink theo địa chỉ</string>
     <string name="cameras_reolink_sub">Dành cho Reolink mà tìm kiếm không thấy, như E1</string>
     <string name="camera_ip_wrong">Nhập địa chỉ của camera trong mạng gia đình, ví dụ 192.168.1.20.</string>

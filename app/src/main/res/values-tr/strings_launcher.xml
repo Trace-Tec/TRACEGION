@@ -457,6 +457,13 @@
     <string name="cameras_add">Kamera ekle</string>
     <string name="cameras_find">Ağınızda bul</string>
     <string name="cameras_find_sub">Çoğu marka: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolinks">Reolink\'lerimi Bul</string>
+    <string name="cameras_reolinks_sub">Parolayı bir kez yazın, hepsini bulur</string>
+    <string name="camera_password_second">Bazılarınınki farklıysa ikinci parola</string>
+    <string name="cameras_reolinks_added">Eklendi: %1$s</string>
+    <string name="cameras_reolinks_refused">Bunlar parolayı kabul etmedi: %1$s</string>
+    <string name="cameras_vpn">VPN açık ve ev ağınızı engelliyor olabilir. VPN ayarlarında yerel ağa izin verin veya VPN\'i kapatıp yeniden deneyin.</string>
+    <string name="cameras_reolinks_none">Hiçbir Reolink kamera yanıt vermedi. Açık olduklarını ve bu cihazla aynı ağda bulunduklarını kontrol edin.</string>
     <string name="cameras_reolink">Adresle Reolink</string>
     <string name="cameras_reolink_sub">E1 gibi, aramanın bulamadığı bir Reolink için</string>
     <string name="camera_ip_wrong">Kameranın ev ağınızdaki adresini girin, örneğin 192.168.1.20.</string>

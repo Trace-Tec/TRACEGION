@@ -463,6 +463,13 @@
     <string name="cameras_add">Добавить камеру</string>
     <string name="cameras_find">Найти в сети</string>
     <string name="cameras_find_sub">Большинство марок: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolinks">Найти мои Reolink</string>
+    <string name="cameras_reolinks_sub">Введите пароль один раз, и найдутся все</string>
+    <string name="camera_password_second">Второй пароль, если у некоторых другой</string>
+    <string name="cameras_reolinks_added">Добавлено: %1$s</string>
+    <string name="cameras_reolinks_refused">Эти не приняли пароль: %1$s</string>
+    <string name="cameras_vpn">VPN включён и, возможно, блокирует домашнюю сеть. Разрешите локальную сеть в настройках VPN или выключите его и попробуйте снова.</string>
+    <string name="cameras_reolinks_none">Ни одна камера Reolink не ответила. Проверьте, что они включены и в одной сети с этим устройством.</string>
     <string name="cameras_reolink">Reolink по адресу</string>
     <string name="cameras_reolink_sub">Для камеры Reolink, которую поиск не находит, например E1</string>
     <string name="camera_ip_wrong">Введите адрес камеры в домашней сети, например 192.168.1.20.</string>

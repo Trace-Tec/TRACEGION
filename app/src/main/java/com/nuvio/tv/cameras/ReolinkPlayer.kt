@@ -33,12 +33,13 @@ import kotlin.concurrent.thread
  * The connection to one Reolink camera: native/reolink, a program of its own. Go can't be loaded into this app a second
  * time (the VPN is the first), and a program that fails can't take the launcher with it.
  */
-internal class ReolinkHelper(context: Context, login: ReolinkLogin, high: Boolean) : Closeable {
+/** With [ask] it doesn't play: it ends with "NAME " and the camera's own name when [login] is right. */
+internal class ReolinkHelper(context: Context, login: ReolinkLogin, high: Boolean, ask: Boolean = false) : Closeable {
     private val program = ProcessBuilder(File(context.applicationInfo.nativeLibraryDir, "libnuvio_reolink.so").absolutePath).start()
     private val frames = DataInputStream(program.inputStream.buffered(1 shl 16))
 
     init {
-        val request = JSONObject().put("Host", login.host).put("User", login.user).put("Password", login.password).put("High", high)
+        val request = JSONObject().put("Host", login.host).put("User", login.user).put("Password", login.password).put("High", high).put("Ask", ask)
         runCatching { program.outputStream.run { write("$request\n".toByteArray()); flush() } }.onFailure { close() }
     }
 

@@ -460,6 +460,13 @@
     <string name="cameras_add">Dodaj kameru</string>
     <string name="cameras_find">Pronađi na mreži</string>
     <string name="cameras_find_sub">Većina marki: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolinks">Pronađi moje Reolink kamere</string>
+    <string name="cameras_reolinks_sub">Upišite lozinku jednom i pronaći će ih sve</string>
+    <string name="camera_password_second">Druga lozinka, ako neke imaju drugačiju</string>
+    <string name="cameras_reolinks_added">Dodano: %1$s</string>
+    <string name="cameras_reolinks_refused">Ove nisu prihvatile lozinku: %1$s</string>
+    <string name="cameras_vpn">VPN je uključen i možda blokira kućnu mrežu. Dozvolite lokalnu mrežu u postavkama VPN-a ili ga isključite, pa pokušajte ponovo.</string>
+    <string name="cameras_reolinks_none">Nijedna Reolink kamera nije odgovorila. Provjerite jesu li uključene i na istoj mreži kao ovaj uređaj.</string>
     <string name="cameras_reolink">Reolink po adresi</string>
     <string name="cameras_reolink_sub">Za Reolink koji pretraga ne pronalazi, kao što je E1</string>
     <string name="camera_ip_wrong">Unesite adresu kamere u kućnoj mreži, npr. 192.168.1.20.</string>

@@ -161,7 +161,7 @@ fun NuvioMenuRow(
                     Text(
                         description,
                         style = MaterialTheme.typography.bodySmall,
-                        color = LocalContentColor.current.copy(alpha = 0.7f),
+                        color = LocalContentColor.current.copy(alpha = 0.85f),
                         modifier = Modifier.padding(top = 2.dp)
                     )
                 }
@@ -170,7 +170,7 @@ fun NuvioMenuRow(
                 Text(
                     value,
                     style = MaterialTheme.typography.labelMedium,
-                    color = LocalContentColor.current.copy(alpha = 0.7f),
+                    color = LocalContentColor.current.copy(alpha = 0.85f),
                     maxLines = 1,
                     modifier = Modifier.padding(start = NuvioTheme.spacing.md)
                 )

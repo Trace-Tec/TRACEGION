@@ -463,6 +463,13 @@
     <string name="cameras_add">הוספת מצלמה</string>
     <string name="cameras_find">חיפוש ברשת</string>
     <string name="cameras_find_sub">רוב המותגים: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolinks">חיפוש מצלמות Reolink שלי</string>
+    <string name="cameras_reolinks_sub">מקלידים סיסמה פעם אחת וכולן נמצאות</string>
+    <string name="camera_password_second">סיסמה שנייה, אם לחלקן יש אחרת</string>
+    <string name="cameras_reolinks_added">נוספו: %1$s</string>
+    <string name="cameras_reolinks_refused">אלה לא קיבלו את הסיסמה: %1$s</string>
+    <string name="cameras_vpn">ה-VPN פועל ואולי חוסם את הרשת הביתית. אפשרו את הרשת המקומית בהגדרות ה-VPN או כבו אותו, ונסו שוב.</string>
+    <string name="cameras_reolinks_none">אף מצלמת Reolink לא ענתה. בדקו שהן פועלות ובאותה רשת כמו המכשיר הזה.</string>
     <string name="cameras_reolink">Reolink לפי כתובת</string>
     <string name="cameras_reolink_sub">למצלמת Reolink שהחיפוש לא מוצא, כמו E1</string>
     <string name="camera_ip_wrong">יש להזין את כתובת המצלמה ברשת הביתית, למשל 192.168.1.20.</string>

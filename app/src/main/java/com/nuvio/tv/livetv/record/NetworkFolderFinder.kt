@@ -113,7 +113,7 @@ object NetworkFolderFinder {
      * The TV's own address on its home network (Ethernet first, then Wi-Fi; never a VPN), its
      * prefix length, and that network (to tie checks to it, past a VPN where Android allows).
      */
-    private fun homeNetwork(context: Context): Triple<String, Int, Network?>? {
+    internal fun homeNetwork(context: Context): Triple<String, Int, Network?>? {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return null
         @Suppress("DEPRECATION")
         val networks = runCatching { cm.allNetworks.toList() }.getOrDefault(emptyList())
@@ -137,7 +137,7 @@ object NetworkFolderFinder {
     }
 
     /** True when this app's own connections go through a VPN (then the address checks may not get through). */
-    private fun vpnCarriesApp(context: Context): Boolean = runCatching {
+    internal fun vpnCarriesApp(context: Context): Boolean = runCatching {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         cm.getNetworkCapabilities(cm.activeNetwork)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
     }.getOrDefault(false)

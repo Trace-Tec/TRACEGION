@@ -162,7 +162,7 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
             failedBecause = when (end) {
                 ReolinkPlayer.End.WRONG_LOGIN -> R.string.camera_wrong_login
                 ReolinkPlayer.End.FULL -> R.string.camera_full
-                else -> R.string.camera_cannot_reach
+                else -> cannotReach(context)
             }
             if (end == ReolinkPlayer.End.WRONG_LOGIN) break
             if (end == ReolinkPlayer.End.STOPPED) { played = true; failures = 0 } else failures++

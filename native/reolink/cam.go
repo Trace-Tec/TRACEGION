@@ -106,7 +106,7 @@ func code(err error) string {
 	return "UNREACHABLE"
 }
 
-func (s *session) run(ctx context.Context, cfg bc.Config, high bool) {
+func (s *session) run(ctx context.Context, cfg bc.Config, high, ask bool) {
 	c, err := bc.Dial(ctx, cfg)
 	if err != nil {
 		s.finish("UNREACHABLE")
@@ -117,6 +117,13 @@ func (s *session) run(ctx context.Context, cfg bc.Config, high bool) {
 	defer cancel()
 	if err := c.Login(sctx); err != nil {
 		s.finish(code(err))
+		return
+	}
+	if ask { // only whether the login is right, and the camera's name
+		nctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+		defer cancel()
+		name, _ := c.Name(nctx)
+		s.finish("NAME " + name)
 		return
 	}
 	st := bc.StreamSub
@@ -195,6 +202,7 @@ func (s *session) run(ctx context.Context, cfg bc.Config, high bool) {
 type request struct {
 	Host, User, Password string
 	High                 bool
+	Ask                  bool // don't play: end with "NAME " and the camera's name
 }
 
 // next waits up to a tenth of a second. facts: kind, microseconds, width, height, codec, skipped frames, low resolution.
@@ -249,7 +257,7 @@ func serve(in io.Reader, out io.Writer, port int) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		s.run(ctx, bc.Config{Host: q.Host, Port: port, Username: q.User, Password: q.Password, Timeout: 8 * time.Second}, q.High)
+		s.run(ctx, bc.Config{Host: q.Host, Port: port, Username: q.User, Password: q.Password, Timeout: 8 * time.Second}, q.High, q.Ask)
 	}()
 	for {
 		facts, data := s.next()

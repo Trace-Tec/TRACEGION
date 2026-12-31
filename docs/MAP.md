@@ -2060,6 +2060,10 @@ shared helpers: `docs/HELPERS.md`.
 - `NuvioApplication.kt`: NuvioApplication
 - `SidebarLabels.kt`: SidebarLabelSizes, SidebarLabel()
 
+## tv/cameras
+
+- `ReolinkFinder.kt`: ReolinkFinder, words(), addReolinks(), cannotReach()
+
 ## tv/core/auth
 
 - `AccountLocalDataResetService.kt`: AccountLocalDataResetService

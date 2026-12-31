@@ -454,6 +454,13 @@
     <string name="cameras_add">Tambah Kamera</string>
     <string name="cameras_find">Cari di Jaringan Anda</string>
     <string name="cameras_find_sub">Sebagian besar merek: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolinks">Temukan Reolink Saya</string>
+    <string name="cameras_reolinks_sub">Ketik sandi sekali, semuanya akan ditemukan</string>
+    <string name="camera_password_second">Sandi kedua, jika sebagian memakai yang lain</string>
+    <string name="cameras_reolinks_added">Ditambahkan: %1$s</string>
+    <string name="cameras_reolinks_refused">Ini tidak menerima sandinya: %1$s</string>
+    <string name="cameras_vpn">VPN aktif dan mungkin memblokir jaringan rumah Anda. Izinkan jaringan lokal di setelan VPN atau matikan VPN, lalu coba lagi.</string>
+    <string name="cameras_reolinks_none">Tidak ada kamera Reolink yang menjawab. Pastikan kamera menyala dan di jaringan yang sama dengan perangkat ini.</string>
     <string name="cameras_reolink">Reolink dengan Alamat</string>
     <string name="cameras_reolink_sub">Untuk Reolink yang tidak ditemukan pencarian, seperti E1</string>
     <string name="camera_ip_wrong">Masukkan alamat kamera di jaringan rumah Anda, seperti 192.168.1.20.</string>

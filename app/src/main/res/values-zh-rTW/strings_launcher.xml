@@ -454,6 +454,13 @@
     <string name="cameras_add">新增攝影機</string>
     <string name="cameras_find">在網路中尋找</string>
     <string name="cameras_find_sub">大多數品牌：Reolink、Hikvision、Dahua、Tapo、Amcrest</string>
+    <string name="cameras_reolinks">尋找我的 Reolink</string>
+    <string name="cameras_reolinks_sub">輸入一次密碼，即可找到全部</string>
+    <string name="camera_password_second">第二組密碼（如果有些攝影機不同）</string>
+    <string name="cameras_reolinks_added">已新增：%1$s</string>
+    <string name="cameras_reolinks_refused">以下攝影機不接受此密碼：%1$s</string>
+    <string name="cameras_vpn">VPN 已開啟，可能會阻擋家用網路。請在 VPN 設定中允許區域網路，或關閉 VPN，然後再試一次。</string>
+    <string name="cameras_reolinks_none">沒有 Reolink 攝影機回應。請確認它們已開啟，並與此裝置在同一網路。</string>
     <string name="cameras_reolink">依位址新增 Reolink</string>
     <string name="cameras_reolink_sub">適用於搜尋找不到的 Reolink，例如 E1</string>
     <string name="camera_ip_wrong">請輸入攝影機在家用網路中的位址，例如 192.168.1.20。</string>

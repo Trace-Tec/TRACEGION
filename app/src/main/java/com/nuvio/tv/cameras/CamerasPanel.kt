@@ -46,7 +46,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class AddCamera { FIND, REOLINK, HOME_ASSISTANT, PHONE, LINK }
+private enum class AddCamera { REOLINKS, FIND, REOLINK, HOME_ASSISTANT, PHONE, LINK }
 
 /** Quick settings → Cameras: the saved cameras (OK watches one, holding OK brings up its menu) and the ways to add one. */
 @Composable
@@ -54,6 +54,7 @@ internal fun CamerasPanel(firstFocus: FocusRequester, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val cameras by Cameras.saved.collectAsState()
     var adding by remember { mutableStateOf<AddCamera?>(null) }
+    var choosing by remember { mutableStateOf(false) }
     var menuFor by remember { mutableStateOf<Camera?>(null) }
     var renaming by remember { mutableStateOf<Camera?>(null) }
     LaunchedEffect(Unit) { Cameras.load(context) }
@@ -77,16 +78,24 @@ internal fun CamerasPanel(firstFocus: FocusRequester, onDismiss: () -> Unit) {
                 focusedScale = PANEL_ROW_SCALE
             )
         }
-        NuvioMenuHeading(stringResource(R.string.cameras_add))
-        AddRow(R.string.cameras_find, R.string.cameras_find_sub, if (cameras.isEmpty()) Modifier.focusRequester(firstFocus) else Modifier) { adding = AddCamera.FIND }
-        AddRow(R.string.cameras_reolink, R.string.cameras_reolink_sub) { adding = AddCamera.REOLINK }
-        AddRow(R.string.cameras_home_assistant, R.string.cameras_home_assistant_sub) { adding = AddCamera.HOME_ASSISTANT }
-        if (com.nuvio.tv.mobile.keyHintsShown) AddRow(R.string.cameras_phone, R.string.cameras_phone_sub) { adding = AddCamera.PHONE }
-        AddRow(R.string.cameras_link, R.string.cameras_link_sub) { adding = AddCamera.LINK }
+        // With cameras to watch, the ways to add one wait behind a single row.
+        if (cameras.isEmpty()) {
+            NuvioMenuHeading(stringResource(R.string.cameras_add))
+            AddRows(Modifier.focusRequester(firstFocus)) { adding = it }
+        } else {
+            NuvioMenuRow(stringResource(R.string.cameras_add), onClick = { choosing = true }, modifier = Modifier.fillMaxWidth(), focusedScale = PANEL_ROW_SCALE)
+        }
+    }
+
+    if (choosing) FormDialog(R.string.cameras_add, onDismiss = { choosing = false }) { first ->
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
+            AddRows(Modifier.focusRequester(first)) { choosing = false; adding = it }
+        }
     }
 
     val done = { adding = null }
     when (adding) {
+        AddCamera.REOLINKS -> FindReolinksDialog(done)
         AddCamera.FIND -> FindCamerasDialog(done)
         AddCamera.REOLINK -> ReolinkDialog(done)
         AddCamera.HOME_ASSISTANT -> HomeAssistantDialog(done)
@@ -118,6 +127,17 @@ internal fun CamerasPanel(firstFocus: FocusRequester, onDismiss: () -> Unit) {
     }
 }
 
+/** The ways to add a camera; [first] goes on the one at the top. */
+@Composable
+private fun AddRows(first: Modifier, choose: (AddCamera) -> Unit) {
+    AddRow(R.string.cameras_reolinks, R.string.cameras_reolinks_sub, first) { choose(AddCamera.REOLINKS) }
+    if (com.nuvio.tv.mobile.keyHintsShown) AddRow(R.string.cameras_phone, R.string.cameras_phone_sub) { choose(AddCamera.PHONE) }
+    AddRow(R.string.cameras_find, R.string.cameras_find_sub) { choose(AddCamera.FIND) }
+    AddRow(R.string.cameras_reolink, R.string.cameras_reolink_sub) { choose(AddCamera.REOLINK) }
+    AddRow(R.string.cameras_home_assistant, R.string.cameras_home_assistant_sub) { choose(AddCamera.HOME_ASSISTANT) }
+    AddRow(R.string.cameras_link, R.string.cameras_link_sub) { choose(AddCamera.LINK) }
+}
+
 @Composable
 private fun AddRow(label: Int, description: Int, modifier: Modifier = Modifier, onClick: () -> Unit) =
     NuvioMenuRow(stringResource(label), onClick = onClick, description = stringResource(description), modifier = modifier.fillMaxWidth(), focusedScale = PANEL_ROW_SCALE)
@@ -126,7 +146,10 @@ private fun AddRow(label: Int, description: Int, modifier: Modifier = Modifier, 
 private const val PANEL_ROW_SCALE = 1.03f
 
 @Composable
-private fun Note(text: Int) = Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = NuvioTheme.colors.TextSecondary)
+private fun Note(text: Int) = Note(stringResource(text))
+
+@Composable
+private fun Note(text: String) = Text(text, style = MaterialTheme.typography.bodyMedium, color = NuvioTheme.colors.TextSecondary)
 
 /** A dialog with fields or rows; its content puts the FocusRequester it's given on what has the highlight first. */
 @Composable
@@ -164,6 +187,36 @@ private fun LinkDialog(onDone: () -> Unit) {
     }
 }
 
+/** One login, or two passwords when some cameras have another: it finds the cameras by itself. */
+@Composable
+private fun FindReolinksDialog(onDone: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var user by remember { mutableStateOf("admin") }
+    var password by remember { mutableStateOf("") }
+    var second by remember { mutableStateOf("") }
+    var searching by remember { mutableStateOf(false) }
+    var said by remember { mutableStateOf<String?>(null) }
+    val find = {
+        if (!searching && password.isNotEmpty()) scope.launch {
+            searching = true
+            said = null
+            val found = addReolinks(context, user, password, second)
+            searching = false
+            // All of them are on the page behind; anything else needs telling.
+            if (found.cameras.isNotEmpty() && found.refused.isEmpty()) onDone() else said = found.words(context)
+        }
+        Unit
+    }
+    FormDialog(R.string.cameras_reolinks, onDone, R.string.cameras_reolinks_sub) { first ->
+        LiveTextField(user, { user = it }, stringResource(R.string.camera_user))
+        LiveTextField(password, { password = it }, stringResource(R.string.camera_password), first, password = true)
+        LiveTextField(second, { second = it }, stringResource(R.string.camera_password_second), password = true, onDone = find)
+        if (searching) Note(R.string.cameras_searching) else said?.let { Note(it) }
+        NuvioMenuRow(stringResource(R.string.cameras_reolinks), onClick = find)
+    }
+}
+
 @Composable
 private fun ReolinkDialog(onDone: () -> Unit) {
     val context = LocalContext.current
@@ -198,7 +251,7 @@ internal suspend fun addReolink(context: android.content.Context, name: String, 
         null -> { Cameras.add(context, listOf(camera)); null }
         ReolinkPlayer.End.WRONG_LOGIN -> R.string.camera_wrong_login
         ReolinkPlayer.End.FULL -> R.string.camera_full
-        else -> R.string.camera_cannot_reach
+        else -> cannotReach(context)
     }
 }
 

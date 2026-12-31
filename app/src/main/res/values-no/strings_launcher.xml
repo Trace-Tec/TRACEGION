@@ -457,6 +457,13 @@
     <string name="cameras_add">Legg til et kamera</string>
     <string name="cameras_find">Finn på nettverket</string>
     <string name="cameras_find_sub">De fleste merker: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolinks">Finn mine Reolink-kameraer</string>
+    <string name="cameras_reolinks_sub">Skriv passordet én gang, så finner den alle</string>
+    <string name="camera_password_second">Andre passord, hvis noen har et annet</string>
+    <string name="cameras_reolinks_added">Lagt til: %1$s</string>
+    <string name="cameras_reolinks_refused">Disse godtok ikke passordet: %1$s</string>
+    <string name="cameras_vpn">VPN er på og blokkerer kanskje hjemmenettverket. Tillat lokalnettverket i VPN-innstillingene, eller slå av VPN, og prøv igjen.</string>
+    <string name="cameras_reolinks_none">Ingen Reolink-kameraer svarte. Sjekk at de er på og på samme nettverk som denne enheten.</string>
     <string name="cameras_reolink">Reolink via adresse</string>
     <string name="cameras_reolink_sub">For en Reolink som søket ikke finner, som E1</string>
     <string name="camera_ip_wrong">Skriv inn kameraets adresse på hjemmenettverket, for eksempel 192.168.1.20.</string>

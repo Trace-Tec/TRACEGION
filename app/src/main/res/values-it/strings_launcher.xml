@@ -460,6 +460,13 @@
     <string name="cameras_add">Aggiungi telecamera</string>
     <string name="cameras_find">Cerca sulla rete</string>
     <string name="cameras_find_sub">La maggior parte delle marche: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolinks">Trova le mie Reolink</string>
+    <string name="cameras_reolinks_sub">Scrivi la password una volta e le trova tutte</string>
+    <string name="camera_password_second">Seconda password, se alcune ne usano un\'altra</string>
+    <string name="cameras_reolinks_added">Aggiunte: %1$s</string>
+    <string name="cameras_reolinks_refused">Queste non hanno accettato la password: %1$s</string>
+    <string name="cameras_vpn">La VPN è attiva e potrebbe bloccare la rete di casa. Consenti la rete locale nelle impostazioni della VPN o disattivala, poi riprova.</string>
+    <string name="cameras_reolinks_none">Nessuna videocamera Reolink ha risposto. Controlla che siano accese e sulla stessa rete di questo dispositivo.</string>
     <string name="cameras_reolink">Reolink per indirizzo</string>
     <string name="cameras_reolink_sub">Per una Reolink che la ricerca non trova, come la E1</string>
     <string name="camera_ip_wrong">Inserisci l\'indirizzo della telecamera nella rete di casa, ad esempio 192.168.1.20.</string>

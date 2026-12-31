@@ -463,6 +463,13 @@
     <string name="cameras_add">Pridėti kamerą</string>
     <string name="cameras_find">Ieškoti tinkle</string>
     <string name="cameras_find_sub">Dauguma markių: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolinks">Rasti mano Reolink</string>
+    <string name="cameras_reolinks_sub">Įveskite slaptažodį kartą ir ras visas</string>
+    <string name="camera_password_second">Antras slaptažodis, jei kai kurių kitoks</string>
+    <string name="cameras_reolinks_added">Pridėta: %1$s</string>
+    <string name="cameras_reolinks_refused">Šios nepriėmė slaptažodžio: %1$s</string>
+    <string name="cameras_vpn">VPN įjungtas ir gali blokuoti namų tinklą. Leiskite vietinį tinklą VPN nustatymuose arba išjunkite VPN ir bandykite dar kartą.</string>
+    <string name="cameras_reolinks_none">Neatsakė nė viena Reolink kamera. Patikrinkite, ar jos įjungtos ir tame pačiame tinkle kaip šis įrenginys.</string>
     <string name="cameras_reolink">Reolink pagal adresą</string>
     <string name="cameras_reolink_sub">Reolink kamerai, kurios paieška neranda, pvz., E1</string>
     <string name="camera_ip_wrong">Įveskite kameros adresą namų tinkle, pvz., 192.168.1.20.</string>

@@ -469,6 +469,13 @@
     <string name="cameras_add">إضافة كاميرا</string>
     <string name="cameras_find">البحث في شبكتك</string>
     <string name="cameras_find_sub">معظم العلامات: Reolink وHikvision وDahua وTapo وAmcrest</string>
+    <string name="cameras_reolinks">العثور على كاميرات Reolink</string>
+    <string name="cameras_reolinks_sub">اكتب كلمة المرور مرة واحدة ليعثر عليها كلها</string>
+    <string name="camera_password_second">كلمة مرور ثانية، إن كان لبعضها أخرى</string>
+    <string name="cameras_reolinks_added">تمت الإضافة: %1$s</string>
+    <string name="cameras_reolinks_refused">لم تقبل هذه كلمة المرور: %1$s</string>
+    <string name="cameras_vpn">شبكة VPN مفعّلة وقد تحجب شبكتك المنزلية. اسمح بالشبكة المحلية في إعدادات VPN أو أوقفها، ثم حاول مجددًا.</string>
+    <string name="cameras_reolinks_none">لم تستجب أي كاميرا Reolink. تأكد من أنها تعمل وعلى الشبكة نفسها مع هذا الجهاز.</string>
     <string name="cameras_reolink">Reolink حسب العنوان</string>
     <string name="cameras_reolink_sub">لكاميرا Reolink لا يعثر عليها البحث، مثل E1</string>
     <string name="camera_ip_wrong">أدخل عنوان الكاميرا في شبكتك المنزلية، مثل 192.168.1.20.</string>

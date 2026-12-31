@@ -457,6 +457,13 @@
     <string name="cameras_add">Shto kamerë</string>
     <string name="cameras_find">Gjej në rrjetin tënd</string>
     <string name="cameras_find_sub">Shumica e markave: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolinks">Gjej kamerat e mia Reolink</string>
+    <string name="cameras_reolinks_sub">Shkruaje fjalëkalimin një herë dhe i gjen të gjitha</string>
+    <string name="camera_password_second">Fjalëkalimi i dytë, nëse disa kanë tjetër</string>
+    <string name="cameras_reolinks_added">U shtuan: %1$s</string>
+    <string name="cameras_reolinks_refused">Këto nuk e pranuan fjalëkalimin: %1$s</string>
+    <string name="cameras_vpn">VPN-ja është ndezur dhe mund të bllokojë rrjetin e shtëpisë. Lejo rrjetin lokal te cilësimet e VPN-së ose fike, pastaj provo përsëri.</string>
+    <string name="cameras_reolinks_none">Asnjë kamera Reolink nuk u përgjigj. Kontrollo që të jenë ndezur dhe në të njëjtin rrjet me këtë pajisje.</string>
     <string name="cameras_reolink">Reolink sipas adresës</string>
     <string name="cameras_reolink_sub">Për një Reolink që kërkimi nuk e gjen, si E1</string>
     <string name="camera_ip_wrong">Shkruani adresën e kamerës në rrjetin tuaj të shtëpisë, si 192.168.1.20.</string>
