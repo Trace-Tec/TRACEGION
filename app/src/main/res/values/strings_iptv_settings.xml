@@ -232,8 +232,8 @@
     <string name="iptv_settings_the_number_in_front_of_each_channel">"The number in front of each channel"</string>
     <string name="iptv_settings_show_channel_logos">"Show Channel Logos"</string>
     <string name="iptv_settings_the_logo_in_front_of_each_channel_name">"The logo in front of each channel name"</string>
-    <string name="iptv_settings_outline_the_playing_channel">"Outline the Playing Channel"</string>
-    <string name="iptv_settings_a_red_outline_around_the_channel_you_re">"A red outline around the channel you\'re watching"</string>
+    <string name="iptv_settings_outline_the_playing_channel">"Mark the Playing Channel"</string>
+    <string name="iptv_settings_a_red_outline_around_the_channel_you_re">"A small play mark on the channel you\'re watching"</string>
     <string name="iptv_settings_compact">"Compact"</string>
     <string name="iptv_settings_slimmer_rows_slightly_smaller_text_about_two_more">"Slimmer rows, slightly smaller text: about two more channels fit"</string>
     <string name="iptv_settings_the_usual_size">"The usual size"</string>

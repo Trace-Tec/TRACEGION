@@ -57,6 +57,7 @@ internal fun CamerasPanel(firstFocus: FocusRequester, onDismiss: () -> Unit) {
     var choosing by remember { mutableStateOf(false) }
     var menuFor by remember { mutableStateOf<Camera?>(null) }
     var renaming by remember { mutableStateOf<Camera?>(null) }
+    var alerts by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { Cameras.load(context) }
     fun watch(camera: Camera, fullScreen: Boolean) {
         CameraView.open(camera, fullScreen)
@@ -83,6 +84,11 @@ internal fun CamerasPanel(firstFocus: FocusRequester, onDismiss: () -> Unit) {
             NuvioMenuHeading(stringResource(R.string.cameras_add))
             AddRows(Modifier.focusRequester(firstFocus)) { adding = it }
         } else {
+            // Only a Reolink tells what it sees.
+            if (cameras.any { it.reolink != null }) NuvioMenuRow(
+                stringResource(R.string.camera_alerts), onClick = { alerts = true }, description = stringResource(R.string.camera_alerts_sub),
+                modifier = Modifier.fillMaxWidth(), focusedScale = PANEL_ROW_SCALE
+            )
             NuvioMenuRow(stringResource(R.string.cameras_add), onClick = { choosing = true }, modifier = Modifier.fillMaxWidth(), focusedScale = PANEL_ROW_SCALE)
         }
     }
@@ -92,6 +98,8 @@ internal fun CamerasPanel(firstFocus: FocusRequester, onDismiss: () -> Unit) {
             AddRows(Modifier.focusRequester(first)) { choosing = false; adding = it }
         }
     }
+
+    if (alerts) AlertsDialog(cameras.filter { it.reolink != null }) { alerts = false }
 
     val done = { adding = null }
     when (adding) {
@@ -123,6 +131,40 @@ internal fun CamerasPanel(firstFocus: FocusRequester, onDismiss: () -> Unit) {
             }
             LiveTextField(name, { name = it }, stringResource(R.string.camera_name), first, onDone = save)
             NuvioMenuRow(stringResource(R.string.action_save), onClick = save)
+        }
+    }
+}
+
+/** Which cameras tell when someone is there: OK goes from off to people to anything that moves. */
+@Composable
+private fun AlertsDialog(cameras: List<Camera>, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val levels by CameraAlerts.levels.collectAsState()
+    val quiet by CameraAlerts.quietAtNight.collectAsState()
+    LaunchedEffect(Unit) { CameraAlerts.load(context) }
+    FormDialog(R.string.camera_alerts, onDismiss, R.string.camera_alerts_how) { first ->
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
+            cameras.forEachIndexed { index, camera ->
+                val level = CameraAlerts.levelOf(camera, levels)
+                NuvioMenuRow(
+                    camera.name,
+                    onClick = { CameraAlerts.choose(context, camera, CameraAlerts.Level.entries[(level.ordinal + 1) % CameraAlerts.Level.entries.size]) },
+                    value = stringResource(
+                        when (level) {
+                            CameraAlerts.Level.OFF -> R.string.camera_alerts_off
+                            CameraAlerts.Level.PERSON -> R.string.camera_alerts_people
+                            CameraAlerts.Level.ANY -> R.string.camera_alerts_any
+                        }
+                    ),
+                    modifier = Modifier.fillMaxWidth().then(if (index == 0) Modifier.focusRequester(first) else Modifier),
+                    focusedScale = PANEL_ROW_SCALE
+                )
+            }
+            NuvioMenuRow(
+                stringResource(R.string.camera_alerts_quiet), onClick = { CameraAlerts.quietAtNight(context, !quiet) },
+                value = stringResource(if (quiet) R.string.camera_alerts_on else R.string.camera_alerts_off),
+                modifier = Modifier.fillMaxWidth(), focusedScale = PANEL_ROW_SCALE
+            )
         }
     }
 }

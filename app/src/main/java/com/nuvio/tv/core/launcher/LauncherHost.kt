@@ -107,6 +107,7 @@ class LauncherHost(
     fun onCreate(savedInstanceState: Bundle?, intent: Intent?) {
         LauncherInFront.observe(activity)
         LauncherWatchedGameAlerts.start(activity)
+        com.nuvio.tv.cameras.CameraAlerts.start(activity)
         if (savedInstanceState == null) {
             captureHomeRequestIntent(intent, fromNewIntent = false)
             captureAppsRequest(intent)
@@ -178,8 +179,10 @@ class LauncherHost(
         if (mapper != null && mapper.captureController.isListening()) {
             if (forwardToMapper(mapper, event)) return true
         }
+        // A camera's bubble ("Person at Front Door"): holding Back opens that camera.
+        if (!ambient().isShowing.value && com.nuvio.tv.cameras.CameraAlerts.onKey(event)) return true
         // Picture-in-picture: holding Back goes to the small window, and the arrows move it while it's being moved.
-        if (!ambient().isShowing.value && com.nuvio.tv.launcher.PipWindow.onKey(event)) return true
+        if (!ambient().isShowing.value && !com.nuvio.tv.cameras.CameraAlerts.pressing && com.nuvio.tv.launcher.PipWindow.onKey(event)) return true
         // The remote's Apps button opens the launcher's own Apps page instead of the TV's app list.
         if (AppsKeyStore.matches(activity, event.keyCode)) {
             if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {

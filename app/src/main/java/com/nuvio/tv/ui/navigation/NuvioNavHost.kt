@@ -162,6 +162,8 @@ fun NuvioNavHost(
     com.nuvio.tv.livetv.sports.SportsHost(navController)
     // Pinned game scoreboards in the corner while something plays.
     com.nuvio.tv.livetv.sports.SportsPinsHost(navController)
+    // "Person at Front Door", from the cameras chosen for it.
+    com.nuvio.tv.cameras.CameraAlertHost()
 }
 
 // Root destinations carry the legacy sidebar inset themselves so the NavHost container

@@ -1099,7 +1099,7 @@ private fun LiveTvGuideScreenBody(
         // channel): the show's poster, by the channel's name.
         val ch = headerChannel
         if (ch != null && com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(ch, headerBlock?.program)) {
-            delay(if (legacyGuide) 800L else 250L)
+            delay(if (legacyGuide) 800L else 120L)
             value = viewModel.channelPoster(ch, headerBlock?.program)
             return@produceState
         }
@@ -1107,7 +1107,7 @@ private fun LiveTvGuideScreenBody(
         // Your poster service's poster; the guide's own image for the show only if it has none.
         // (The channel logo shows meanwhile, so one picture doesn't flash into another.)
         if (LiveTvRepository.isPlaceholderTitle(p.title)) return@produceState // channel logo
-        delay(if (legacyGuide) 800L else 250L) // don't look up every show while scrolling quickly (slower on Android 8.0)
+        delay(if (legacyGuide) 800L else 120L) // don't look up every show while scrolling quickly (slower on Android 8.0)
         value = viewModel.posterFor(p.title, p, headerChannel) ?: p.icon?.takeIf { it.isNotBlank() }
     }
 

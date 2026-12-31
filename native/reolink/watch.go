@@ -1,0 +1,89 @@
+package main
+
+import (
+	"bufio"
+	"context"
+	"encoding/binary"
+	"errors"
+	"io"
+	"sync"
+	"time"
+
+	bc "monolith-reolink/baichuan"
+)
+
+// watch tells what the cameras see, without their pictures: one program for all of them. Each time someone or something
+// comes into view it writes kindSeen, with the camera's place in the list where a frame has its time, and what it is.
+func watch(in *bufio.Reader, out io.Writer, cameras []request, port int) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go func() { _, _ = io.Copy(io.Discard, in); cancel() }() // until the launcher closes it, or is gone
+	var mu sync.Mutex
+	tell := func(kind int64, camera int, what string) {
+		mu.Lock()
+		defer mu.Unlock()
+		facts := [8]int64{kind, int64(camera), 7: int64(len(what))}
+		if binary.Write(out, binary.BigEndian, facts[:]) != nil {
+			cancel()
+			return
+		}
+		if _, err := io.WriteString(out, what); err != nil {
+			cancel()
+		}
+	}
+	var all sync.WaitGroup
+	for i, q := range cameras {
+		all.Add(1)
+		go func() {
+			defer all.Done()
+			wait := first
+			for ctx.Err() == nil {
+				began := time.Now()
+				err := watchOne(ctx, bc.Config{Host: q.Host, Port: port, Username: q.User, Password: q.Password, Timeout: 8 * time.Second}, func(what string) { tell(kindSeen, i, what) })
+				if why := code(err); why == "LOGIN" || why == "ACCOUNT" {
+					return // asking again and again would lock the camera
+				}
+				if time.Since(began) > time.Minute {
+					wait = first
+				}
+				select {
+				case <-ctx.Done():
+				case <-time.After(wait):
+				}
+				wait = min(wait*2, 2*time.Minute)
+			}
+		}()
+	}
+	all.Wait()
+}
+
+const first = 5 * time.Second
+
+func watchOne(ctx context.Context, cfg bc.Config, saw func(string)) error {
+	c, err := bc.Dial(ctx, cfg)
+	if err != nil {
+		return err
+	}
+	defer c.Close()
+	in, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	if err := c.Login(in); err != nil {
+		return err
+	}
+	var before bc.Seen
+	err = c.Watch(ctx, func(now bc.Seen) {
+		switch { // only what has just come into view
+		case now.Visitor && !before.Visitor:
+			saw("visitor")
+		case now.Person && !before.Person:
+			saw("person")
+		case now.Motion && !before.Motion && !now.Person:
+			saw("motion")
+		}
+		before = now
+	})
+	if err == nil {
+		err = errors.New("ended")
+	}
+	return err
+}

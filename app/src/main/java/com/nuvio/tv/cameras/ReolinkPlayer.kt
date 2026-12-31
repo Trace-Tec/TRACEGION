@@ -38,12 +38,13 @@ import kotlin.concurrent.thread
  * time (the VPN is the first), and a program that fails can't take the launcher with it.
  */
 /** With [ask] it doesn't play: it ends with "NAME " and the camera's own name when [login] is right. */
-internal class ReolinkHelper(context: Context, login: ReolinkLogin, high: Boolean, ask: Boolean = false) : Closeable {
+internal class ReolinkHelper private constructor(context: Context, request: JSONObject) : Closeable {
+    constructor(context: Context, login: ReolinkLogin, high: Boolean, ask: Boolean = false) : this(context, of(login).put("High", high).put("Ask", ask))
+
     private val program = ProcessBuilder(File(context.applicationInfo.nativeLibraryDir, "libnuvio_reolink.so").absolutePath).start()
     private val frames = DataInputStream(program.inputStream.buffered(1 shl 16))
 
     init {
-        val request = JSONObject().put("Host", login.host).put("User", login.user).put("Password", login.password).put("High", high).put("Ask", ask)
         runCatching { program.outputStream.run { write("$request\n".toByteArray()); flush() } }.onFailure { close() }
     }
 
@@ -79,6 +80,14 @@ internal class ReolinkHelper(context: Context, login: ReolinkLogin, high: Boolea
         const val OVER = 5
         /** The camera can't be moved. */
         const val FIXED = 6
+        /** Someone or something came into view: which camera is where a frame has its time, what it is comes as text. */
+        const val SEEN = 7
+
+        private fun of(login: ReolinkLogin) = JSONObject().put("Host", login.host).put("User", login.user).put("Password", login.password)
+
+        /** Tells what the cameras see, without playing them: [next] waits until there is something. */
+        fun watching(context: Context, logins: List<ReolinkLogin>) =
+            ReolinkHelper(context, JSONObject().put("Watch", org.json.JSONArray(logins.map(::of))))
         private const val MOST_BYTES = 16L shl 20
     }
 }

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Check
@@ -431,11 +432,11 @@ internal fun GuideRow(
             .then(if (onToggleVisibility != null) Modifier.clickable(role = Role.Button, onClick = onToggleVisibility) else Modifier)
     ) {
         // Channel cell
-        // The channel cell is never highlighted; the program under the cursor is.
-        // …except while it's being moved with Reorder channels.
+        // The program under the cursor has the highlight; its channel cell gets the highlight's outline, so it is plain
+        // which channel the panel above describes. Fully highlighted only while moved with Reorder channels.
         val channelFocused = moving || nameFocused
-        // The channel that's playing: a red outline around its channel cell (not the shows).
-        // (A glow drawn behind the see-through cell showed as darker boxes inside it.)
+        val rowSelected = focusColumn != null && !moving && !nameFocused
+        // The channel that's playing: a small play mark. (It was an outline, which was taken for the highlight.)
         val playingMark = isPlaying && settings.markPlayingChannel && !reorderMode && !moving && !nameFocused
         // The channel picked up to move: its own color (gold), apart from the highlight.
         val cell = if (moving) LiveCellColors(NuvioTheme.colors.Rating, NuvioTheme.colors.Rating, LiveLook.HighlightInk)
@@ -448,13 +449,12 @@ internal fun GuideRow(
                 .padding(end = 6.dp)
                 .glassTile(
                     cell.background,
-                    // Modern: the playing channel is the grey row with a LIVE tag, not a red outline.
-                    if (playingMark && !modern) NuvioTheme.colors.Error
+                    // Modern: the playing channel is the grey row with a LIVE tag.
+                    if (rowSelected) NuvioTheme.colors.FocusRing
                     else if (cell.border == Color.Transparent) (if (modern) Color.Transparent else GuideGlassEdge) else cell.border,
                     cellShape,
-                    // Same as the group tiles: thin, and thicker only when highlighted (the red
-                    // playing outline stays thick so it can still be seen).
-                    edgeWidth = if (channelFocused || (playingMark && !modern)) 2.dp else 1.dp
+                    // Same as the group tiles: thin, and thicker only when highlighted.
+                    edgeWidth = if (channelFocused || rowSelected) 2.dp else 1.dp
                 )
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -516,6 +516,14 @@ internal fun GuideRow(
             if (modern && playingMark) {
                 com.nuvio.tv.livetv.modern.ModernLiveTag()
                 Spacer(Modifier.width(6.dp))
+            } else if (playingMark) {
+                Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = stringResource(R.string.guide_row_playing),
+                    tint = NuvioTheme.colors.Error,
+                    modifier = Modifier.size(gdp(18f))
+                )
+                Spacer(Modifier.width(4.dp))
             }
             // Quality badge, from the last time this channel played. (Not while managing
             // visibility, so the eye at the end always has room.)

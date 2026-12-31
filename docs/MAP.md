@@ -2066,6 +2066,11 @@ shared helpers: `docs/HELPERS.md`.
 - `NuvioApplication.kt`: NuvioApplication
 - `SidebarLabels.kt`: SidebarLabelSizes, SidebarLabel()
 
+## tv/cameras
+
+- `CameraAlertHost.kt`: CameraAlertHost()
+- `CameraAlerts.kt`: CameraAlert, CameraAlerts
+
 ## tv/core/auth
 
 - `AccountLocalDataResetService.kt`: AccountLocalDataResetService

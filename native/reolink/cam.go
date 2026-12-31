@@ -28,6 +28,7 @@ import (
 const (
 	kindKey, kindFrame, kindAudio, kindIdle, kindEnd = 1, 2, 3, 4, 5
 	kindFixed                                        = 6  // the camera can't be moved
+	kindSeen                                         = 7  // someone or something came into view (watch.go)
 	maxQueued                                        = 20 // video frames waiting before we skip ahead
 )
 
@@ -269,7 +270,8 @@ func (s *session) steer(ctx context.Context, c *bc.Client) {
 type request struct {
 	Host, User, Password string
 	High                 bool
-	Ask                  bool // don't play: end with "NAME " and the camera's name
+	Ask                  bool      // don't play: end with "NAME " and the camera's name
+	Watch                []request // don't play: tell what these cameras see
 }
 
 // next waits up to a tenth of a second. facts: kind, microseconds, width, height, codec, skipped frames, low resolution.
@@ -312,6 +314,10 @@ func serve(in io.Reader, out io.Writer, port int) {
 	line, err := lines.ReadBytes('\n')
 	var q request
 	if err != nil || json.Unmarshal(line, &q) != nil {
+		return
+	}
+	if len(q.Watch) > 0 {
+		watch(lines, out, q.Watch, port)
 		return
 	}
 	ctx, cancel := context.WithCancel(context.Background())

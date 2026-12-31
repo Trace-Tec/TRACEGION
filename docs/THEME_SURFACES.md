@@ -7,12 +7,14 @@ Beside these, every screen's plain colours (`NuvioTheme.colors`, `Mui`) follow t
 
 ## Panels
 
-The body of a dialog, menu, drawer or side panel (`skinPanel`, and the Live TV panels built on it). 80 in 57 files.
+The body of a dialog, menu, drawer or side panel (`skinPanel`, and the Live TV panels built on it). 81 in 58 files.
 
 - `./`
   - `MainSidebarLegacy.kt`
   - `MainSidebarModern.kt`
   - `ModernSidebarBlurPanel.kt`
+- `cameras/`
+  - `CameraAlertHost.kt`
 - `livetv/mui/`
   - `MuiBackups.kt`
   - `MuiGamePage.kt`
@@ -310,12 +312,12 @@ The body of a dialog, menu, drawer or side panel (`skinPanel`, and the Live TV p
 
 ## Menu rows
 
-`NuvioMenuRow`. 212 in 55 files.
+`NuvioMenuRow`. 215 in 55 files.
 
 - `cameras/`
   - `CameraGrid.kt` ×2
   - `CameraView.kt` ×5
-  - `CamerasPanel.kt` ×22
+  - `CamerasPanel.kt` ×25
 - `launcher/`
   - `SidebarPageMenu.kt` ×2
 - `livetv/calendar/`
