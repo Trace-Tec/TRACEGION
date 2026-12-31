@@ -52,7 +52,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        abi: [arm64-v8a, armeabi-v7a]
+        include:
+          - { abi: arm64-v8a, ram: 4096 }
+          # As small as a Chromecast HD.
+          - { abi: armeabi-v7a, ram: 1536 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -83,6 +86,7 @@ jobs:
       - name: Emulator
         env:
           SHOTS: ${{ runner.temp }}/shots
+          RAM: ${{ matrix.ram }}
           MEDIA: ${{ runner.temp }}/media
           TESTCAM: ${{ runner.temp }}/testcam
         run: |
@@ -92,7 +96,7 @@ jobs:
           image="system-images;android-30;google_apis;x86_64"
           yes | sdkmanager --install emulator platform-tools "$image" >/dev/null
           echo no | avdmanager create avd -n tv -k "$image" --force >/dev/null
-          printf '%s\n' hw.lcd.width=1920 hw.lcd.height=1080 hw.lcd.density=280 hw.screen=no-touch hw.keyboard=yes hw.dPad=yes hw.ramSize=4096 hw.initialOrientation=landscape disk.dataPartition.size=6G >> "$ANDROID_AVD_HOME/tv.avd/config.ini"
+          printf '%s\n' hw.lcd.width=1920 hw.lcd.height=1080 hw.lcd.density=280 hw.screen=no-touch hw.keyboard=yes hw.dPad=yes hw.ramSize=${{ matrix.ram }} hw.initialOrientation=landscape disk.dataPartition.size=6G >> "$ANDROID_AVD_HOME/tv.avd/config.ini"
           nohup emulator -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 4 > "$SHOTS/emulator.txt" 2>&1 &
           timeout 400 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
           sleep 10; adb root; sleep 3; adb wait-for-device

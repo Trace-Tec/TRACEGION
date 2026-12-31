@@ -135,6 +135,8 @@ def cameras():
 
 # The stand-in answers at this many addresses (the workflow sends them all to it).
 SAVED = 6
+# A TV with 1.5 GB or less plays the highlighted camera, and the others in turns.
+TIGHT = int(os.environ.get("RAM", "4096")) <= 1536
 FORM = "Show Password"
 
 
@@ -376,11 +378,21 @@ def main():
     shot("home")
     before = heard().count("plays stream 1")
     check("the camera button shows all of them", all_cameras() and wait("Test Camera"))
-    time.sleep(6)
+    most = 0
+    for _ in range(45 if TIGHT else 6):
+        time.sleep(1)
+        most = max(most, len(helpers()))
     shot("grid")
     good, more = moves()
     check("grid: the pictures play", good, more)
-    check(f"grid: all {SAVED} connect", heard().count("plays stream 1") - before >= SAVED and len(helpers()) == SAVED, f"{heard().count('plays stream 1') - before} {len(helpers())}")
+    check(f"grid: all {SAVED} connect", heard().count("plays stream 1") - before >= SAVED and (most <= 3 if TIGHT else len(helpers()) == SAVED), f"most at once {most}, {heard().count('plays stream 1') - before} {len(helpers())}")
+    camera.kill()
+    check("grid: cameras that are gone say so", wait("Can.t reach the camera.*", 120 if TIGHT else 60))
+    shot("gone")
+    testcam()
+    time.sleep(60 if TIGHT else 25)
+    good, more = moves()
+    check("grid: and come back by themselves", good, more)
     keys("right", "right", "down", "center")
     time.sleep(8)
     shot("full")

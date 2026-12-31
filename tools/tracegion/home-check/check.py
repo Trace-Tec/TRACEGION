@@ -82,8 +82,17 @@ def setup():
 
 
 setup()
-home("first Home after opening it by its icon")
+# Made the Home app only now, so Android opens it once more as Home: one start, and one launcher left.
+d.press("home")
+time.sleep(12)
+shot("first-home")
+print("   launchers open after the first Home:", sum("Hist" in line for line in tasks()), flush=True)
 home("Home on Home")
+sh(f"am start -a android.intent.action.VIEW -d stremio:///detail/movie/tt0111161 -n {MAIN}")
+time.sleep(8)
+shot("link")
+print("   a link:", words()[:200])
+home("Home after a link")
 sh(f"monkey -p {APP} -c android.intent.category.LEANBACK_LAUNCHER 1 || monkey -p {APP} -c android.intent.category.LAUNCHER 1")
 time.sleep(8)
 print("   opened by its icon again:", len(starts()), "starts")
@@ -107,5 +116,8 @@ print(sh(f"dumpsys activity exit-info {APP}")[:3000])
 for line in sh("logcat -d").splitlines():
     if re.search(r"FATAL EXCEPTION|E AndroidRuntime|LiveTvCrashCatcher", line):
         print("   log:", line[:260])
+left = sum("Hist" in line and "nuvio" in line for line in tasks())
+if left != 1:
+    failed.append(f"{left} launchers open at the end")
 print(f"{len(failed)} failed: {failed}")
 sys.exit(1 if failed else 0)
