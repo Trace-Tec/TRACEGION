@@ -7,7 +7,6 @@ import re
 import subprocess
 import sys
 import time
-from xml.etree import ElementTree
 
 import uiautomator2
 
@@ -49,55 +48,16 @@ def wait(text, seconds=15):
     return d(textMatches=text).wait(timeout=seconds)
 
 
-def nodes():
-    return list(ElementTree.fromstring(d.dump_hierarchy()).iter("node"))
-
-
-def box(node):
-    return [int(n) for n in re.findall(r"-?\d+", node.get("bounds"))]
-
-
-def step_to(find, most=40):
-    """Moves the highlight with the remote's arrows until it is on what [find] gives; whether it got there."""
-    stuck, before = 0, None
-    for _ in range(most):
-        now = nodes()
-        target = find(now)
-        on = [n for n in now if n.get("focused") == "true" and n.get("package") == APP]
-        if not target:
-            d.press("down"); time.sleep(0.4)
-            continue
-        x0, y0, x1, y1 = box(target)
-        x, y = (x0 + x1) / 2, (y0 + y1) / 2
-        if not on:
-            d.press("down"); time.sleep(0.4)
-            continue
-        fx0, fy0, fx1, fy1 = min((box(n) for n in on), key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
-        if fx0 <= x <= fx1 and fy0 <= y <= fy1:
-            return True
-        key = "down" if y > fy1 else "up" if y < fy0 else "right" if x > fx1 else "left"
-        stuck = stuck + 1 if (fx0, fy0) == before else 0
-        before = (fx0, fy0)
-        if stuck in (2, 3):
-            key = "right" if x > fx1 else "left" if x < fx0 else "down"
-        d.press(key)
-        time.sleep(0.4)
-    return False
-
-
-def tap(text, seconds=15):
-    """OK on the row with [text]."""
-    pattern = re.compile(text)
-    end = time.time() + seconds
-    find = lambda now: next((n for n in now if pattern.fullmatch(n.get("text") or "") or pattern.fullmatch(n.get("content-desc") or "")), None)
-    while not find(nodes()) and time.time() < end:
+def keys(*names):
+    """The remote's keys, one after the other. (Android isn't told which row has the highlight, so the ways are fixed.)"""
+    for name in names:
+        d.press(name)
         time.sleep(0.5)
-    if not step_to(find):
-        print(f"   could not get to '{text}': {words()}", flush=True)
-        return False
-    d.press("center")
-    time.sleep(1.5)
-    return True
+    time.sleep(1)
+
+
+class Stop(Exception):
+    pass
 
 
 def testcam(*args):
@@ -132,31 +92,33 @@ def moves(box=None):
 
 
 def cameras():
-    """The gear panel's cameras."""
+    """The gear panel's cameras: its second row, on the right."""
     sh(f"am start -n {APP}/com.nuvio.tv.ui.screens.home.GearPanelActivity")
     time.sleep(4)
-    if not wait("Add a Camera", 3):
-        tap("Cameras")
+    keys("down", "right", "center")
     return wait("Add a Camera", 10)
 
 
-def fill(index, value):
-    """Types into the form's field number [index]."""
-    def field(now):
-        fields = [n for n in now if n.get("class") == "android.widget.EditText"]
-        return fields[index] if index < len(fields) else None
-    if not step_to(field):
-        print(f"   could not get to field {index}: {words()}", flush=True)
-    d.press("center")
-    time.sleep(1)
-    typing = next((n for n in nodes() if n.get("focused") == "true" and n.get("class") == "android.widget.EditText"), None)
-    old = len(typing.get("text") or "") if typing is not None else 0
-    sh("input keyevent KEYCODE_MOVE_END " + "KEYCODE_DEL " * max(old, 24))
+row = 0
+
+
+def go(to):
+    """Moves between the form's four fields and Add under them."""
+    global row
+    keys(*(["down"] * (to - row) if to > row else ["up"] * (row - to)))
+    row = to
+
+
+def fill(field, value):
+    go(field)
+    sh("input keyevent KEYCODE_MOVE_END " + "KEYCODE_DEL " * 24)
     sh(f"input text '{value}'")
     time.sleep(1)
-    shot(f"typed{index}")
-    d.press("back") if "mInputShown=true" in sh("dumpsys input_method") else None
-    time.sleep(1)
+
+
+def add():
+    go(4)
+    keys("center")
 
 
 def app_pid():
@@ -167,20 +129,16 @@ def setup():
     sh("settings put global window_animation_scale 0; settings put secure show_ime_with_hard_keyboard 0")
     sh(f"pm grant {APP} android.permission.POST_NOTIFICATIONS")
     sh(f"am start -n {APP}/com.nuvio.tv.MainActivity")
-    # The first start asks a few things.
-    for step in range(12):
-        time.sleep(5)
+    # The first start asks a few things: each is skipped.
+    time.sleep(12)
+    for step in range(10):
         shot(f"start{step}")
         now = words()
-        print("   start:", now[:160], flush=True)
-        for answer in ("Continue without.*", "Skip.*", "Not now", "No thanks", "Later", "Maybe later", "Get started", "Continue", "Next", "Done", "Allow", "OK", "Profile 1"):
-            if d(textMatches=answer).exists:
-                print("   presses", answer, flush=True)
-                tap(answer)
-                break
-        else:
-            if step > 3:
-                break
+        print("   start:", now[:600], flush=True)
+        if "Skip This Step" not in now:
+            break
+        keys("up", "up", "up", "down", "center")
+        time.sleep(3)
 
 
 def main():
@@ -190,28 +148,34 @@ def main():
     check("the app runs", bool(first))
     check("the cameras page opens", cameras())
     shot("cameras")
-    check("Reolink by Address opens", tap("Reolink by Address") and wait("Password"))
+    check("Reolink by Address opens", (keys("down", "center"), wait("Password"))[1])
+    if "Reolink by Address opens" in failed:
+        raise Stop("no form")
     shot("form")
 
     fill(0, "8.8.8.8")
-    tap("Add")
+    add()
     check("an address outside the home network is refused", wait("Enter the camera's address on your home network.*"))
     shot("outside")
 
     fill(0, HOST)
     fill(1, "Test Camera")
     fill(3, "wrong")
-    tap("Add")
+    add()
     check("a wrong password is told", wait("The camera didn.t accept.*", 25))
     shot("wrong")
+    if not heard().count("wrong login"):
+        print("   the stand-in camera never heard from the app", flush=True)
     check("the helper program starts in the app", "wrong login" in heard())
 
     fill(3, PASSWORD)
-    tap("Add")
+    add()
     check("the camera is added", d(text="Password").wait_gone(timeout=30) and wait("Test Camera"))
+    if "the camera is added" in failed:
+        raise Stop("not added")
     shot("added")
 
-    tap("Test Camera")
+    keys("center")
     time.sleep(8)
     shot("full")
     good, more = moves()
@@ -225,8 +189,10 @@ def main():
 
     plays = heard().count("plays stream")
     for turn in range(3):
-        d.press("center"); time.sleep(1)
-        tap("Picture-in-Picture", 4) or (d.press("center"), time.sleep(1), tap("Picture-in-Picture", 4))
+        time.sleep(6)  # the buttons are gone
+        keys("center")
+        shot(f"buttons{turn}")
+        keys("center")
         time.sleep(3)
         shot(f"window{turn}")
         # The window sits in a corner: find where it changes.
@@ -236,7 +202,7 @@ def main():
         check(f"small window plays ({turn + 1})", wide is not None and wide[2] - wide[0] < 130, str(wide))
         silent = not any("state:started" in line and "USAGE_MEDIA" in line for line in sh("dumpsys audio").splitlines())
         check(f"small window is silent ({turn + 1})", silent)
-        cameras(); tap("Test Camera"); time.sleep(4)
+        cameras(); keys("center"); time.sleep(4)
         shot(f"back{turn}")
         good, more = moves()
         check(f"full screen again plays ({turn + 1})", good, more)
@@ -262,7 +228,7 @@ def main():
     prefs = sh(f"cat /data/data/{APP}/shared_prefs/*.xml")
     check("the password isn't readable in the app's files", PASSWORD not in prefs)
     for line in log.splitlines():
-        if re.search(r"Cameras |CameraPlayer|libnuvio_reolink|FATAL EXCEPTION|AndroidRuntime: ", line):
+        if re.search(r" Cameras *:| CameraPlayer *:|libnuvio_reolink|FATAL EXCEPTION| E AndroidRuntime", line):
             print("   log:", line[:300])
 
 
