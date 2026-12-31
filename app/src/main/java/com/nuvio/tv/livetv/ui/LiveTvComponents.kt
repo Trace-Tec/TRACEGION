@@ -726,6 +726,7 @@ internal fun LivePlayerSurface(
 ) {
     val layout = if (useSurfaceView) R.layout.live_tv_surface_player_view else R.layout.live_tv_texture_player_view
     var viewRef by remember { mutableStateOf<PlayerView?>(null) }
+    val subtitlesSet = remember { arrayOfNulls<LiveSubtitleAppearance>(1) }
     val currentMode = androidx.compose.runtime.rememberUpdatedState(aspectMode)
     val currentShape = androidx.compose.runtime.rememberUpdatedState(pictureShape)
     val currentZoom = androidx.compose.runtime.rememberUpdatedState(videoZoom)
@@ -738,7 +739,11 @@ internal fun LivePlayerSurface(
             (LayoutInflater.from(ctx).inflate(layout, null) as LiveTvPlayerView).also { viewRef = it }
         },
         update = { view ->
+            // The page around it is composed again with every step of the highlight: only what changed is set again, or the
+            // video box would be laid out anew each time.
+            var changed = false
             if (view.player !== player) {
+                changed = true
                 (view.videoSurfaceView as? android.view.SurfaceView)?.let { sv ->
                     view.player?.let { com.nuvio.tv.livetv.player.LivePictureCheck.detach(it, sv) }
                     player?.let { com.nuvio.tv.livetv.player.LivePictureCheck.attach(it, sv) }
@@ -746,8 +751,9 @@ internal fun LivePlayerSurface(
                 view.player = player
                 if (player != null) onAttached()
             }
-            view.resizeMode = if (aspectMode != null) AspectRatioFrameLayout.RESIZE_MODE_FIT else resizeMode
-            view.setSubtitleAppearance(subtitleAppearance)
+            val mode = if (aspectMode != null) AspectRatioFrameLayout.RESIZE_MODE_FIT else resizeMode
+            if (view.resizeMode != mode) { view.resizeMode = mode; changed = true }
+            if (subtitlesSet[0] != subtitleAppearance || changed) { subtitlesSet[0] = subtitleAppearance; view.setSubtitleAppearance(subtitleAppearance) }
             if (cornerRadiusPx > 0f) {
                 // Clips the video itself (a SurfaceView ignores Compose's clip).
                 if (view.tag != cornerRadiusPx) {
@@ -764,7 +770,7 @@ internal fun LivePlayerSurface(
                 view.outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
                 view.tag = null
             }
-            reshape(view)
+            if (changed) reshape(view)
         }
     )
     // Re-apply when the video's shape changes (new channel, different resolution). Runs after the

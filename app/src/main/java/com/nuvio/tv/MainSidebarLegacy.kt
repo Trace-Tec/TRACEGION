@@ -255,18 +255,27 @@ internal fun LegacySidebarScaffold(
         sidebarHasFocus = drawerHasFocus
     )
 
+    // Hidden (Settings > Layout): the menu slides off the screen once the highlight leaves it, and back when it returns.
+    val away = animateFloatAsState(
+        targetValue = if (sidebarCollapsed && drawerState.currentValue != DrawerValue.Open) 1f else 0f,
+        animationSpec = tween(SLIDE_MS, easing = FastOutSlowInEasing),
+        label = "sidebarAway" // theme-check: ok: animation debug label
+    )
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = { drawerValue ->
             if (showSidebar || legacySidebarPresence > 0.01f) {
-                val drawerWidth = if (drawerValue == DrawerValue.Open) openDrawerWidth else closedDrawerWidth
+                // A menu that slides away is always laid out open, and only moved: nothing is measured again on its way.
+                val drawerWidth = if (sidebarCollapsed || drawerValue == DrawerValue.Open) openDrawerWidth else closedDrawerWidth
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
                         .width(drawerWidth)
                         .graphicsLayer {
-                            alpha = legacySidebarPresence
-                            translationX = -(1f - legacySidebarPresence) * 80.dp.toPx()
+                            alpha = if (away.value >= 1f) 0f else legacySidebarPresence
+                            val out = (1f - legacySidebarPresence) * 80.dp.toPx() + away.value * (size.width + SLIDE_CLEAR.toPx())
+                            translationX = if (isRtl) out else -out
                             // Not a layer of its own: that would cut off what the slab draws past its edge.
                             compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
                         }
@@ -278,7 +287,7 @@ internal fun LegacySidebarScaffold(
                                 .padding(start = SIDE_PILL_MARGIN, end = slabSide.coerceAtMost((drawerWidth - SIDE_PILL_MARGIN).coerceAtLeast(NuvioTheme.spacing.none)))
                                 .then(
                                     if (drawerWidth <= SIDE_PILL_MARGIN) Modifier
-                                    else if (NuvioTheme.skin.monolith) Modifier.monolithSlab(NuvioTheme.shapes.sidebar, open = drawerValue == DrawerValue.Open)
+                                    else if (NuvioTheme.skin.monolith) Modifier.monolithSlab(NuvioTheme.shapes.sidebar, open = sidebarCollapsed || drawerValue == DrawerValue.Open)
                                     else Modifier.skinPanel(
                                         androidx.compose.foundation.shape.RoundedCornerShape(com.nuvio.tv.ui.theme.softCorner(sidebarTokens.panelRadius)),
                                         // Not FLOATING: its blurred copy of the page held up the first frame of every opening.
@@ -303,7 +312,7 @@ internal fun LegacySidebarScaffold(
                             }
                         }
                 ) {
-                    val isExpanded = drawerValue == DrawerValue.Open
+                    val isExpanded = sidebarCollapsed || drawerValue == DrawerValue.Open
                     // At once: growing them measured every entry again in every frame, just when the menu has to feel quick.
                     val itemWidth = if (isExpanded) openDrawerItemWidth else NuvioTheme.sizes.avatars.md
 
@@ -329,6 +338,7 @@ internal fun LegacySidebarScaffold(
                                     icon = item.icon,
                                     selected = selectedDrawerRoute == item.route,
                                     expanded = isExpanded,
+                                    reachable = drawerValue == DrawerValue.Open,
                                     badge = item.badge,
                                     trailingIcon = null,
                                     launcherItem = item,
@@ -524,6 +534,12 @@ internal fun LegacySidebarScaffold(
 /** How long the highlight takes to leave one entry and light the next. */
 internal const val MENU_FADE_MS = 90
 
+/** How long the menu takes to slide off the screen or back. */
+private const val SLIDE_MS = 220
+
+/** How much further than its own width it goes, so its glow is gone too. */
+private val SLIDE_CLEAR = 24.dp
+
 /** The gap around the long pill, so it floats clear of the screen's edges. */
 private val SIDE_PILL_MARGIN = 16.dp
 
@@ -565,6 +581,8 @@ private fun LegacySidebarButton(
     icon: ImageVector?,
     selected: Boolean,
     expanded: Boolean,
+    /** The menu is open: the highlight can come here. */
+    reachable: Boolean,
     modifier: Modifier = Modifier,
     badge: Boolean = false,
     trailingIcon: ImageVector? = null,
@@ -630,7 +648,7 @@ private fun LegacySidebarButton(
             }
             .then(com.nuvio.tv.launcher.sidebarCarried(launcherItem)) // Move
             .skinPlate(isFocused, itemShape)
-            .focusProperties { canFocus = expanded }
+            .focusProperties { canFocus = reachable }
             .onFocusChanged { isFocused = it.hasFocus },
         colors = CardDefaults.colors(
             containerColor = Color.Transparent,

@@ -66,16 +66,18 @@ fun rememberAppMoveState(): AppMoveState = remember { AppMoveState() }
 fun Modifier.appMoveKeys(
     state: AppMoveState,
     rowSize: () -> Int = { 1 },
+    /** A wheel: Up and Down step one place, and Left and Right nothing. */
+    turns: Boolean = false,
     onStep: (Int) -> Unit
 ): Modifier = also { state.step = onStep }.onPreviewKeyEvent { event ->
     if (state.carrying == null) return@onPreviewKeyEvent false
     val native = event.nativeKeyEvent
     val down = native.action == AndroidKeyEvent.ACTION_DOWN
     when (native.keyCode) {
-        AndroidKeyEvent.KEYCODE_DPAD_LEFT -> { if (down) onStep(-1); true }
-        AndroidKeyEvent.KEYCODE_DPAD_RIGHT -> { if (down) onStep(1); true }
-        AndroidKeyEvent.KEYCODE_DPAD_UP -> { if (down && rowSize() > 1) onStep(-rowSize()); true }
-        AndroidKeyEvent.KEYCODE_DPAD_DOWN -> { if (down && rowSize() > 1) onStep(rowSize()); true }
+        AndroidKeyEvent.KEYCODE_DPAD_LEFT -> { if (down && !turns) onStep(-1); true }
+        AndroidKeyEvent.KEYCODE_DPAD_RIGHT -> { if (down && !turns) onStep(1); true }
+        AndroidKeyEvent.KEYCODE_DPAD_UP -> { if (down) if (turns) onStep(-1) else if (rowSize() > 1) onStep(-rowSize()); true }
+        AndroidKeyEvent.KEYCODE_DPAD_DOWN -> { if (down) if (turns) onStep(1) else if (rowSize() > 1) onStep(rowSize()); true }
         AndroidKeyEvent.KEYCODE_DPAD_CENTER,
         AndroidKeyEvent.KEYCODE_ENTER,
         AndroidKeyEvent.KEYCODE_NUMPAD_ENTER,

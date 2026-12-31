@@ -682,7 +682,8 @@ internal fun MuiLiveTvScreen(
                     .absoluteOffset { IntOffset((r.left - rootPos.x).roundToInt(), (r.top - rootPos.y).roundToInt()) }
                     .size(with(sd) { r.width.toDp() }, with(sd) { r.height.toDp() })
                     .mobileTap(onClick = ::enterFullscreen) // Phone: the video itself opens full screen
-                    .clip(com.nuvio.tv.ui.theme.softShape(14.dp))
+                    // Square cut in Monolith: a video with a straight edge is the cheapest thing a TV chip can show.
+                    .then(if (com.nuvio.tv.ui.theme.NuvioRadii.square) Modifier else Modifier.clip(com.nuvio.tv.ui.theme.softShape(14.dp)))
                 else -> Modifier.size(1.dp)
             }
             // Not made before it has a place: opened straight into full screen, the video layer could stay as small as
@@ -696,7 +697,7 @@ internal fun MuiLiveTvScreen(
                 useSurfaceView = true,
                 modifier = videoModifier,
                 // The mini player has rounded corners like the panel around it; full screen is square.
-                cornerRadiusPx = if (!full && settings.showPreview && r != null) with(sd) { 14.dp.toPx() } else 0f,
+                cornerRadiusPx = if (!full && settings.showPreview && r != null && !com.nuvio.tv.ui.theme.NuvioRadii.square) with(sd) { 14.dp.toPx() } else 0f,
                 onAttached = {
                     vm.playback.onSurfaceAttached()
                     if (full && archiveSurface) archiveAttached?.complete(Unit)

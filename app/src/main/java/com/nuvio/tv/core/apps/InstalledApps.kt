@@ -397,7 +397,9 @@ class InstalledAppsRepository @Inject constructor(
                     AppTileArt.fullBleed(drawable) ?: AppTileArt.prepare(drawable.toBitmap(192, 192), tileShape.round)
                 } else {
                     // Banners are wider than tall; keep their shape, size icons to the card.
-                    drawable.toBitmap(if (banner) 320 else 144, if (banner) 180 else 144)
+                    // As big as the app has it, up to what the Apps page's full-size card shows.
+                    val wide = drawable.intrinsicWidth.coerceIn(320, 640)
+                    if (banner) drawable.toBitmap(wide, wide * 9 / 16) else drawable.toBitmap(192, 192)
                 }
             }.getOrNull()?.also { images.put(cacheKey, it) }
         }

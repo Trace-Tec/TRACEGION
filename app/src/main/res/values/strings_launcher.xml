@@ -459,6 +459,13 @@
 <string name="launcher_settings_menu_tile_style_desc">How apps look on the Apps page and in Quick Settings.</string>
 <string name="launcher_settings_app_names_desc">When names show under the apps on Home.</string>
 <string name="launcher_settings_row_size">Apps Row Card Size</string>
+<string name="apps_page_style">All Apps Style</string>
+<string name="apps_page_style_desc">A wheel of full-size cards you turn with Up and Down, or big tiles side by side.</string>
+<string name="apps_page_style_rolodex">Rolodex</string>
+<string name="apps_page_style_tiles">Big Tiles</string>
+<string name="apps_place">%1$d of %2$d</string>
+<string name="apps_rolodex_hint">Up and Down to browse. Press OK to open, or hold OK for options.</string>
+<string name="apps_rolodex_moving">Up and Down to move it. Press OK when it is where you want it.</string>
 <string name="launcher_settings_row_orientation">Apps Row Orientation</string>
 <string name="launcher_settings_row_orientation_desc">Landscape or portrait app tiles on Home\'s Apps row and the Apps page, whatever the poster cards use.</string>
 <string name="launcher_settings_row_orientation_landscape">Landscape</string>

@@ -513,7 +513,7 @@ Fill and edge of a highlighted button, row or tile (`skinFocusFill`, `skinContro
 
 ## Cards
 
-A card or tile in a page, with the theme's light edge (`skinCard`, `muiCard`). 116 in 61 files.
+A card or tile in a page, with the theme's light edge (`skinCard`, `muiCard`). 117 in 62 files.
 
 - `launcher/`
   - `LauncherMenuNames.kt`
@@ -559,6 +559,8 @@ A card or tile in a page, with the theme's light edge (`skinCard`, `muiCard`). 1
   - `NuvioMenu.kt`
   - `NuvioTile.kt`
   - `Skeletons.kt`
+- `ui/screens/apps/`
+  - `AppsRolodex.kt`
 - `ui/screens/calendar/`
   - `CalendarDayPanel.kt` ×2
 - `ui/screens/collection/`
@@ -684,7 +686,7 @@ What a whole page is painted with (`NuvioTheme.colors.Page`, `muiScreenBackgroun
 
 ## Read directly
 
-Other values of the theme (`NuvioTheme.skin`). 189 in 83 files.
+Other values of the theme (`NuvioTheme.skin`). 191 in 84 files.
 
 - `./`
   - `MainActivity.kt`
@@ -722,6 +724,8 @@ Other values of the theme (`NuvioTheme.skin`). 189 in 83 files.
   - `NuvioTile.kt` ×7
 - `ui/navigation/`
   - `PageBesideMenu.kt`
+- `ui/screens/apps/`
+  - `AppsRolodex.kt` ×2
 - `ui/screens/collection/`
   - `CollectionManagementScreen.kt`
 - `ui/screens/detail/`

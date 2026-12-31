@@ -228,6 +228,7 @@ internal fun settingsSearchCatalogue(
         row(R.string.launcher_settings_menu_tile_style, R.string.launcher_settings_menu_tile_style_desc)
         row(R.string.launcher_settings_app_names, R.string.launcher_settings_app_names_desc)
         row(R.string.launcher_settings_row_size, R.string.launcher_settings_row_size_desc)
+        row(R.string.apps_page_style, R.string.apps_page_style_desc)
         row(R.string.launcher_settings_row_orientation, R.string.launcher_settings_row_orientation_desc)
         row(R.string.launcher_settings_app_background)
         row(R.string.launcher_settings_wallpaper, R.string.launcher_settings_wallpaper_desc)

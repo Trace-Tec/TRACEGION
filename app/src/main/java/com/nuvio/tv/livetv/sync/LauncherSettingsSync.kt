@@ -187,6 +187,7 @@ internal object LauncherSettingsSync {
         com.nuvio.tv.core.apps.AppTileShapeStore.reload(context)
         com.nuvio.tv.core.apps.AppsRowSize.reload(context)
         com.nuvio.tv.core.apps.AppsRowOrientation.reload(context)
+        com.nuvio.tv.core.apps.AppsPageStyle.reload(context)
         com.nuvio.tv.core.apps.AppNameModeStore.reload(context)
         com.nuvio.tv.core.apps.AppsRowBackdropStore.reload(context)
         com.nuvio.tv.core.apps.AppsRowVisibility.refresh()

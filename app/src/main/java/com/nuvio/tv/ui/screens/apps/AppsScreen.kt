@@ -59,7 +59,11 @@ fun AppsScreen(viewModel: InstalledAppsViewModel = hiltViewModel()) {
     // as one, so the tiles here match Home's rather than being small banners. Home's Small stops at Compact here: every
     // tile on this page has its name under it.
     val landscape = com.nuvio.tv.core.apps.rememberAppsRowLandscape()
-    val tileWidth = com.nuvio.tv.core.apps.rememberAppsRowSize().widthDp.coerceAtLeast(com.nuvio.tv.core.apps.AppsRowSize.COMPACT.widthDp).dp * (if (landscape) 1.5f else 1f)
+    // A finger scrolls tiles; the wheel is for the remote.
+    val rolodex = com.nuvio.tv.core.apps.rememberAppsPageStyle() == com.nuvio.tv.core.apps.AppsPageStyle.ROLODEX && !com.nuvio.tv.mobile.rememberIsPhoneDevice()
+    val tileWidth = com.nuvio.tv.core.apps.rememberAppsRowSize().widthDp.coerceAtLeast(com.nuvio.tv.core.apps.AppsRowSize.COMPACT.widthDp).dp.let {
+        if (landscape) (it * 1.5f).coerceAtLeast(BIG_TILE) else it
+    }
     val tileAspect = if (landscape) null else 2f / 3f
     val menuShape = com.nuvio.tv.core.apps.rememberAppTileShape(menu = true)
     // Pills show every name in full: one height, and as wide as the longest name needs (fewer to a row).
@@ -92,7 +96,7 @@ fun AppsScreen(viewModel: InstalledAppsViewModel = hiltViewModel()) {
     fun requesterFor(pkg: String): FocusRequester =
         if (apps.firstOrNull()?.packageName == pkg) first else requesters.getOrPut(pkg) { FocusRequester() }
     val carriedIndex = apps.indexOfFirst { it.packageName == move.carrying }
-    LaunchedEffect(move.carrying, carriedIndex) {
+    if (!rolodex) LaunchedEffect(move.carrying, carriedIndex) {
         val pkg = move.carrying ?: return@LaunchedEffect
         if (carriedIndex < 0) return@LaunchedEffect
         val info = gridState.layoutInfo
@@ -134,6 +138,16 @@ fun AppsScreen(viewModel: InstalledAppsViewModel = hiltViewModel()) {
                     color = NuvioTheme.colors.TextSecondary
                 )
             }
+        } else if (rolodex) {
+            AppsRolodex(
+                apps = apps, loadImage = viewModel::image, move = move, focus = first, onOpen = viewModel::launch, onMenu = { actionsFor = it },
+                // Up and Down carry it along the wheel; OK or Back puts it down.
+                modifier = Modifier.appMoveKeys(state = move, rowSize = { 0 }, turns = true) { delta ->
+                    val carried = apps.firstOrNull { it.packageName == move.carrying } ?: return@appMoveKeys
+                    val step = clampedStep(apps.indexOf(carried), delta, apps.lastIndex)
+                    if (step != 0) viewModel.moveOnPage(carried, step)
+                }
+            )
         } else {
             BoxWithConstraints {
             // A pill stays as wide as the longest name needs.
@@ -203,6 +217,9 @@ fun AppsScreen(viewModel: InstalledAppsViewModel = hiltViewModel()) {
 
 /** The Apps page's pills: one height, with a small logo, whatever their width. */
 private val PILL_HEIGHT = 52.dp
+
+/** The least a tile is wide: four to a line, big enough to read a banner from the sofa. */
+private val BIG_TILE = 200.dp
 
 /** Between two tiles in a line. */
 private val TILE_GAP = 16.dp

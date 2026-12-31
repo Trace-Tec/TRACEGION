@@ -75,11 +75,11 @@ internal class MenuPageChange(private val scope: CoroutineScope, private val con
     }
 
     internal companion object {
-        const val OUT_MS = 130
-        const val IN_MS = 200
-        const val VIDEO_MS = 60L
-        const val LONGEST_MS = 1_500L
-        const val CALM_FRAMES = 4
+        const val OUT_MS = 80
+        const val IN_MS = 130
+        const val VIDEO_MS = 40L
+        const val LONGEST_MS = 700L
+        const val CALM_FRAMES = 2
 
         /** A frame that kept time, or missed by one. */
         fun isCalm(nanos: Long): Boolean = nanos < 40_000_000L
@@ -96,5 +96,8 @@ internal fun rememberMenuPageChange(): MenuPageChange {
 /** Over the pages, under the side menu. */
 @Composable
 internal fun MenuPageCover(change: MenuPageChange) {
-    if (change.covering) Box(Modifier.fillMaxSize().graphicsLayer { alpha = change.alpha }.pageBackground())
+    if (change.covering) Box(Modifier.fillMaxSize().graphicsLayer {
+        alpha = change.alpha
+        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha // One picture: it needs no layer of its own the size of the screen
+    }.pageBackground())
 }

@@ -246,7 +246,7 @@ class LayoutPreferenceDataStore @Inject constructor(
     }
 
     val sidebarCollapsedByDefault: Flow<Boolean> = profileFlow { prefs ->
-        prefs[sidebarCollapsedKey] ?: false
+        prefs[sidebarCollapsedKey] ?: true // Out of the way until the remote goes there
     }
 
     val modernSidebarEnabled: Flow<Boolean> = profileFlow { prefs ->

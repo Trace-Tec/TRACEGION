@@ -197,6 +197,13 @@ private fun rememberSlowBreath(on: Boolean): State<Float> {
         kotlinx.coroutines.delay(SLOW_BREATH_REST_MS)
         var at = 0L
         while (true) {
+            // While the remote is in use it holds still, lit, so nothing is drawn but what the user does.
+            if (!com.nuvio.tv.core.performance.RemoteRest.restingNow) {
+                at = 0L
+                breath.floatValue = 1f
+                kotlinx.coroutines.delay(SLOW_BREATH_REST_MS)
+                continue
+            }
             at += SLOW_BREATH_STEP_MS
             breath.floatValue = 0.5f + 0.5f * kotlin.math.cos(at / BREATH_MS.toFloat() * Math.PI.toFloat())
             kotlinx.coroutines.delay(SLOW_BREATH_STEP_MS)

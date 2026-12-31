@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SettingsRemote
 import androidx.compose.material.icons.filled.Title
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material.icons.filled.ViewModule
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.runtime.Composable
@@ -223,6 +224,17 @@ internal fun DefaultLauncherSettingsContent(initialFocusRequester: FocusRequeste
             selected = rowSize,
             optionLabel = { it.label() },
             onSelect = { AppsRowSize.set(context, it) }
+        )
+        PageChoice(
+            label = stringResource(R.string.apps_page_style),
+            icon = Icons.Default.ViewCarousel,
+            description = stringResource(R.string.apps_page_style_desc),
+            options = com.nuvio.tv.core.apps.AppsPageStyle.entries.toList(),
+            selected = com.nuvio.tv.core.apps.rememberAppsPageStyle(),
+            optionLabel = {
+                stringResource(if (it == com.nuvio.tv.core.apps.AppsPageStyle.ROLODEX) R.string.apps_page_style_rolodex else R.string.apps_page_style_tiles)
+            },
+            onSelect = { com.nuvio.tv.core.apps.AppsPageStyle.set(context, it) }
         )
         // Landscape or portrait tiles, apart from the posters' landscape mode.
         PageChoice(

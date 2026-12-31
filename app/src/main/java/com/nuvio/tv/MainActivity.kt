@@ -249,7 +249,7 @@ private data class MainUiPrefs(
     val experienceMode: ExperienceMode? = null,
     val experienceModeLoaded: Boolean = false,
     val addonSetupSkipped: Boolean = false,
-    val sidebarCollapsed: Boolean = false,
+    val sidebarCollapsed: Boolean = true,
     val modernSidebarEnabled: Boolean = false,
     val modernSidebarBlurPref: Boolean = false,
     val discoverLocation: DiscoverLocation? = null,
@@ -1832,6 +1832,7 @@ open class MainActivity : ComponentActivity() {
             val now = android.os.SystemClock.uptimeMillis()
             com.nuvio.tv.livetv.home.LiveTvHomeFocus.lastKeyAt = now
             com.nuvio.tv.livetv.data.BackgroundWork.noteRemoteInput(now)
+            com.nuvio.tv.core.performance.RemoteRest.onKeyDown()
             com.nuvio.tv.core.image.RemoteScroll.onKeyDown(event.keyCode)
         }
         if (ambientIdleController.consumeKeyEvent(event)) return true

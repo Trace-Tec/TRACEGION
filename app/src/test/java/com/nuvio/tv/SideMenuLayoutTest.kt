@@ -86,18 +86,18 @@ class SideMenuLayoutTest(private val modern: Boolean, private val logo: Boolean,
     }
 
     @Composable
-    private fun Menu() {
+    private fun Menu(collapsed: Boolean = false) {
         val back = remember { mutableStateOf(false) }
         val controller = rememberNavController()
         val routes = pages.map { it.route }.toSet()
         if (modern) ModernSidebarScaffold(
             longPressBackHeld = back, navController = controller, startDestination = "Home", currentRoute = "Home", rootRoutes = routes,
-            drawerItems = pages, selectedDrawerRoute = "Home", selectedDrawerItem = pages.first(), sidebarCollapsed = false,
+            drawerItems = pages, selectedDrawerRoute = "Home", selectedDrawerItem = pages.first(), sidebarCollapsed = collapsed,
             modernSidebarBlurEnabled = false, hideBuiltInHeaders = false, activeProfileName = "", activeProfileColorHex = "#FFFFFF",
             activeProfileAvatarImageUrl = null, showProfileSelector = false, onNavigate = {}, onExitApp = {}
         ) else LegacySidebarScaffold(
             longPressBackHeld = back, navController = controller, startDestination = "Home", currentRoute = "Home", rootRoutes = routes,
-            drawerItems = pages, selectedDrawerRoute = "Home", sidebarCollapsed = false, hideBuiltInHeaders = false, onNavigate = {}, onExitApp = {}
+            drawerItems = pages, selectedDrawerRoute = "Home", sidebarCollapsed = collapsed, hideBuiltInHeaders = false, onNavigate = {}, onExitApp = {}
         )
     }
 
@@ -120,5 +120,27 @@ class SideMenuLayoutTest(private val modern: Boolean, private val logo: Boolean,
         settle()
         shot("menu-open")
         compose.assertNothingCutOff { settle() }
+    }
+
+    @Test
+    fun `hidden, the menu is off the screen until it is asked for`() {
+        asTelevision()
+        compose.setContent {
+            view = LocalView.current
+            NuvioTheme(appTheme = AppTheme.TRACEGION, launcherSkin = skin) {
+                CompositionLocalProvider(
+                    LocalInputModeManager provides remote, LocalSideMenuFit provides true, LocalPhonePages provides { Box(androidx.compose.ui.Modifier.fillMaxSize().pageBackground()) {} },
+                    LocalContentFocusRequester provides remember { FocusRequester() }
+                ) { Menu(collapsed = true) }
+            }
+        }
+        settle()
+        if (!logo) shot("menu-hidden")
+        fun library() = compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Library")).fetchSemanticsNodes()
+        org.junit.Assert.assertTrue("nothing of it shows", library().all { it.boundsInRoot.right <= 0f || it.boundsInRoot.width == 0f })
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        settle()
+        if (!logo) shot("menu-back")
+        org.junit.Assert.assertTrue("it is back", library().any { it.boundsInRoot.left >= 0f && it.boundsInRoot.width > 0f })
     }
 }

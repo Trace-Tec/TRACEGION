@@ -703,7 +703,7 @@ internal fun MuiText(
     /** Whether the text had to be cut to fit. */
     onCut: ((Boolean) -> Unit)? = null,
 ) {
-    val slide = marquee && maxLines == 1
+    val slide = marquee && maxLines == 1 && (!marqueeForever || com.nuvio.tv.core.performance.RemoteRest.resting)
     // A different text starts a fresh pass even if it measures to the same width.
     androidx.compose.runtime.key(if (slide) text else null) {
         Text(
