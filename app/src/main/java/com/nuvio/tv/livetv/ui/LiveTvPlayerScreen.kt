@@ -182,6 +182,10 @@ fun LiveTvPlayerScreen(
     var bannerToken by remember { mutableIntStateOf(0) }
     var channelOverlay by remember { mutableStateOf(ChannelOverlay.NONE) }
     val overlayOpen = channelOverlay != ChannelOverlay.NONE
+    // Holding Home: the see-through guide, on the favorites.
+    var guideOnFavorites by remember { mutableStateOf(false) }
+    val guideAsked by LiveTvFullscreen.guideRequests.collectAsState()
+    val guideAnswered = remember { intArrayOf(guideAsked) }
     val listVisible = channelOverlay == ChannelOverlay.BROWSER || channelOverlay == ChannelOverlay.SIMPLE_GUIDE
     val simpleOverlay = channelOverlay == ChannelOverlay.RECENT_CHANNELS || channelOverlay == ChannelOverlay.SIMPLE_GUIDE
     var sportsGamesOpen by remember { mutableStateOf(false) }
@@ -838,6 +842,16 @@ fun LiveTvPlayerScreen(
     // Phone: Android 16 sends no Back key, only this; without it the guide underneath took Back and full screen stayed.
     BackHandler(enabled = com.nuvio.tv.mobile.rememberIsPhoneDevice()) { if (upNext == null && (bannerVisible || panelFull)) { closeFull(); browseKey = null; bannerVisible = false } else onBack() }
     BackHandler(enabled = listVisible) { channelOverlay = ChannelOverlay.NONE }
+    LaunchedEffect(guideAsked) {
+        if (guideAsked == guideAnswered[0]) return@LaunchedEffect
+        guideAnswered[0] = guideAsked
+        if (dialog != PlayerDialog.NONE || sportsGamesOpen || gamePanelOpen) return@LaunchedEffect
+        closeFull()
+        bannerVisible = false
+        guideOnFavorites = true
+        channelOverlay = if (channelOverlay == ChannelOverlay.BROWSER) ChannelOverlay.NONE else ChannelOverlay.BROWSER
+    }
+    LaunchedEffect(channelOverlay) { if (channelOverlay == ChannelOverlay.NONE) guideOnFavorites = false }
 
     // What a bar button does (OK on it with the remote, a tap on a phone); the same for both.
     fun activateControl(c: PanelControl) {
@@ -1779,6 +1793,7 @@ fun LiveTvPlayerScreen(
             LiveTvOverlayMode(
                 viewModel = viewModel,
                 simpleControls = channelOverlay == ChannelOverlay.SIMPLE_GUIDE,
+                onFavorites = guideOnFavorites,
                 onClose = { channelOverlay = ChannelOverlay.NONE },
                 onFindInNuvio = { p, c ->
                     channelOverlay = ChannelOverlay.NONE

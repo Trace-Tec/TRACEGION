@@ -8,7 +8,7 @@ import org.json.JSONObject
 
 /** Groups of eligible settings controlled by Setup Sync. */
 enum class SyncPart(val label: String, val description: String, val defaultOn: Boolean) {
-    LOGINS("Playlists and logins", "Your IPTV links, usernames and passwords.", true),
+    LOGINS("Playlists and logins", "Your IPTV links, usernames and passwords, and your cameras with theirs.", true),
     VPN("VPN profiles and protection", "VPN configurations, selected profile and automatic protection scope.", true),
     FAVORITES("Favorites and groups", "Favorite channels, hidden channels and group order.", true),
     HOME_ROWS("Home rows", "Live TV, Sports and On Demand rows you added to Home. Shared with your phone too.", true),
@@ -195,6 +195,7 @@ internal class SyncParts(private val store: SharedPreferences) {
                 DeviceSettingsBackup.isRecordingOptimization(key) -> null
                 LauncherSettingsSync.isKey(key) -> SyncPart.LAUNCHER
                 DiscoverSync.isKey(key) -> SyncPart.DISCOVER
+                key == CameraSync.KEY -> SyncPart.LOGINS
                 base == AccountSwitches.KEY -> null
                 base == "vpn_profiles_v1" -> SyncPart.VPN
                 base in ALWAYS_KEYS -> null

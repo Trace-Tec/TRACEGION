@@ -37,6 +37,38 @@ class TvSharedSettingsSyncTest {
         SeekThumbSettings::class.java.getDeclaredField("loaded").apply { isAccessible = true }.setBoolean(null, false)
     }
 
+    @Test fun aNewTvGetsTheCamerasAndNeverEmptiesTheOthers() {
+        val real = com.nuvio.tv.cameras.Cameras.secret
+        com.nuvio.tv.cameras.Cameras.secret = object : DeviceSecret {
+            override fun lock(text: String) = text.reversed()
+            override fun unlock(locked: String) = locked.reversed()
+        }
+        try {
+            val saved = prefs("launcher_cameras")
+            saved.edit().clear().commit()
+            com.nuvio.tv.cameras.Cameras.load(context)
+            assertFalse(exported().has(CameraSync.KEY))
+            val porch = com.nuvio.tv.cameras.Camera("Porch", "reolink://admin:one@10.0.0.2")
+            com.nuvio.tv.cameras.Cameras.add(context, listOf(porch))
+            val copy = exported()
+            assertEquals(SyncPart.LOGINS, SyncParts.partOf(CameraSync.KEY))
+            assertTrue(TvSharedSettingsSync.isFamily(CameraSync.KEY))
+
+            saved.edit().clear().commit()
+            com.nuvio.tv.cameras.Cameras.load(context)
+            owner.validate(copy)
+            owner.restoreFrom(copy)
+            assertEquals(listOf(porch), com.nuvio.tv.cameras.Cameras.saved.value)
+            assertEquals(copy.toString(), exported().toString())
+            // Taking the last one off is a change of its own, and it travels.
+            com.nuvio.tv.cameras.Cameras.remove(context, porch)
+            assertTrue(exported().has(CameraSync.KEY))
+        } finally {
+            com.nuvio.tv.cameras.Cameras.secret = real
+            prefs("launcher_cameras").edit().clear().commit()
+        }
+    }
+
     @Test fun freshTvRestoresExplicitSeekOptionsAndPreservesLocalMemoryHistory() {
         val source = prefs("seek_thumbnails")
         source.edit().putBoolean("enabled", true).putBoolean("include_4k", false)

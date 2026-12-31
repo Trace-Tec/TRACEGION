@@ -1,6 +1,8 @@
 package com.nuvio.tv
 
 import android.content.Context
+import android.graphics.drawable.Animatable2
+import android.widget.ImageView
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
@@ -12,13 +14,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
 import com.nuvio.tv.core.performance.PerformanceMode
 import com.nuvio.tv.livetv.ui.LiveTvPipEntryPoint
 import com.nuvio.tv.ui.components.pageBackground
 import com.nuvio.tv.ui.navigation.Screen
+import com.nuvio.tv.ui.theme.NuvioTheme
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -75,10 +80,10 @@ internal class MenuPageChange(private val scope: CoroutineScope, private val con
     }
 
     internal companion object {
-        const val OUT_MS = 80
-        const val IN_MS = 130
+        const val OUT_MS = 60
+        const val IN_MS = 100
         const val VIDEO_MS = 40L
-        const val LONGEST_MS = 700L
+        const val LONGEST_MS = 450L
         const val CALM_FRAMES = 2
 
         /** A frame that kept time, or missed by one. */
@@ -96,8 +101,16 @@ internal fun rememberMenuPageChange(): MenuPageChange {
 /** Over the pages, under the side menu. */
 @Composable
 internal fun MenuPageCover(change: MenuPageChange) {
-    if (change.covering) Box(Modifier.fillMaxSize().graphicsLayer {
+    if (!change.covering) return
+    Box(Modifier.fillMaxSize().graphicsLayer {
         alpha = change.alpha
         compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha // One picture: it needs no layer of its own the size of the screen
-    }.pageBackground())
+    }.pageBackground(), contentAlignment = Alignment.Center) {
+        if (NuvioTheme.skin.monolith) AndroidView(factory = { context ->
+            ImageView(context).apply {
+                setImageResource(R.drawable.monolith_waiting)
+                (drawable as? Animatable2)?.start()
+            }
+        })
+    }
 }

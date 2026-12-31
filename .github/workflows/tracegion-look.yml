@@ -22,10 +22,18 @@ jobs:
         with:
           submodules: recursive
       - uses: ./.github/actions/android-setup
+      # Robolectric fetches Android itself while the tests run, and Maven Central turns busy runners away: keep it
+      # between runs, and fetch it from Google's copy of Maven Central.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('app/build.gradle.kts') }}
+          restore-keys: robolectric-
       - name: Draw and test
         env:
           LOOK_SHOTS: ${{ runner.temp }}/shots
           TESTS: ${{ inputs.tests }}
+          JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2 -Drobolectric.dependency.repo.id=google-mirror
         run: |
           touch local.properties local.dev.properties
           key="$RUNNER_TEMP/look.jks"

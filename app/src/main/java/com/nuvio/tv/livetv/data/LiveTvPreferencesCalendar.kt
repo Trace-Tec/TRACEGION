@@ -221,6 +221,7 @@ internal fun LiveTvPreferences.writeSettings(p: MutablePreferences, s: LiveTvSet
     p[Keys.subtitleSizePercent] = subtitleAppearance.sizePercent
     p[Keys.subtitleVerticalOffsetPercent] = subtitleAppearance.verticalOffsetPercent
     p[Keys.clockMode] = s.clockMode
+    p[Keys.clockInCorner] = true
     p[Keys.clockPosition] = s.clockPosition
     p[Keys.clockSize] = s.clockSize
     p[Keys.clockOpacity] = s.clockOpacity

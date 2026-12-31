@@ -52,7 +52,7 @@ class MonolithSceneTest {
 
     @Test
     fun `every world of the screensaver is there`() {
-        assertEquals(6, MonolithScenes.slides(context).map { it.backdropUrl }.distinct().size)
+        assertEquals(12, MonolithScenes.slides(context).map { it.backdropUrl }.distinct().size)
         MonolithScenes.pictures.forEach { requireNotNull(context.getDrawable(it)) }
         assertTrue(R.drawable.monolith_world_steel in MonolithScenes.pictures)
     }

@@ -23,7 +23,7 @@ button{width:100%;margin-top:18px;padding:14px;border-radius:100px;border:0;back
 {{message}}
 <form method="post" action="/reolinks?t={{code}}">
 <h2>{{reolinks}}</h2><p>{{reolinksSub}}</p>
-<label for="fuser">{{user}}</label><input id="fuser" name="user" value="admin" autocapitalize="none" autocorrect="off" autocomplete="off">
+<label for="fuser">{{user}}</label><input id="fuser" name="user" placeholder="admin" autocapitalize="none" autocorrect="off" autocomplete="off">
 <label for="fpassword">{{password}}</label><input id="fpassword" name="password" type="password" autocomplete="off" required>
 <label for="second">{{second}}</label><input id="second" name="second" type="password" autocomplete="off">
 <button>{{reolinks}}</button>
@@ -32,7 +32,7 @@ button{width:100%;margin-top:18px;padding:14px;border-radius:100px;border:0;back
 <h2>{{reolink}}</h2><p>{{reolinkSub}}</p>
 <label for="rname">{{name}}</label><input id="rname" name="name" autocomplete="off">
 <label for="ip">{{ip}}</label><input id="ip" name="ip" placeholder="{{ipHint}}" inputmode="decimal" autocomplete="off" required>
-<label for="user">{{user}}</label><input id="user" name="user" value="admin" autocapitalize="none" autocorrect="off" autocomplete="off">
+<label for="user">{{user}}</label><input id="user" name="user" placeholder="admin" autocapitalize="none" autocorrect="off" autocomplete="off">
 <label for="password">{{password}}</label><input id="password" name="password" type="password" autocomplete="off" required>
 <button>{{add}}</button>
 </form>

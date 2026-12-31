@@ -192,8 +192,9 @@ private fun LinkDialog(onDone: () -> Unit) {
 private fun FindReolinksDialog(onDone: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var user by remember { mutableStateOf("admin") }
+    var user by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var shown by remember { mutableStateOf(false) }
     var second by remember { mutableStateOf("") }
     var searching by remember { mutableStateOf(false) }
     var said by remember { mutableStateOf<String?>(null) }
@@ -209,9 +210,10 @@ private fun FindReolinksDialog(onDone: () -> Unit) {
         Unit
     }
     FormDialog(R.string.cameras_reolinks, onDone, R.string.cameras_reolinks_sub) { first ->
-        LiveTextField(user, { user = it }, stringResource(R.string.camera_user))
-        LiveTextField(password, { password = it }, stringResource(R.string.camera_password), first, password = true)
-        LiveTextField(second, { second = it }, stringResource(R.string.camera_password_second), password = true, onDone = find)
+        LiveTextField(user, { user = it }, stringResource(R.string.camera_user_admin), exact = true)
+        LiveTextField(password, { password = it }, stringResource(R.string.camera_password), first, password = true, shown = shown)
+        LiveTextField(second, { second = it }, stringResource(R.string.camera_password_second), password = true, shown = shown, onDone = find)
+        NuvioMenuRow(stringResource(if (shown) R.string.camera_password_hide else R.string.camera_password_show), onClick = { shown = !shown })
         if (searching) Note(R.string.cameras_searching) else said?.let { Note(it) }
         NuvioMenuRow(stringResource(R.string.cameras_reolinks), onClick = find)
     }
@@ -223,8 +225,9 @@ private fun ReolinkDialog(onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
     var name by remember { mutableStateOf("") }
     var address by remember { mutableStateOf("") }
-    var user by remember { mutableStateOf("admin") }
+    var user by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var shown by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<Int?>(null) }
     val add = {
         if (message != R.string.camera_checking) scope.launch {
@@ -237,19 +240,27 @@ private fun ReolinkDialog(onDone: () -> Unit) {
     FormDialog(R.string.cameras_reolink, onDone, R.string.cameras_reolink_sub) { first ->
         LiveTextField(address, { address = it }, stringResource(R.string.camera_ip), first)
         LiveTextField(name, { name = it }, stringResource(R.string.camera_name))
-        LiveTextField(user, { user = it }, stringResource(R.string.camera_user))
-        LiveTextField(password, { password = it }, stringResource(R.string.camera_password), password = true, onDone = add)
+        LiveTextField(user, { user = it }, stringResource(R.string.camera_user_admin), exact = true)
+        LiveTextField(password, { password = it }, stringResource(R.string.camera_password), password = true, shown = shown, onDone = add)
+        NuvioMenuRow(stringResource(if (shown) R.string.camera_password_hide else R.string.camera_password_show), onClick = { shown = !shown })
         message?.let { Note(it) }
         NuvioMenuRow(stringResource(R.string.camera_add), onClick = add)
     }
 }
 
+/** What a Reolink that turned a login away means by it. */
+internal fun loginRefused(end: ReolinkPlayer.End): Int = when (end) {
+    ReolinkPlayer.End.ACCOUNT_ONLY -> R.string.camera_account_only
+    ReolinkPlayer.End.LOCKED -> R.string.camera_login_locked
+    else -> R.string.camera_wrong_password
+}
+
 /** Saves a Reolink once it has played; what went wrong (a string) when it doesn't. */
 internal suspend fun addReolink(context: android.content.Context, name: String, address: String, user: String, password: String): Int? {
     val camera = reolinkFrom(name, address, user, password) ?: return R.string.camera_ip_wrong
-    return when (ReolinkPlayer.check(context, camera.reolink ?: return R.string.camera_ip_wrong)) {
+    return when (val end = ReolinkPlayer.check(context, camera.reolink ?: return R.string.camera_ip_wrong)) {
         null -> { Cameras.add(context, listOf(camera)); null }
-        ReolinkPlayer.End.WRONG_LOGIN -> R.string.camera_wrong_login
+        ReolinkPlayer.End.WRONG_LOGIN, ReolinkPlayer.End.ACCOUNT_ONLY, ReolinkPlayer.End.LOCKED -> loginRefused(end)
         ReolinkPlayer.End.FULL -> R.string.camera_full
         else -> cannotReach(context)
     }

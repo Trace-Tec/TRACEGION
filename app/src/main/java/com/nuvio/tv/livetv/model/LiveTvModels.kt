@@ -829,11 +829,11 @@ data class LiveTvSettings(
     val captionsByDefault: Boolean = false,
     val subtitleAppearance: LiveSubtitleAppearance = LiveSubtitleAppearance(),
     /** On-screen clock while watching: "always", "panel" (only with the info panel) or "never". */
-    val clockMode: String = "panel",
+    val clockMode: String = "always",
     /** Corner for the always-on clock: "top_left", "top_right", "bottom_left", "bottom_right". */
     val clockPosition: String = "top_right",
     /** "small", "medium" or "large". */
-    val clockSize: String = "medium",
+    val clockSize: String = "small",
     /** How solid the always-on clock is, in percent. */
     val clockOpacity: Int = 70,
     /** A soft dark pill behind the always-on clock. */

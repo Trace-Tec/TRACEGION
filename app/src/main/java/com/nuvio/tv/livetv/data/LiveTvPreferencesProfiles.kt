@@ -411,9 +411,9 @@ internal fun LiveTvPreferences.buildSettings(p: Preferences): LiveTvSettings {
             sizePercent = p[Keys.subtitleSizePercent] ?: d.subtitleAppearance.sizePercent,
             verticalOffsetPercent = p[Keys.subtitleVerticalOffsetPercent] ?: d.subtitleAppearance.verticalOffsetPercent
         ).clamped(),
-        clockMode = p[Keys.clockMode] ?: d.clockMode,
+        clockMode = p[Keys.clockMode]?.takeUnless { it == "panel" && p[Keys.clockInCorner] == null } ?: d.clockMode,
         clockPosition = p[Keys.clockPosition] ?: d.clockPosition,
-        clockSize = p[Keys.clockSize] ?: d.clockSize,
+        clockSize = p[Keys.clockSize]?.takeUnless { it == "medium" && p[Keys.clockInCorner] == null } ?: d.clockSize,
         clockOpacity = p[Keys.clockOpacity] ?: d.clockOpacity,
         clockBackground = p[Keys.clockBackground] ?: d.clockBackground,
         panelBackground = p[Keys.panelBackground] ?: d.panelBackground,

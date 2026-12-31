@@ -172,11 +172,11 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
             _state.value = State.CONNECTING
             val end = player.play(login, high = !smallPicture, onShape = { _shape.value = it }, onLive = { _state.value = State.LIVE })
             failedBecause = when (end) {
-                ReolinkPlayer.End.WRONG_LOGIN -> R.string.camera_wrong_login
+                ReolinkPlayer.End.WRONG_LOGIN, ReolinkPlayer.End.ACCOUNT_ONLY, ReolinkPlayer.End.LOCKED -> loginRefused(end)
                 ReolinkPlayer.End.FULL -> R.string.camera_full
                 else -> cannotReach(context)
             }
-            if (end == ReolinkPlayer.End.WRONG_LOGIN) break
+            if (end == ReolinkPlayer.End.WRONG_LOGIN || end == ReolinkPlayer.End.ACCOUNT_ONLY || end == ReolinkPlayer.End.LOCKED) break
             if (end == ReolinkPlayer.End.STOPPED) { played = true; failures = 0 } else failures++
             // Another way to decode is tried at once: the camera itself is fine.
             delay(if (end == ReolinkPlayer.End.OTHER_DECODER) 100 else RETRY_MS * (failures + 1).coerceAtMost(6))

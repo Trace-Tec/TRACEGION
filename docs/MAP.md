@@ -70,11 +70,12 @@ shared helpers: `docs/HELPERS.md`.
 
 ## tv/cameras
 
+- `CameraGrid.kt`: GRID_CAMERAS, gridColumns(), gridTileWidth(), CameraStills, CameraGrid()
 - `CameraPhoneServer.kt`: CameraPhoneServer, checkHomeAssistant()
 - `CameraPlayer.kt`: CameraPlayer
 - `CameraView.kt`: CameraView, rememberCameraPlayer(), CameraPicture(), CameraFullScreen()
 - `Cameras.kt`: Camera, ReolinkLogin, HomeAssistantLogin, Cameras, cameraFrom(), reolinkFrom(), lightLink()
-- `CamerasPanel.kt`: CamerasPanel(), addReolink()
+- `CamerasPanel.kt`: CamerasPanel(), loginRefused(), addReolink()
 - `HomeAssistantCameras.kt`: HomeAssistantCameras
 - `OnvifCameras.kt`: OnvifCameras
 - `ReolinkFinder.kt`: ReolinkFinder, words(), addReolinks(), cannotReach()
@@ -1232,6 +1233,7 @@ shared helpers: `docs/HELPERS.md`.
 
 ## app/src/test/java/com/nuvio/tv
 
+- `MenuEntryTest.kt`: MenuEntryTest
 - `MenuPageChangeTest.kt`: MenuPageChangeTest
 - `SideMenuLayoutTest.kt`: SideMenuLayoutTest
 - `SidebarFocusRecoveryTest.kt`: SidebarFocusRecoveryTest
@@ -1243,6 +1245,7 @@ shared helpers: `docs/HELPERS.md`.
 
 ## app/src/test/java/com/nuvio/tv/cameras
 
+- `CameraGridTest.kt`: CameraGridTest
 - `CameraPhoneServerTest.kt`: CameraPhoneServerTest
 - `CamerasTest.kt`: CamerasTest
 - `ReolinkFinderTest.kt`: ReolinkFinderTest
@@ -2061,10 +2064,6 @@ shared helpers: `docs/HELPERS.md`.
 - `ModernSidebarBlurPanel.kt`: ModernSidebarBlurPanel()
 - `NuvioApplication.kt`: NuvioApplication
 - `SidebarLabels.kt`: SidebarLabelSizes, SidebarLabel()
-
-## tv/cameras
-
-- `CameraGrid.kt`: GRID_CAMERAS, gridColumns(), gridTileWidth(), CameraStills, CameraGrid()
 
 ## tv/core/auth
 
@@ -3297,6 +3296,7 @@ shared helpers: `docs/HELPERS.md`.
 
 ## tv/livetv/sync
 
+- `CameraSync.kt`: CameraSync
 - `CloudPreferencePatch.kt`: CloudPreferencePatch
 - `CloudSpotTags.kt`: CloudSpotTags
 - `CloudSyncHost.kt`: CloudSyncEntryPoint, CloudSyncHost(), rememberCloudSync(), CloudSyncQuestion()

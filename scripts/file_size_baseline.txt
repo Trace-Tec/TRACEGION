@@ -3,16 +3,16 @@
 # gen_map.py --sizes-update.
 4374 app/src/main/java/com/nuvio/tv/core/player/dvmkv/MatroskaExtractor.java
 3473 app/src/main/java/com/nuvio/tv/core/server/AddonWebPage.kt
-3151 app/src/main/java/com/nuvio/tv/livetv/ui/LiveTvGuideScreen.kt
+3161 app/src/main/java/com/nuvio/tv/livetv/ui/LiveTvGuideScreen.kt
 2598 app/src/main/java/com/nuvio/tv/ui/screens/settings/LiveTvSettingsContent.kt
 2355 app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsContent.kt
 2323 app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt
 2313 app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerInitialization.kt
 2278 app/src/main/java/com/nuvio/tv/ui/screens/player/iec/IecPassthroughAudioSink.kt
-2238 app/src/main/java/com/nuvio/tv/livetv/ui/LiveTvPlayerScreen.kt
+2253 app/src/main/java/com/nuvio/tv/livetv/ui/LiveTvPlayerScreen.kt
 2184 app/src/main/java/com/nuvio/tv/livetv/mui/MuiGuide.kt
 2144 app/src/main/java/com/nuvio/tv/livetv/mui/MuiSports.kt
-1895 app/src/main/java/com/nuvio/tv/MainActivity.kt
+1899 app/src/main/java/com/nuvio/tv/MainActivity.kt
 1845 music-tv/kotlin/com/music/bitchord/data/innertube/InnertubeParser.kt
 1809 app/src/main/java/com/nuvio/tv/livetv/mui/MuiLiveTv.kt
 1601 app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerSubtitleRtlFix.kt

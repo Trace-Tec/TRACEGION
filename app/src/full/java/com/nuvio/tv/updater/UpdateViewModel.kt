@@ -10,7 +10,6 @@ import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.R
 import com.nuvio.tv.core.build.AppFeaturePolicy
-import com.nuvio.tv.livetv.data.BackgroundWork
 import com.nuvio.tv.updater.model.AppUpdate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -30,6 +29,11 @@ import kotlinx.coroutines.withContext
 
 private const val TAG = "UpdateInstall"
 private const val READ_MS = 4_000L
+private const val CHECK_EVERY_MS = 15 * 60_000L
+/** Coming back to the app looks again when the last look is this old. */
+private const val OPENED_GAP_MS = 3 * 60_000L
+/** How long a closed bubble stays away while the app goes on being used. */
+private const val LATER_MS = 2 * 60 * 60_000L
 
 data class UpdateUiState(
     val isChecking: Boolean = false,
@@ -70,6 +74,10 @@ class UpdateViewModel @Inject constructor(
     val uiState: StateFlow<UpdateUiState> = _uiState.asStateFlow()
     private var updateCheckJob: Job? = null
     private var downloadJob: Job? = null
+    /** Closed without updating, and when: it comes back once the app is opened again after a while, not for good. */
+    private var laterTag: String? = null
+    private var laterAt = 0L
+    private var checkedAt = 0L
 
     init {
         viewModelScope.launch {
@@ -100,15 +108,37 @@ class UpdateViewModel @Inject constructor(
             }
         }
         // Fork: again on waking from standby, and an install at standby (UpdateOnWake).
-        viewModelScope.launch { UpdateOnWake.watch(context, updatePreferences, downloadStore) { checkForUpdates(force = false, showNoUpdateFeedback = false) } }
+        viewModelScope.launch { UpdateOnWake.watch(context, updatePreferences, downloadStore) { laterTag = null; checkForUpdates(force = false, showNoUpdateFeedback = false) } }
+        // Fork: and while it is in use, so a new version shows up in the middle of whatever is on.
+        viewModelScope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(CHECK_EVERY_MS)
+                lookQuietly()
+            }
+        }
+    }
+
+    /** Not under a bubble that is up already, nor in the middle of an update. */
+    private fun lookQuietly() {
+        val state = _uiState.value
+        if (!AppFeaturePolicy.inAppUpdatesEnabled || state.showBanner || state.isChecking || state.isDownloading || state.isInstalling) return
+        if (!com.nuvio.tv.core.launcher.StartPageReturn.screenOn.value) return
+        checkForUpdates(force = false, showNoUpdateFeedback = false)
+    }
+
+    /** The app is in front again, from another app or the screensaver. */
+    fun onAppOpened() {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - laterAt > LATER_MS) laterTag = null
+        if (checkedAt != 0L && now - checkedAt > OPENED_GAP_MS) lookQuietly()
     }
 
     fun checkForUpdates(force: Boolean, showNoUpdateFeedback: Boolean) {
         if (!force && !_uiState.value.updateBannerEnabled) return
+        checkedAt = android.os.SystemClock.elapsedRealtime()
 
         updateCheckJob?.cancel()
         updateCheckJob = viewModelScope.launch {
-            if (!force) BackgroundWork.awaitOnDemandIdle()
             val channel = _uiState.value.updateChannel
             _uiState.update {
                 it.copy(
@@ -120,7 +150,7 @@ class UpdateViewModel @Inject constructor(
                 )
             }
 
-            val dismissedTag = updatePreferences.ignoredTag.first()
+            val dismissedTag = laterTag
             val result = updateRepository.getLatestUpdate(channel, manual = force)
             currentCoroutineContext().ensureActive()
             updatePreferences.setLastCheckAtMs(System.currentTimeMillis())
@@ -220,9 +250,8 @@ class UpdateViewModel @Inject constructor(
         }
         val tag = state.update?.tag
         if (tag != null) {
-            viewModelScope.launch {
-                updatePreferences.setIgnoredTag(tag)
-            }
+            laterTag = tag
+            laterAt = android.os.SystemClock.elapsedRealtime()
         }
     }
 

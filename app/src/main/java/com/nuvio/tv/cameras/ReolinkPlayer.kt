@@ -89,7 +89,7 @@ internal class ReolinkHelper(context: Context, login: ReolinkLogin, high: Boolea
  */
 internal class ReolinkPlayer(private val context: Context, private val software: Boolean) {
     /** Why playing ended. */
-    enum class End { STOPPED, WRONG_LOGIN, FULL, NO_ANSWER, OTHER_DECODER }
+    enum class End { STOPPED, WRONG_LOGIN, ACCOUNT_ONLY, LOCKED, FULL, NO_ANSWER, OTHER_DECODER }
 
     @Volatile var hears = false
 
@@ -390,6 +390,8 @@ internal class ReolinkPlayer(private val context: Context, private val software:
 
         private fun end(why: ByteArray?) = when (why?.decodeToString()) {
             "LOGIN" -> End.WRONG_LOGIN
+            "ACCOUNT" -> End.ACCOUNT_ONLY
+            "LOCKED" -> End.LOCKED
             "FULL" -> End.FULL
             else -> End.NO_ANSWER
         }

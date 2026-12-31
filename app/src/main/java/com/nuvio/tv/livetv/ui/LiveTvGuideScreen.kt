@@ -3108,6 +3108,16 @@ object LiveTvFullscreen {
         pending = true
         requests.value++
     }
+
+    /** Counts what asks for the see-through guide over the channel being watched. */
+    val guideRequests = kotlinx.coroutines.flow.MutableStateFlow(0)
+
+    /** Holding Home while a channel is full screen: the guide over it, on the favorites. False when none is. */
+    fun openGuide(): Boolean {
+        if (!active.value) return false
+        guideRequests.value++
+        return true
+    }
 }
 
 /** An OK arriving this soon after Up/Down is treated as part of that press and ignored. */

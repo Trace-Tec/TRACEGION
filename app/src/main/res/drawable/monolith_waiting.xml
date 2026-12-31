@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A small monolith whose edges pulse, shown while a page is made ready (MenuPageCover). An animated vector is drawn
+     by Android's render thread, so it goes on moving while the page keeps the main thread busy. It comes up a moment
+     late: a page that is there at once never shows it. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="72dp" android:height="144dp" android:viewportWidth="72" android:viewportHeight="144">
+            <path android:name="halo" android:fillAlpha="0" android:pathData="M2,132a34,8 0,1 0,68 0a34,8 0,1 0,-68 0z">
+                <aapt:attr name="android:fillColor">
+                    <gradient android:type="radial" android:centerX="36" android:centerY="132" android:gradientRadius="34" android:startColor="#9926CCFF" android:endColor="#0026CCFF" />
+                </aapt:attr>
+            </path>
+            <path android:name="front" android:fillAlpha="0" android:pathData="M20,8L46,8L49,132L17,132z">
+                <aapt:attr name="android:fillColor">
+                    <gradient android:type="linear" android:startX="20" android:startY="8" android:endX="46" android:endY="132" android:startColor="#FF3A4664" android:centerColor="#FF8FA3CC" android:endColor="#FF161C2E" />
+                </aapt:attr>
+            </path>
+            <path android:name="side" android:fillAlpha="0" android:fillColor="#FF0C101C" android:pathData="M46,8L53,12L56,128L49,132z" />
+            <path android:name="glow" android:strokeAlpha="0" android:strokeColor="#26CCFF" android:strokeWidth="5" android:strokeLineJoin="round" android:pathData="M20,8L46,8L49,132L17,132z" />
+            <path android:name="edge" android:strokeAlpha="0" android:strokeColor="#C8F3FF" android:strokeWidth="1.4" android:strokeLineJoin="round" android:pathData="M20,8L46,8L49,132L17,132z" />
+        </vector>
+    </aapt:attr>
+    <target android:name="front"><aapt:attr name="android:animation">
+        <objectAnimator android:propertyName="fillAlpha" android:startOffset="120" android:duration="160" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+    </aapt:attr></target>
+    <target android:name="side"><aapt:attr name="android:animation">
+        <objectAnimator android:propertyName="fillAlpha" android:startOffset="120" android:duration="160" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+    </aapt:attr></target>
+    <target android:name="halo"><aapt:attr name="android:animation">
+        <objectAnimator android:propertyName="fillAlpha" android:startOffset="120" android:duration="520" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:repeatCount="infinite" android:repeatMode="reverse" />
+    </aapt:attr></target>
+    <target android:name="glow"><aapt:attr name="android:animation">
+        <objectAnimator android:propertyName="strokeAlpha" android:startOffset="120" android:duration="520" android:valueFrom="0" android:valueTo="0.5" android:valueType="floatType" android:repeatCount="infinite" android:repeatMode="reverse" />
+    </aapt:attr></target>
+    <target android:name="edge"><aapt:attr name="android:animation">
+        <objectAnimator android:propertyName="strokeAlpha" android:startOffset="120" android:duration="520" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:repeatCount="infinite" android:repeatMode="reverse" />
+    </aapt:attr></target>
+</animated-vector>

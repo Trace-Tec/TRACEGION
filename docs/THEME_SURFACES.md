@@ -310,12 +310,12 @@ The body of a dialog, menu, drawer or side panel (`skinPanel`, and the Live TV p
 
 ## Menu rows
 
-`NuvioMenuRow`. 210 in 55 files.
+`NuvioMenuRow`. 212 in 55 files.
 
 - `cameras/`
   - `CameraGrid.kt` ×2
   - `CameraView.kt` ×5
-  - `CamerasPanel.kt` ×20
+  - `CamerasPanel.kt` ×22
 - `launcher/`
   - `SidebarPageMenu.kt` ×2
 - `livetv/calendar/`
@@ -687,12 +687,13 @@ What a whole page is painted with (`NuvioTheme.colors.Page`, `muiScreenBackgroun
 
 ## Read directly
 
-Other values of the theme (`NuvioTheme.skin`). 191 in 84 files.
+Other values of the theme (`NuvioTheme.skin`). 192 in 85 files.
 
 - `./`
   - `MainActivity.kt`
   - `MainSidebarLegacy.kt` ×10
   - `MainSidebarModern.kt`
+  - `MenuPageChange.kt`
   - `ModernSidebarBlurPanel.kt` ×4
 - `livetv/mui/`
   - `MuiGlass.kt` ×3

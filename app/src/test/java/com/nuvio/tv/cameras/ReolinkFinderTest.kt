@@ -59,6 +59,7 @@ class ReolinkFinderTest {
         assertEquals("Front Door", (ReolinkFinder.read("NAME Front Door") as Answer.Yes).name)
         assertEquals("", (ReolinkFinder.read("NAME ") as Answer.Yes).name)
         assertEquals(Answer.WrongLogin, ReolinkFinder.read("LOGIN"))
+        for (other in listOf("ACCOUNT", "LOCKED")) assertEquals(Answer.WrongLogin, ReolinkFinder.read(other))
         assertEquals(Answer.None, ReolinkFinder.read("UNREACHABLE"))
     }
 }

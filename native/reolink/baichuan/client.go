@@ -3,9 +3,11 @@ package baichuan
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -162,6 +164,9 @@ func (c *Client) Done() <-chan struct{} {
 	return c.closed
 }
 
+// ErrAccountOnly is a camera tied to a Reolink account: it takes no login of its own, only Reolink's app gets in.
+var ErrAccountOnly = errors.New("the camera is tied to a Reolink account")
+
 // Login negotiates the nonce, derives AES if needed, and authenticates.
 func (c *Client) Login(ctx context.Context) error {
 	c.loginMu.Lock()
@@ -211,6 +216,10 @@ func (c *Client) Login(ctx context.Context) error {
 		Body:    loginXML,
 		ForceBC: true,
 	}); err != nil {
+		var refused *StatusError
+		if errors.As(err, &refused) && (refused.Code == 406 || refused.Code != 401 && strings.Contains(nonceResp.XML, "<sigVer>v3</sigVer>")) {
+			return ErrAccountOnly
+		}
 		return fmt.Errorf("login failed: %w", err)
 	}
 

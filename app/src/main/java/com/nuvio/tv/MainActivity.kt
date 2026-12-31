@@ -1401,9 +1401,13 @@ open class MainActivity : ComponentActivity() {
 
                     val updateViewModel: UpdateViewModel = hiltViewModel(this@MainActivity)
                     val updateState by updateViewModel.uiState.collectAsState()
+                    androidx.lifecycle.compose.LifecycleResumeEffect(updateViewModel) {
+                        updateViewModel.onAppOpened()
+                        onPauseOrDispose { }
+                    }
                     val updateBannerState = updateState.copy(
                         // Not over the first-run launcher setup: the banner used to sit on top of its screens.
-                        showBanner = updateState.showBanner && currentRoute?.startsWith("player/") != true &&
+                        showBanner = updateState.showBanner &&
                             currentRoute != Screen.LiveTvMultiview.route && currentRoute != Screen.SportsMultiview.route &&
                             LauncherSetupWizardPrefs.isDone(this@MainActivity)
                     )
@@ -1424,9 +1428,9 @@ open class MainActivity : ComponentActivity() {
                         onDismissUnknownSources = updateViewModel::dismissUnknownSourcesDialog,
                         onOpenUnknownSources = updateViewModel::openUnknownSourcesSettings,
                         onFeedbackShown = updateViewModel::consumeFeedbackMessage,
-                        // No update banners over the player, Multiview or the first-run setup.
-                        overlaysAllowed = currentRoute?.startsWith("player/") != true &&
-                            currentRoute != Screen.LiveTvMultiview.route && currentRoute != Screen.SportsMultiview.route &&
+                        // No update banners over Multiview or the first-run setup.
+                        watching = currentRoute?.startsWith("player/") == true || currentRoute == Screen.LiveTv.route,
+                        overlaysAllowed = currentRoute != Screen.LiveTvMultiview.route && currentRoute != Screen.SportsMultiview.route &&
                             LauncherSetupWizardPrefs.isDone(this@MainActivity)
                     ) {
                         val handleSwitchProfile = {

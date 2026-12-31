@@ -95,7 +95,9 @@ internal fun LiveTvOverlayMode(
     viewModel: LiveTvViewModel,
     simpleControls: Boolean,
     onClose: () -> Unit,
-    onFindInNuvio: (EpgProgram, LiveChannel) -> Unit
+    onFindInNuvio: (EpgProgram, LiveChannel) -> Unit,
+    /** Opens on the favorites, when there are any, in place of the group being watched. */
+    onFavorites: Boolean = false
 ) {
     // Interface size (Settings → Live TV → Look) sizes overlay mode through MuiScale.
     val scale = if (simpleControls) 1.2f else 1f
@@ -103,7 +105,7 @@ internal fun LiveTvOverlayMode(
         LocalOverlayScale provides scale,
         LocalOverlayRowScale provides scale
     ) {
-        OverlayModeContent(viewModel, onClose, onFindInNuvio, autoClose = !simpleControls)
+        OverlayModeContent(viewModel, onClose, onFindInNuvio, autoClose = !simpleControls, onFavorites)
     }
 }
 
@@ -129,7 +131,8 @@ private fun OverlayModeContent(
     viewModel: LiveTvViewModel,
     onClose: () -> Unit,
     onFindInNuvio: (EpgProgram, LiveChannel) -> Unit,
-    autoClose: Boolean
+    autoClose: Boolean,
+    onFavorites: Boolean
 ) {
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     val programs by viewModel.programs.collectAsStateWithLifecycle()
@@ -205,7 +208,8 @@ private fun OverlayModeContent(
     // goes back to what's playing (it used to open on whatever group was browsed last time).
     LaunchedEffect(Unit) {
         val playing = viewModel.channelByKey(playback.channelKey) ?: return@LaunchedEffect
-        val group = runCatching { viewModel.groupToShow(playing) }.getOrNull() ?: return@LaunchedEffect
+        val favorites = ChannelGroup.FAVORITES.takeIf { id -> onFavorites && viewModel.uiState.value.groups.any { it.id == id && it.count > 0 } }
+        val group = favorites ?: runCatching { viewModel.groupToShow(playing) }.getOrNull() ?: return@LaunchedEffect
         if (group != viewModel.uiState.value.selectedGroupId) {
             landOnPlaying = true
             viewModel.selectGroup(group)

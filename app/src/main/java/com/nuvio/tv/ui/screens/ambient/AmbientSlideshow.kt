@@ -60,7 +60,8 @@ private const val TITLE_DELAY_MS = 250L
 private const val TITLE_FADE_IN_MS = 500
 private const val GENRES_DELAY_MS = 350L
 private const val GENRES_FADE_IN_MS = 450
-private const val SLIDE_HOLD_MS = 10_000L
+/** A picture is looked at, not flicked past. */
+private const val SLIDE_HOLD_MS = 60_000L
 private const val GENRES_FADE_OUT_MS = 250
 private const val TITLE_FADE_OUT_MS = 350
 private const val BACKDROP_FADE_OUT_MS = 700

@@ -105,7 +105,7 @@ internal object ReolinkFinder {
 
     internal fun read(said: String): Answer = when {
         said.startsWith("NAME ") -> Answer.Yes(said.removePrefix("NAME ").trim())
-        said == "LOGIN" -> Answer.WrongLogin
+        said == "LOGIN" || said == "ACCOUNT" || said == "LOCKED" -> Answer.WrongLogin
         else -> Answer.None
     }
 }

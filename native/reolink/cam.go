@@ -96,11 +96,16 @@ func (s *session) push(p pkt) {
 }
 
 func code(err error) string {
+	if errors.Is(err, bc.ErrAccountOnly) {
+		return "ACCOUNT"
+	}
 	var se *bc.StatusError
 	if errors.As(err, &se) {
 		switch {
-		case se.MsgID == 1 && (se.Code == 401 || se.Code == 403 || se.Code == 406):
+		case se.MsgID == 1 && se.Code == 401:
 			return "LOGIN"
+		case se.MsgID == 1: // not the password: a login that is locked, for one
+			return "LOCKED"
 		case se.Code == 430:
 			return "FULL"
 		}

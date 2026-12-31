@@ -18,6 +18,7 @@ fun LauncherUpdateBannerHost(
     onOpenUnknownSources: () -> Unit,
     onFeedbackShown: () -> Unit,
     overlaysAllowed: Boolean,
+    watching: Boolean = false,
     content: @Composable () -> Unit
 ) {
     content()

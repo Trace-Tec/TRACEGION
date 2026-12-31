@@ -309,7 +309,7 @@ class LauncherHost(
                 true
             }
             ButtonAction.OpenQuickSettings -> {
-                pendingGearPanel.value = true
+                if (!com.nuvio.tv.livetv.ui.LiveTvFullscreen.openGuide()) pendingGearPanel.value = true
                 true
             }
             ButtonAction.OpenNowPlaying -> {

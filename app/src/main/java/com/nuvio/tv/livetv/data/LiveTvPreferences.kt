@@ -295,6 +295,8 @@ class LiveTvPreferences @Inject internal constructor(
         val subtitleSizePercent = intPreferencesKey("subtitle_size_percent")
         val subtitleVerticalOffsetPercent = intPreferencesKey("subtitle_vertical_offset_percent")
         val clockMode = stringPreferencesKey("clock_mode")
+        /** Set once the settings were saved with the clock on by default (1.3.25): "panel" from before was only the old default. */
+        val clockInCorner = booleanPreferencesKey("clock_in_corner_seen")
         val playlistAccounts = stringPreferencesKey("playlist_accounts")
         val clockPosition = stringPreferencesKey("clock_position")
         val clockSize = stringPreferencesKey("clock_size")

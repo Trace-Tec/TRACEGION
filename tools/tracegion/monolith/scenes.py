@@ -9,6 +9,18 @@ SC={
  'spire':  dict(text='TraceTec', shape='spire', metal=(.66,.68,.80), rough=(.09,.18), sand=(.10,.075,.17), sun=(.80,.66,1), se=5, planet=(-60,150,48,34), cam=(-2.6,-14.6,1.4), look=(2.6,0,4.6), lens=22, tw=1, seam=1),
  'broken': dict(text='Trace', shape='broken', metal=(.10,.115,.15), rough=(.12,.26), sand=(.30,.40,.46), sun=(.70,.92,1), se=4, planet=(84,180,84,40), cam=(2.8,-14.8,1.3), look=(-2.2,0,4.4), lens=22, tw=1, seam=1),
  'gate':   dict(text='2002, Jan.', shape='gate', metal=(.50,.55,.64), rough=(.10,.20), sand=(.23,.15,.085), sun=(1,.74,.48), se=5, planet=(4,160,30,26), cam=(-4.6,-16.5,1.3), look=(-.6,0,4.0), lens=22, tw=1, seam=0),
+ # a letter on each of five
+ 'letters':dict(text='T', shape='letters', ink=5, metal=(.20,.23,.32), rough=(.10,.20), sand=(.12,.17,.30), sun=(.72,.84,1), se=5, planet=(70,170,74,26), cam=(-3.2,-17.5,1.5), look=(.3,0,3.7), lens=22, tw=1, seam=0, rings=1),
+ # still water, and everything twice
+ 'mirror': dict(text='TraceTec', shape='slab', metal=(.55,.60,.72), rough=(.08,.16), sand=(.30,.20,.34), sun=(1,.60,.70), se=5, planet=(-70,170,58,30), cam=(3.6,-17.5,2.0), look=(-1.4,0,3.2), lens=22, tw=1, seam=1, water=1),
+ # the top of a pyramid lifts off
+ 'pyramid':dict(text='2002, Jan.', shape='pyramid', metal=(.74,.60,.36), rough=(.12,.24), sand=(.36,.24,.11), sun=(1,.80,.50), se=6, planet=(-88,180,86,20), cam=(-2.2,-19,1.4), look=(1.6,0,4.0), lens=22, tw=1, seam=0, size=.62, at=.55),
+ # it never touches the ground
+ 'float':  dict(text='Trace', shape='float', ink=6, at=.46, size=.56, metal=(.045,.055,.085), rough=(.05,.12), sand=(.06,.20,.20), sun=(.55,1,.90), se=4.4, planet=(78,170,60,28), cam=(-3.0,-15.6,1.2), look=(2.0,0,4.6), lens=22, tw=1, seam=1),
+ # a circle of them, a gate to somewhere
+ 'ring':   dict(text='TRACETEC', shape='ring', metal=(.58,.62,.72), rough=(.10,.20), sand=(.26,.085,.12), sun=(1,.52,.52), se=5, planet=(0,170,50,30), cam=(-1.6,-19,1.5), look=(.5,0,4.6), lens=22, tw=1, seam=0, size=.5, at=.5),
+ # twelve in a row, one for each month: the first is lit
+ 'months': dict(text='JAN 2002', shape='months', ink=7, at=.17, size=.27, metal=(.52,.58,.72), rough=(.10,.22), sand=(.20,.22,.28), sun=(.90,.92,1), se=5, planet=(-60,175,92,18), cam=(-4.6,-13.5,1.4), look=(1.8,3,3.7), lens=20, tw=1, seam=1, rings=1),
 }
 NAME=MODE.split(':')[1] if ':' in MODE else 'steel'; Q=SC[NAME]
 if MODE.startswith('desert') and len(sys.argv)<7: sys.argv.append(Q['text'])
@@ -66,6 +78,25 @@ elif SH=='broken':
     HGT=3.9
 elif SH=='gate':
     V=prism(rect(.78,.62,24),rect(.70,.56,24),-.6,HGT); prism(rect(.78,.62,24),rect(.70,.56,24),-.6,HGT,off=(4.6,2.0)); 
+elif SH=='letters':
+    LET=[prism(rect(.86,.34,a_),rect(.80,.31,a_),-.6,h_,off=(x_,y_)) for a_,h_,x_,y_ in ((-14,5.6,-5.4,1.2),(-20,7.2,-2.7,.4),(0,8.8,0,0),(6,7.2,2.7,.4),(12,5.6,5.4,1.2))]
+    V=LET[0]
+elif SH=='pyramid':
+    def sq(q_,ang=28): return rect(q_,q_,ang)
+    prism(sq(5.2),sq(4.6),-.8,1.0); prism(sq(4.3),sq(3.7),1.0,2.4); V=prism(sq(3.4),sq(2.6),2.4,4.2); HGT=4.2
+    prism(sq(2.1,34),sq(.02,34),5.3,8.6)
+elif SH=='float':
+    V=prism(rect(1.15,.62,34),rect(1.15,.62,34),2.1,9.8); HGT=9.8
+    random.seed(4)
+    for i_ in range(16):
+        q_=.09+.22*random.random(); x_,y_,z_=(random.uniform(-2.6,2.6),random.uniform(-1.6,1.6),random.uniform(.3,2.0)); prism(rect(q_,q_*.7,random.uniform(0,90)),rect(q_*.8,q_*.6,random.uniform(0,90)),z_,z_+q_*1.6,off=(x_,y_))
+elif SH=='ring':
+    bpy.ops.mesh.primitive_torus_add(major_radius=4.3,minor_radius=.42,major_segments=160,minor_segments=4,location=(0,1.2,4.7),rotation=(math.radians(90),0,math.radians(14))); o=bpy.context.object; OBJ.append(o)
+    bv=o.modifiers.new('b','BEVEL'); bv.width=.02; bv.segments=2
+    V=prism(rect(2.3,.55,14),rect(2.1,.45,14),-.6,1.5,off=(.0,-.5)); HGT=1.5
+elif SH=='months':
+    V=prism(rect(.80,.40,30),rect(.72,.36,30),-.6,8.6); HGT=8.6
+    for i_ in range(1,12): prism(rect(.62,.34,30),rect(.55,.30,30),-.6,7.2-.32*i_,off=(.9+2.05*i_,.9+.95*i_))
 m,N2,L2=mat('metal'); p=N2['Principled BSDF']; p.inputs['Metallic'].default_value=1; p.inputs['Base Color'].default_value=(*Q['metal'],1) if DD else (.62,.66,.74,1)
 t=N2.new('ShaderNodeTexCoord'); mp=N2.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(34,34,.5); L2.new(t.outputs['Object'],mp.inputs[0])
 n=N2.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=6; n.inputs['Detail'].default_value=9; L2.new(mp.outputs[0],n.inputs['Vector'])
@@ -101,6 +132,12 @@ if MODE.startswith('desert'):
     wa=N2.new('ShaderNodeTexWave'); wa.inputs['Scale'].default_value=1.7; wa.inputs['Distortion'].default_value=7; wa.inputs['Detail'].default_value=3; wa.inputs['Detail Scale'].default_value=.7
     rm=N2.new('ShaderNodeMapping'); rm.inputs['Rotation'].default_value=(0,0,1.1); L2.new(ge.outputs['Position'],rm.inputs[0]); L2.new(rm.outputs[0],wa.inputs['Vector']); L2.new(wa.outputs[1],bb.inputs['Height']); bb.inputs['Strength'].default_value=.35; bb.inputs['Distance'].default_value=.12
 g.data.materials.append(m)
+if DD and Q.get('water'):
+    bpy.ops.mesh.primitive_plane_add(size=90,location=(0,18,.02)); o=bpy.context.object; wm,N3,L3=mat('water'); p3=N3['Principled BSDF']
+    p3.inputs['Base Color'].default_value=(.012,.018,.035,1); p3.inputs['Roughness'].default_value=.03; p3.inputs['Metallic'].default_value=.6
+    g3=N3.new('ShaderNodeNewGeometry'); n3=N3.new('ShaderNodeTexNoise'); n3.inputs['Scale'].default_value=1.4; n3.inputs['Detail'].default_value=3; b3=N3.new('ShaderNodeBump'); b3.inputs['Strength'].default_value=.05; b3.inputs['Distance'].default_value=.05
+    L3.new(g3.outputs['Position'],n3.inputs['Vector']); L3.new(n3.outputs[0],b3.inputs['Height']); L3.new(b3.outputs[0],p3.inputs['Normal']); o.data.materials.append(wm)
+WATER=bpy.context.object if DD and Q.get('water') else None
 # distant ridges
 def ridge(y,h,seed,x0=0):
     bpy.ops.mesh.primitive_grid_add(x_subdivisions=600,y_subdivisions=120,size=1,location=(0,0,0)); o=bpy.context.object
@@ -118,6 +155,10 @@ bpy.ops.mesh.primitive_uv_sphere_add(segments=128,ring_count=64,radius=Q['planet
 m,N2,L2=mat('planet'); p=N2['Principled BSDF']; p.inputs['Roughness'].default_value=.9
 t=N2.new('ShaderNodeTexCoord'); mp=N2.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.6,.6,3); mp.inputs['Rotation'].default_value=(.4,.3,0); L2.new(t.outputs['Generated'],mp.inputs[0]); n=N2.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=2.4; n.inputs['Detail'].default_value=9; n.inputs['Distortion'].default_value=.8; L2.new(mp.outputs[0],n.inputs['Vector'])
 L2.new(ramp(n.outputs[0],[(.3,(.03,.04,.10)),(.5,(.09,.10,.22)),(.7,(.26,.26,.44))],N2,L2).outputs[0],p.inputs['Base Color']); o.data.materials.append(m)
+if DD and Q.get('rings'):
+    px,py,pz,pr=Q['planet']; bpy.ops.mesh.primitive_torus_add(major_radius=pr*1.75,minor_radius=pr*.30,major_segments=200,minor_segments=24,location=(px,py,pz),rotation=(math.radians(74),math.radians(18),0)); o=bpy.context.object; o.scale=(1,1,.012); o.data.materials.append(m); bpy.ops.object.shade_smooth()
+if DD and SH=='float':
+    l=bpy.data.lights.new('p','POINT'); l.energy=520; l.color=(.15,.9,.9); l.shadow_soft_size=.8; o=bpy.data.objects.new('p',l); o.location=(0,-.4,1.3); sc.collection.objects.link(o)
 # --- light
 def area(loc,to,size,power,col,sy=None):
     l=bpy.data.lights.new('a','AREA'); l.energy=power; l.color=col; l.size=size
@@ -138,19 +179,30 @@ c=bpy.data.cameras.new('c'); c.lens=18.6; c.shift_y=-.062; co=bpy.data.objects.n
 co.location=(0,-14.6,1.35); co.rotation_euler=(Vector((0,0,4.3))-co.location).to_track_quat('-Z','Y').to_euler()
 if D:
     s_=bpy.data.objects['s'].data; s_.energy=Q['se']; s_.color=Q['sun']; bpy.data.objects['s'].rotation_euler=(math.radians(74),math.radians(-52),0)
-    cu=bpy.data.curves.new('t','FONT'); cu.body=sys.argv[6]; cu.size=.35; cu.align_x='CENTER'; cu.extrude=.006; cu.space_character=1.2
-    cu.offset=0; cu.font=bpy.data.fonts.load('MontB.ttf')
-    to=bpy.data.objects.new('t',cu); sc.collection.objects.link(to)
-    A,B,Cc,Dd=[Vector(V[i_]) for i_ in (0,1,5,4)]
-    f=(1.62+.6)/(HGT+.6); a_=A.lerp(Dd,f); b_=B.lerp(Cc,f); cu.size=min(.62,.35*(b_-a_).length/1.95); ex=(b_-a_).normalized(); up=((Dd+Cc)/2-(A+B)/2).normalized(); nz=ex.cross(up).normalized(); ey=nz.cross(ex)
+    ink,N2,L2=mat('ink'); p=N2['Principled BSDF']; p.inputs['Base Color'].default_value=(.01,.012,.02,1); p.inputs['Emission Color'].default_value=(.15,.8,1,1); p.inputs['Emission Strength'].default_value=Q.get('ink',1.3)
     from mathutils import Matrix
-    M=Matrix((ex,ey,nz)).transposed().to_4x4(); M.translation=(a_+b_)/2+nz*.012; to.matrix_world=M
-    m,N2,L2=mat('ink'); p=N2['Principled BSDF']; p.inputs['Base Color'].default_value=(.01,.012,.02,1); p.inputs['Emission Color'].default_value=(.15,.8,1,1); p.inputs['Emission Strength'].default_value=1.3; cu.materials.append(m)
+    def cut(V,words,size=None,at=None):
+        cu=bpy.data.curves.new('t','FONT'); cu.body=words; cu.align_x='CENTER'; cu.extrude=.006; cu.space_character=1.2
+        cu.offset=0; cu.font=bpy.data.fonts.load('MontB.ttf')
+        to=bpy.data.objects.new('t',cu); sc.collection.objects.link(to)
+        A,B,Cc,Dd=[Vector(V[i_]) for i_ in (0,1,5,4)]
+        f=at if at is not None else (1.62+.6)/(HGT+.6); a_=A.lerp(Dd,f); b_=B.lerp(Cc,f); cu.size=size or min(.62,.35*(b_-a_).length/1.95); ex=(b_-a_).normalized(); up=((Dd+Cc)/2-(A+B)/2).normalized(); nz=ex.cross(up).normalized(); ey=nz.cross(ex)
+        M=Matrix((ex,ey,nz)).transposed().to_4x4(); M.translation=(a_+b_)/2+nz*.012-(ey*cu.size*.36 if at is not None else ey*0); to.matrix_world=M
+        cu.materials.append(ink)
+    if SH=='letters':
+        for V_,l_ in zip(LET,'TRACE'): cut(V_,l_,1.0,(2.6+.6)/(max(z for _,_,z in V_)+.6))
+    else: cut(V,sys.argv[6],Q.get('size'),Q.get('at'))
     co.location=Q['cam']; co.rotation_euler=(Vector(Q['look'])-co.location).to_track_quat('-Z','Y').to_euler(); c.lens=Q['lens']; c.shift_y=0
 if D and Q['seam']:
     m,N2,L2=mat('seam'); p=N2['Principled BSDF']; p.inputs['Emission Color'].default_value=(.12,.8,1,1); p.inputs['Emission Strength'].default_value=7
     A_,B_=Vector(V[0]),Vector(V[4]); 
     cu2=bpy.data.curves.new('s','CURVE'); cu2.dimensions='3D'; cu2.bevel_depth=.018; sp=cu2.splines.new('POLY'); sp.points.add(1); sp.points[0].co=(*A_,1); sp.points[1].co=(*B_,1); o=bpy.data.objects.new('s',cu2); sc.collection.objects.link(o); cu2.materials.append(m)
+if WATER: # it mirrors the world, not the lamps
+    dry=bpy.data.collections.new('dry')
+    for o in sc.collection.objects:
+        if o.type in('MESH','FONT') and o is not WATER: dry.objects.link(o)
+    for o in sc.collection.objects:
+        if o.type=='LIGHT' and o.data.type=='AREA': o.light_linking.receiver_collection=dry
 bpy.context.view_layer.update()
 from bpy_extras.object_utils import world_to_camera_view as wv
 pts=[tuple(wv(sc,co,Vector(v))) for v in V]; json.dump([[p_[0],1-p_[1]] for p_ in pts],open('pts.json','w'))

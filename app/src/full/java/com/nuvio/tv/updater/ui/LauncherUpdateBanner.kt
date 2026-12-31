@@ -66,7 +66,7 @@ private const val AUTO_DISMISS_MS = 20_000
  * took the highlight: Up from the top of a page reached it, and backing out of a page under it could leave nothing
  * focused and the remote dead). Two kinds:
  *  - a new version: Update Now, with the highlight on it as it opens; Release notes; Close. One press does it all: a
- *    circle fills from 0 to 100% as it downloads, then it installs and the app closes. Back is Close (this version isn't offered again unless asked for in Settings; a
+ *    circle fills from 0 to 100% as it downloads, then it installs and the app closes. Back is Close (it comes back when the app is next opened after a while; a
  *    finished download brings it back);
  *  - just updated ([justInstalled]): "Updated to …", Release notes and Dismiss, closing by itself after 20 seconds,
  *    with a thin bar running down. The time holds while its release notes are open.
@@ -83,7 +83,9 @@ internal fun LauncherUpdateBanner(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     /** Holds the "updated" timer, e.g. while its release notes are open. */
-    paused: Boolean = false
+    paused: Boolean = false,
+    /** Something is playing: the highlight waits on Close, so an OK meant for the video starts no update. */
+    watching: Boolean = false
 ) {
     val context = LocalContext.current
     val downloading = state?.isDownloading == true
@@ -146,7 +148,7 @@ internal fun LauncherUpdateBanner(
                     }
                 },
                 primary = true,
-                modifier = Modifier.fillMaxWidth().focusRequester(first)
+                modifier = Modifier.fillMaxWidth().then(if (watching) Modifier else Modifier.focusRequester(first))
             )
         }
         if (update.notes.isNotBlank()) {
@@ -157,9 +159,9 @@ internal fun LauncherUpdateBanner(
             )
         }
         SettingsDialogActionButton(
-            text = stringResource(if (justInstalled) R.string.update_notes_dismiss else R.string.update_close),
+            text = stringResource(R.string.update_notes_dismiss),
             onClick = onDismiss,
-            modifier = Modifier.fillMaxWidth().then(if (justInstalled && update.notes.isBlank()) Modifier.focusRequester(first) else Modifier)
+            modifier = Modifier.fillMaxWidth().then(if (justInstalled && update.notes.isBlank() || !justInstalled && watching) Modifier.focusRequester(first) else Modifier)
         )
     }
 }
@@ -189,8 +191,9 @@ fun LauncherUpdateBannerHost(
     onDismissUnknownSources: () -> Unit,
     onOpenUnknownSources: () -> Unit,
     onFeedbackShown: () -> Unit,
-    /** False over the player, Multiview and the first-run setup. */
+    /** False over Multiview and the first-run setup. */
     overlaysAllowed: Boolean,
+    watching: Boolean = false,
     content: @Composable () -> Unit
 ) {
     var showReleaseNotes by remember { mutableStateOf(false) }
@@ -222,7 +225,8 @@ fun LauncherUpdateBannerHost(
                     onShowReleaseNotes = { showReleaseNotes = true },
                     onDismiss = onDismissBanner,
                     modifier = Modifier.align(Alignment.TopCenter),
-                    paused = showReleaseNotes
+                    paused = showReleaseNotes,
+                    watching = watching
                 )
             }
         }

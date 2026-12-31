@@ -489,6 +489,10 @@ internal fun LiveTextField(
     focusRequester: FocusRequester? = null,
     password: Boolean = false,
     numeric: Boolean = false,
+    /** A password that can be read while it is typed. */
+    shown: Boolean = false,
+    /** The keyboard changes nothing about what is typed: names, passwords. */
+    exact: Boolean = password,
     onDone: () -> Unit = {}
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -505,11 +509,13 @@ internal fun LiveTextField(
             singleLine = true,
             textStyle = TextStyle(color = NuvioTheme.colors.TextPrimary, fontSize = LiveType.Title),
             cursorBrush = SolidColor(NuvioTheme.colors.FocusRing),
-            visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation()
+            visualTransformation = if (password && !shown) androidx.compose.ui.text.input.PasswordVisualTransformation()
             else androidx.compose.ui.text.input.VisualTransformation.None,
             keyboardOptions = KeyboardOptions(
                 imeAction = ImeAction.Done,
+                autoCorrectEnabled = !exact,
                 keyboardType = if (numeric) androidx.compose.ui.text.input.KeyboardType.Number
+                else if (password) androidx.compose.ui.text.input.KeyboardType.Password
                 else androidx.compose.ui.text.input.KeyboardType.Text
             ),
             keyboardActions = KeyboardActions(onDone = { onDone() }),

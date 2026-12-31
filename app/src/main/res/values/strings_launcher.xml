@@ -693,6 +693,12 @@
     <string name="camera_login_sub">The name and password set in the camera\'s own app.</string>
     <string name="camera_user">User name</string>
     <string name="camera_password">Password</string>
+    <string name="camera_user_admin">User name (admin when left empty)</string>
+    <string name="camera_password_show">Show Password</string>
+    <string name="camera_password_hide">Hide Password</string>
+    <string name="camera_wrong_password">The camera says the name or password is wrong. Use the camera\'s own password, not the one for your Reolink account.</string>
+    <string name="camera_login_locked">The camera is turning logins away, which can happen after several wrong tries. Wait 5 minutes, then try once more.</string>
+    <string name="camera_account_only">This camera is set up as an Account Device in the Reolink app, so only that app can open it, even with the right password.</string>
     <string name="camera_wrong_login">The camera didn\'t accept that name and password.</string>
     <string name="camera_no_stream">The camera answered but gave no video. Check that ONVIF and RTSP are switched on in its own app.</string>
     <string name="camera_checking">Checking…</string>

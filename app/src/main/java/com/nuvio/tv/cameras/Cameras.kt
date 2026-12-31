@@ -40,7 +40,7 @@ data class HomeAssistantLogin(val address: String, val token: String)
 /**
  * The TV's saved cameras (quick settings → Cameras), for every profile. The links can hold a camera's password and
  * the login a Home Assistant token, so they stay in the app's own storage on this TV, locked with a key only this
- * device has: never synced or backed up.
+ * device has. Setup Sync carries them to the person's other TVs (CameraSync).
  */
 object Cameras {
     private const val PREFS = "launcher_cameras"
@@ -100,6 +100,35 @@ object Cameras {
         _saved.value = cameras
     }
 
+    @Serializable
+    private class Copy(val cameras: List<Camera>, val address: String? = null, val token: String? = null)
+
+    /** Everything saved here, for the person's other TVs; null on a TV that never had a camera. */
+    fun export(context: Context): String? {
+        val text = read(context, KEY_CAMERAS)
+        val home = homeAssistant(context)
+        if (text == null && home == null) return null
+        val cameras = text?.let { runCatching { json.decodeFromString<List<Camera>>(it) }.getOrNull() }.orEmpty()
+        return json.encodeToString(Copy(cameras, home?.address, home?.token))
+    }
+
+    fun readable(text: String?): Boolean = text != null && runCatching { json.decodeFromString<Copy>(text) }.isSuccess
+
+    @Synchronized
+    fun restore(context: Context, text: String) {
+        val copy = runCatching { json.decodeFromString<Copy>(text) }.getOrNull() ?: return
+        save(context, copy.cameras)
+        if (copy.address != null && copy.token != null) saveHomeAssistant(context, HomeAssistantLogin(copy.address, copy.token))
+    }
+
+    /** Tells [onChange] when a camera or login changes here. */
+    fun observe(context: Context, onChange: () -> Unit): AutoCloseable {
+        val prefs = prefs(context)
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> onChange() }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        return AutoCloseable { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
     fun homeAssistant(context: Context): HomeAssistantLogin? {
         val saved = prefs(context)
         return HomeAssistantLogin(
@@ -129,7 +158,7 @@ internal fun reolinkFrom(name: String, address: String, user: String, password: 
     if (parts.size != 4) return null
     val home = parts[0] == 10 || parts[0] == 192 && parts[1] == 168 || parts[0] == 172 && parts[1] in 16..31
     if (!home) return null
-    return Camera(name.trim().ifEmpty { host }, OnvifCameras.withLogin(Camera.REOLINK + host, user.trim().ifEmpty { "admin" }, password))
+    return Camera(name.trim().ifEmpty { host }, OnvifCameras.withLogin(Camera.REOLINK + host, user.trim().let { if (it.isEmpty() || it.equals("admin", ignoreCase = true)) "admin" else it }, password))
 }
 
 private val PLAYABLE = listOf("rtsp://", "http://", "https://")
