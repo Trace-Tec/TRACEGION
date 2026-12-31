@@ -231,10 +231,9 @@ class SportsMatcherPlaybackTest {
             channel("named", "NETFLIX | NFL: Buffalo Bills vs Denver Broncos"), channel("plain", "US: NETFLIX EVENTS")
         )
         val game = input().events.single().copy(title = "Buffalo Bills at Denver Broncos", broadcasts = listOf("Netflix"),
-            away = side("buf", "Buffalo Bills", "BUF", false), home = side("den", "Denver Broncos", "DEN", true))
+            away = side("buf", "Buffalo Bills", "BUF", false, "Bills"), home = side("den", "Denver Broncos", "DEN", true, "Broncos"))
         val found = SportsMatcher(database).match(SportsMatcher.Input(listOf(game), rows, emptyMap(), 0, SportsSettings(), now))
             .matches[game.id].orEmpty().map { it.channel.key }
-        println("CHRISTMAS GAME: $found")
         assertTrue("$found", found.containsAll(listOf("guide-1", "guide-2", "guide-3", "guide-4", "named")))
         assertTrue("$found", "guide-5" !in found && "guide-6" !in found)
     }
@@ -250,8 +249,9 @@ class SportsMatcherPlaybackTest {
         channels = channels, quality = emptyMap(), shiftMs = 0, settings = SportsSettings(), now = now
     )
 
-    private fun side(id: String, name: String, abbr: String, home: Boolean) = Side(
-        TeamInfo("football/nfl", id, name, name, abbr, null, null, null, null), "0", null, false, home
+    /** [short]: the name ESPN's feed has beside the full one ("Bills"). */
+    private fun side(id: String, name: String, abbr: String, home: Boolean, short: String = name) = Side(
+        TeamInfo("football/nfl", id, short, name, abbr, null, null, null, null), "0", null, false, home
     )
 
     private fun channel(key: String, name: String) = LiveChannel(

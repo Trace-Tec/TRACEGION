@@ -319,6 +319,7 @@ def main():
 
     fill(0, HOST)
     fill(1, "Test Camera")
+    check("everything typed is there", d(text=HOST).exists and d(text="Test Camera").exists)  # with six videos behind it, letters got lost
     fill(3, "wrong")
     add()
     check("a wrong password is told", wait("The camera says the name or password is wrong.*", 25))
