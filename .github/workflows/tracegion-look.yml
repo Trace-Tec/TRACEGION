@@ -43,6 +43,9 @@ jobs:
           set -f
           for t in $TESTS; do args+=(--tests "$t"); done
           ./gradlew :app:testFullDebugUnitTest "${args[@]}" --continue --console=plain
+      - name: Why tests failed
+        if: failure()
+        run: grep -hA2 '<failure' app/build/test-results/testFullDebugUnitTest/*.xml | cut -c1-700 | sed 's/^/WHY /' | head -60
       # Printed as text too, so they can be looked at from the log.
       - name: Pictures
         if: always()
