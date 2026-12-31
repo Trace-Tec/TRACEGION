@@ -16,29 +16,27 @@ internal object OneLauncher {
     private const val TAG = "OneLauncher"
     private var open: WeakReference<ComponentActivity>? = null
 
-    enum class Step { STAY, TAKE_OVER, HAND_OVER, OPEN_AS_HOME }
+    enum class Step { STAY, TAKE_OVER, HAND_OVER }
 
     /**
      * What a launcher that is just being created does. [another]: one is already open. [byHome]: this one was opened as
      * the Home app, and then it stays: closing it again showed the TV's own home screen. So the launcher loads once more
-     * the first time Home is pressed after it was made the Home app, and never after. [plain]: by its icon, with nothing
-     * asked of it. [isHome]: this app is the TV's Home app.
+     * the first time Home is pressed after its icon opened it, and never after.
      */
-    internal fun step(another: Boolean, byHome: Boolean, plain: Boolean, isHome: Boolean, restored: Boolean): Step = when {
+    internal fun step(another: Boolean, byHome: Boolean): Step = when {
         another && byHome -> Step.TAKE_OVER
         another -> Step.HAND_OVER
-        plain && isHome && !restored -> Step.OPEN_AS_HOME
         else -> Step.STAY
     }
 
     /** First thing in MainActivity.onCreate: true when [activity] isn't needed and has finished. [pass] gives an open one the new request. */
-    fun settle(activity: ComponentActivity, restored: Boolean, pass: (ComponentActivity, Intent) -> Unit): Boolean {
+    fun settle(activity: ComponentActivity, pass: (ComponentActivity, Intent) -> Unit): Boolean {
         val intent = activity.intent
         val other = open?.get()?.takeIf { it !== activity && !it.isFinishing && !it.isDestroyed }
         val byHome = intent?.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)
         val plain = intent?.action == Intent.ACTION_MAIN && intent.data == null &&
             (intent.hasCategory(Intent.CATEGORY_LAUNCHER) || intent.hasCategory(Intent.CATEGORY_LEANBACK_LAUNCHER))
-        when (step(other != null, byHome, plain, LauncherSetup.isDefaultHome(activity), restored)) {
+        when (step(other != null, byHome)) {
             Step.STAY -> Unit
             Step.TAKE_OVER -> other?.finishAndRemoveTask()
             Step.HAND_OVER -> if (other != null && toFront(activity, other)) {
@@ -46,10 +44,6 @@ internal object OneLauncher {
                 if (activity.taskId == other.taskId) activity.finish() else activity.finishAndRemoveTask()
                 return true
             } else other?.finishAndRemoveTask()
-            Step.OPEN_AS_HOME -> if (openHome(activity)) {
-                activity.finishAndRemoveTask()
-                return true
-            }
         }
         open = WeakReference(activity)
         return false
@@ -60,12 +54,6 @@ internal object OneLauncher {
     fun closed(activity: ComponentActivity) {
         if (open?.get() === activity) open = null
     }
-
-    /** Home as the remote's button opens it. Naming no app, so Android files it as Home and finds the one already open. */
-    fun homeIntent(): Intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-
-    private fun openHome(activity: ComponentActivity): Boolean =
-        runCatching { activity.startActivity(homeIntent()) }.onFailure { Log.w(TAG, "Home didn't open", it) }.isSuccess
 
     private fun toFront(activity: ComponentActivity, other: ComponentActivity): Boolean = runCatching {
         (activity.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).moveTaskToFront(other.taskId, 0)

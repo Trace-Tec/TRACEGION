@@ -412,7 +412,7 @@ open class MainActivity : ComponentActivity() {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         if (com.nuvio.tv.core.launcher.LauncherSafeMode.redirect(this)) return // A start-up crash loop: safe mode instead
-        if (com.nuvio.tv.core.launcher.OneLauncher.settle(this, savedInstanceState != null) { open, asked -> (open as? MainActivity)?.onNewIntent(asked) }) return
+        if (com.nuvio.tv.core.launcher.OneLauncher.settle(this) { open, asked -> (open as? MainActivity)?.onNewIntent(asked) }) return
         isFirstResumeAfterCreate = true
         window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
 
