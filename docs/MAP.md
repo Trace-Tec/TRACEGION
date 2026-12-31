@@ -77,6 +77,7 @@ shared helpers: `docs/HELPERS.md`.
 - `CamerasPanel.kt`: CamerasPanel(), addReolink()
 - `HomeAssistantCameras.kt`: HomeAssistantCameras
 - `OnvifCameras.kt`: OnvifCameras
+- `ReolinkPlayer.kt`: ReolinkHelper, ReolinkPlayer
 
 ## tv/core/apps
 
@@ -1948,6 +1949,10 @@ shared helpers: `docs/HELPERS.md`.
 - `MusicUprightTest.kt`: MusicUprightTest, MusicUprightSmallTest, MusicUprightTabletTest
 - `MusicVideoSessionTest.kt`: MusicVideoSessionTest
 - `SpotifyLibraryTest.kt`: SpotifyLibraryTest
+
+## native/reolink
+
+- `android.gradle.kts`: reolinkRoot, reolinkSdk, reolinkNdkVersion, reolinkGo, reolinkSystem, reolinkHost, reolinkCompiler, reolinkTasks
 
 ## vpn-android/src/main/java/com/nuvio/vpn/android
 

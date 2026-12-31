@@ -1,0 +1,72 @@
+name: Camera check
+
+# Tries the last app built from this branch in an emulator, against a stand-in Reolink (native/reolink/testcam): nobody's
+# camera, address or password has any part in it. It publishes and installs nothing.
+on:
+  push:
+    branches: [reolink-cameras]
+    paths: [tools/tracegion/camera-check/**, native/reolink/testcam/**, .github/workflows/tracegion-camera-check.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm64-v8a, armeabi-v7a]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: vpn-android/native/go.mod
+          cache: false
+      - name: The app and the stand-in camera
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots" "$RUNNER_TEMP/apk"
+          run=$(gh run list -R "$GITHUB_REPOSITORY" -w tracegion-build.yml -b "$GITHUB_REF_NAME" -s success -L 1 --json databaseId -q '.[0].databaseId')
+          echo "App from run $run"
+          gh run download "$run" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/apk"
+          mv "$(find "$RUNNER_TEMP/apk" -type f -name '*.apk' | head -1)" "$RUNNER_TEMP/app.apk"
+          unzip -lv "$RUNNER_TEMP/app.apk" | grep -E 'lib/.*reolink'
+          for abi in arm64-v8a armeabi-v7a; do
+            unzip -p "$RUNNER_TEMP/app.apk" "lib/$abi/libnuvio_reolink.so" > "$RUNNER_TEMP/$abi" && file "$RUNNER_TEMP/$abi"
+          done
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          sh native/reolink/testcam/media.sh "$RUNNER_TEMP/media"
+          (cd native/reolink && go build -o "$RUNNER_TEMP/testcam" ./testcam)
+          pip install -q uiautomator2 pillow
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulator
+        env:
+          SHOTS: ${{ runner.temp }}/shots
+          MEDIA: ${{ runner.temp }}/media
+          TESTCAM: ${{ runner.temp }}/testcam
+        run: |
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          # This image runs ARM programs too.
+          image="system-images;android-30;google_apis;x86_64"
+          yes | sdkmanager --install emulator platform-tools "$image" >/dev/null
+          echo no | avdmanager create avd -n tv -k "$image" --force >/dev/null
+          printf '%s\n' hw.lcd.width=1920 hw.lcd.height=1080 hw.lcd.density=280 hw.screen=no-touch hw.keyboard=yes hw.dPad=yes hw.ramSize=4096 hw.initialOrientation=landscape disk.dataPartition.size=6G >> "$ANDROID_AVD_HOME/tv.avd/config.ini"
+          nohup emulator -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 4 > "$SHOTS/emulator.txt" 2>&1 &
+          timeout 400 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
+          sleep 10; adb root; sleep 3; adb wait-for-device
+          adb shell 'getprop ro.product.cpu.abilist; settings put system accelerometer_rotation 0; logcat -G 16M'
+          adb install --abi ${{ matrix.abi }} -g "$RUNNER_TEMP/app.apk"
+          dir=$(adb shell pm path com.tracegion.launcher | tr -d '\r' | sed 's/package://;s/base.apk//' | head -1)
+          adb shell "ls -lR ${dir}lib | grep reolink"
+          python3 tools/tracegion/camera-check/check.py
+      - name: Pictures
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/shots"
+          for f in *.png; do [ -f "$f" ] || continue; echo "PICTURE $f"; base64 -w 4000 "$f" | sed 's/^/B64 /'; echo "END $f"; done
