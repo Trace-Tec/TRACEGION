@@ -69,6 +69,8 @@ class GuidePicturesTest {
 
     private lateinit var view: View
     private var box: Rect? = null
+    private var menuOpened = 0
+    private var tabLit = 0
     private val folder = File(System.getProperty("java.io.tmpdir"), "guide-pictures").apply { mkdirs() }
 
     @After fun back() { ModernPrefs.size = "default" }
@@ -136,13 +138,17 @@ class GuidePicturesTest {
             NuvioTheme(appTheme = AppTheme.TRACEGION, launcherSkin = AppSkin.MONOLITH) {
                 MuiTheme {
                     MuiScale {
-                        Box(Modifier.fillMaxSize().pageBackground().padding(start = 24.dp, end = 24.dp, top = 79.dp)) {
+                        androidx.compose.runtime.CompositionLocalProvider(com.nuvio.tv.LocalOpenSidebar provides { menuOpened++ }) {
+                        // The page's own tab, in the top left corner, as on the Live TV page.
+                        Box(Modifier.fillMaxSize().pageBackground().padding(start = 24.dp, end = 24.dp, top = 20.dp)) { MuiTab("Guide", selected = true, onFocusChange = { if (it) tabLit++ }) {} }
+                        Box(Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, top = 79.dp)) {
                             MuiGuide(
                                 vm = vm, channels = channels, programs = programs, loadingChannels = false, now = now, use24h = false,
                                 playingKey = watching?.let { channels[it].key }, playing = watching?.let { channels[it] }, groupTitle = "All", groupId = "g", onWatch = {}, onWatchArchive = {},
                                 onChannelMenu = {}, pickedDate = null, previewWidth = playingPictureWidth(watching?.let { channels[it] }), onPreviewRect = { box = it },
-                                groups = listOf(ChannelGroup("g", "All", 5)),
+                                groups = listOf(ChannelGroup("g", "All", 5), ChannelGroup("n", "News", 2), ChannelGroup("k", "Kids", 1)),
                             )
+                        }
                         }
                     }
                 }
@@ -175,6 +181,34 @@ class GuidePicturesTest {
         press(Key.DirectionDown)
         on("City of Glass and Thunder")
         shot("guide-2")
+    }
+
+    private fun leftToCategories() {
+        guide("xlarge")
+        on("The Harbor Lights")
+        tabLit = 0
+        press(Key.DirectionLeft)
+        on("All")
+        shot("guide-categories")
+        assertEquals("the highlight never passes the Guide button", 0, tabLit)
+        press(Key.DirectionDown)
+        on("News")
+        // Left again is the app's menu, from any category.
+        press(Key.DirectionLeft)
+        assertEquals(1, menuOpened)
+        on("News")
+        press(Key.DirectionUp)
+        press(Key.DirectionRight)
+        on("The Harbor Lights")
+        assertEquals(0, tabLit)
+    }
+
+    @Test fun `Left goes to the categories and on to the menu, never to the Guide button`() = leftToCategories()
+
+    @Test fun `the same on a slow box`() {
+        val mode = com.nuvio.tv.core.performance.PerformanceMode
+        mode.set(com.nuvio.tv.core.performance.PerformanceMode.Setting.ON)
+        try { leftToCategories() } finally { mode.set(com.nuvio.tv.core.performance.PerformanceMode.Setting.AUTOMATIC) }
     }
 
     @Test fun `the largest size still draws`() {

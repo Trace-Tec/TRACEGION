@@ -777,8 +777,8 @@ internal fun MuiGuide(
             val style = androidx.compose.ui.text.TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             val extra = 56.dp + (if (settings.groupIcons) 39.dp else 0.dp) + (if (settings.showGroupCounts) 46.dp else 0.dp)
             var width = 210.dp
-            for (group in groups) {
-                if (group.id == com.nuvio.tv.livetv.model.ChannelGroup.SEARCH) continue
+            // Only the longest names can set the width. Measuring all of a playlist's hundreds held up the first opening.
+            for (group in groups.filter { it.id != com.nuvio.tv.livetv.model.ChannelGroup.SEARCH }.sortedByDescending { it.title.length }.take(WIDEST_GROUPS)) {
                 val measured = groupTextMeasurer.measure(group.title, style, maxLines = 1).size.width
                 width = maxOf(width, with(density) { measured.toDp() } + extra)
                 if (width >= 330.dp) break
@@ -792,7 +792,9 @@ internal fun MuiGuide(
         groups.any { it.id != ChannelGroup.SEARCH }
     val groupsW by androidx.compose.animation.core.animateDpAsState(
         targetValue = if (groupsOpen || emptyGuide) groupsFitW + guideGroupsGap - 10.dp else 0.dp,
-        animationSpec = androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        // Sliding makes the whole guide a new width in every frame: on a slow box, with a channel playing, that stuttered.
+        animationSpec = if (com.nuvio.tv.core.performance.PerformanceMode.active.value) androidx.compose.animation.core.snap()
+            else androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing),
         label = "guideGroupsW",  // theme-check: ok: an animation name, not shown
     )
     val rulerH = if (settings.smallHeader) 42.dp else 46.dp
@@ -1903,7 +1905,7 @@ private fun GuideInfoPanel(
  * The guide's group list, working like the classic guide's group column: it sits on the left, beside the times and
  * the channel rows, and its tiles are the same height and shape as the guide's rows so the two lists read as one.
  *   Up / Down: one group at a time (the guide shows each group as you pass it). Up from the first group: Search.
- *   Left from a group further down: up to Search; Left on Search: Nuvio's menu.
+ *   Left: the app's menu. Up from the first group: Search.
  *   OK: show that group from its first channel and put the list away. Right: put the list away.
  *   Hold OK on a group: its menu. OK on a playlist heading: fold or unfold it.
  */
@@ -1929,6 +1931,7 @@ private fun GuideGroupColumn(
 ) {
     val scope = rememberCoroutineScope()
     var searchFocused by remember { mutableStateOf(false) }
+    val openSidebar = com.nuvio.tv.LocalOpenSidebar.current
     val categoryFocus = remember(listState, scope) { MuiCategoryFocus(listState, scope) }
     val at = muiSelectedIndex(rows, selectedId, groups)
     val towardList = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) Key.DirectionLeft else Key.DirectionRight
@@ -1942,13 +1945,10 @@ private fun GuideGroupColumn(
                     e.key == Key.DirectionUp && !searchFocused -> {
                         categoryFocus.up(rows) { runCatching { searchReq.requestFocus() }.getOrDefault(false) }
                     }
-                    // From a group further down: back up to Search. On Search itself Left goes on to Nuvio's menu.
-                    e.key == towardEdge && !searchFocused -> {
-                        scope.launch {
-                            runCatching { listState.scrollToItem(0) }
-                            withFrameNanos { }
-                            runCatching { searchReq.requestFocus() }
-                        }
+                    // Further left is the app's own menu, from every group and from Search. It is asked for outright:
+                    // looking for something to the left found the Guide button in the top left corner. A held key stops here.
+                    e.key == towardEdge -> {
+                        if (e.nativeKeyEvent.repeatCount == 0 && settings.showInSidebar) openSidebar()
                         true
                     }
                     else -> false
@@ -2004,6 +2004,9 @@ private fun GuideGroupColumn(
     }
 }
 
+/** How many of the longest group names are measured for the list's width. */
+private const val WIDEST_GROUPS = 6
+
 /** Passing an empty group on the way to Guide tools must not replace the current lineup. */
 internal fun ChannelGroup.canPreviewInGuide(selected: Boolean): Boolean =
     !selected && count > 0 && !locked && id != ChannelGroup.SEARCH
@@ -2029,7 +2032,8 @@ private fun GuideGroupTile(
         // Leaving the row for Search, the toolbar or a different group cancels the delay.
         if (focused && g.canPreviewInGuide(selected)) {
             LaunchedEffect(g.id) {
-                delay(350)
+                // Loading a group's channels is the heaviest thing here: a slow box waits until you have really stopped.
+                delay(if (com.nuvio.tv.core.performance.PerformanceMode.active.value) 650 else 350)
                 onPreview()
             }
         }

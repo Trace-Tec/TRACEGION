@@ -83,6 +83,7 @@ shared helpers: `docs/HELPERS.md`.
 - `AppBackgroundStore.kt`: AppBackgroundStore
 - `AppTileArt.kt`: AppTileArt
 - `AppTileShape.kt`: AppTileShape, AppTileShapeStore, AppsRowSize, rememberAppsRowSize(), AppNameMode, AppNameModeStore, rememberAppNameMode(), rememberAppTileShape()
+- `AppsPageStyle.kt`: AppsPageStyle, rememberAppsPageStyle()
 - `AppsRowBackdropStore.kt`: AppsBackdropMode, AppsRowBackdropStore
 - `AppsRowOrientation.kt`: AppsRowOrientation, rememberAppsRowLandscape()
 - `AppsRowVisibility.kt`: AppsRowVisibility
@@ -258,6 +259,7 @@ shared helpers: `docs/HELPERS.md`.
 ## tv/core/performance
 
 - `PerformanceMode.kt`: isSmallBox(), PerformanceMode, unlessPerformanceMode(), SlowFrameWatch
+- `RemoteRest.kt`: RemoteRest
 
 ## tv/core/player
 
@@ -754,6 +756,7 @@ shared helpers: `docs/HELPERS.md`.
 
 ## tv/ui/screens/apps
 
+- `AppsRolodex.kt`: AppsRolodex()
 - `AppsScreen.kt`: AppsScreen()
 
 ## tv/ui/screens/collection
@@ -1536,6 +1539,10 @@ shared helpers: `docs/HELPERS.md`.
 ## app/src/test/java/com/nuvio/tv/ui/screens/ambient
 
 - `AmbientPhotosTest.kt`: AmbientPhotosTest
+
+## app/src/test/java/com/nuvio/tv/ui/screens/apps
+
+- `AppsRolodexTest.kt`: AppsRolodexTest
 
 ## app/src/test/java/com/nuvio/tv/ui/screens/discover
 

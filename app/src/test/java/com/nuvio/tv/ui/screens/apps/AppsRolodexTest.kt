@@ -47,11 +47,11 @@ class AppsRolodexTest {
     @get:Rule val compose = createComposeRule()
     private lateinit var view: View
 
-    private val apps = listOf("Camera Viewer" to 0xFF1E6F8E, "PIA VPN" to 0xFF2F8F4E, "YouTube" to 0xFFB3282D, "Calculator" to 0xFF5B5FC7, "Reolink" to 0xFF2B5FB8, "Plex" to 0xFFB98A1B, "Downloader" to 0xFFCF6A1E)
+    private val tiles = listOf("Camera Viewer" to 0xFF1E6F8E, "PIA VPN" to 0xFF2F8F4E, "YouTube" to 0xFFB3282D, "Calculator" to 0xFF5B5FC7, "Reolink" to 0xFF2B5FB8, "Plex" to 0xFFB98A1B, "Downloader" to 0xFFCF6A1E)
         .map { (name, colour) -> InstalledApp(name, name, isTvApp = name != "Calculator") to colour.toInt() }
 
     private val model = mockk<InstalledAppsViewModel>(relaxed = true) {
-        val flow = MutableStateFlow(apps.map { it.first })
+        val flow = MutableStateFlow(tiles.map { it.first })
         every { this@mockk.apps } returns flow
         every { pageApps } returns flow
         coEvery { image(any(), any()) } answers {
@@ -59,7 +59,7 @@ class AppsRolodexTest {
             val wide = app.isTvApp
             Bitmap.createBitmap(if (wide) 640 else 192, if (wide) 360 else 192, Bitmap.Config.ARGB_8888).also {
                 val canvas = Canvas(it)
-                canvas.drawColor(apps.first { a -> a.first.packageName == app.packageName }.second)
+                canvas.drawColor(tiles.first { a -> a.first.packageName == app.packageName }.second)
                 if (wide) canvas.drawText(app.label, 320f, 200f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = AndroidColor.WHITE; textSize = 64f; textAlign = Paint.Align.CENTER })
             }
         }

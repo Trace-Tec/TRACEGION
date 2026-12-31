@@ -64,6 +64,7 @@ import com.nuvio.tv.livetv.ui.guideArt
 import com.nuvio.tv.ui.components.pageCardShape
 import com.nuvio.tv.ui.components.skinCard
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 
 /*
  * The guide with pictures (Guide tools › Display › Pictures in the Guide): every show is a block filled with its own
@@ -140,8 +141,9 @@ internal fun GuideNowPlaying(playing: LiveChannel?, program: EpgProgram?, now: L
     Spacer(Modifier.height(6.dp))
 }
 
-/** What a block needs besides its title and times. */
-internal class GuidePicture(val vm: LiveTvViewModel, val channel: LiveChannel, val program: EpgProgram, val now: Long)
+/** What a block needs besides its title and times. Equal while nothing about the show changed, so a block isn't drawn up again when the highlight only passes its row. */
+@androidx.compose.runtime.Immutable
+internal data class GuidePicture(val vm: LiveTvViewModel, val channel: LiveChannel, val program: EpgProgram, val now: Long)
 
 @Composable
 internal fun GuidePictureFace(
@@ -296,10 +298,13 @@ private fun GuidePictureWords(
     val quiet = if (past && !focused) Mui.Dim else Mui.Text
     val slide = focused && !moving()
     // Once you stay on a channel, not on every one you pass.
-    val on = rowOn()
-    val titles by produceState(false, on) {
-        value = false
-        if (on) { delay(TITLE_WAIT_MS); value = true }
+    // Watched from the side: reading it here drew up every block of the row again with each step up or down.
+    val isOn by androidx.compose.runtime.rememberUpdatedState(rowOn)
+    val titles by produceState(false) {
+        androidx.compose.runtime.snapshotFlow { isOn() }.collectLatest { on ->
+            value = false
+            if (on) { delay(TITLE_WAIT_MS); value = true }
+        }
     }
     // Two lines are enough for most titles of a short show; one that is still cut goes on one line to slide.
     var cut by remember(title, w) { mutableStateOf(false) }
