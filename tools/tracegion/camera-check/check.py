@@ -127,7 +127,7 @@ def cameras():
 
 # The stand-in answers at this many addresses (the workflow sends them all to it).
 SAVED = 6
-USER = "User name .admin when left empty."
+FORM = "Show Password"
 
 
 def add_way(down):
@@ -189,7 +189,7 @@ def find_reolinks():
     global row
     check("the ways to add show while there are no cameras", bool(wait("Find on Your Network")))
     keys("center")
-    check("Find My Reolinks opens", wait(USER))
+    check("Find My Reolinks opens", wait(FORM))
     shot("find")
     row = 1
     fill(1, "wrong")
@@ -200,7 +200,7 @@ def find_reolinks():
     fill(2, PASSWORD)
     go(4)
     keys("center")
-    check("find: the camera is added by its own name", d(textMatches=USER).wait_gone(timeout=60) and wait("Front Door .*"))
+    check("find: the camera is added by its own name", d(text=FORM).wait_gone(timeout=60) and wait("Front Door .*"))
     check(f"find: all {SAVED} are added", len(d(textMatches="Front Door .*")) == SAVED or words().count("Front Door") >= SAVED - 1, words())
     shot("found")
     check("with a camera, only one row is left to add more", not d(text="Find on Your Network").exists and d(text="Add a Camera").exists)
@@ -307,7 +307,7 @@ def main():
     sh(f"am start -n {APP}/com.nuvio.tv.MainActivity")
     time.sleep(3)
     check("Manage Cameras opens the list", manage())
-    check("Reolink by Address opens", (add_way(3), wait(USER))[1])
+    check("Reolink by Address opens", (add_way(3), wait(FORM))[1])
     if "Reolink by Address opens" in failed:
         raise Stop("no form")
     shot("form")
@@ -342,7 +342,7 @@ def main():
     shot("refusals")
     testcam()
     add()
-    check("the camera is added", d(textMatches=USER).wait_gone(timeout=30) and wait("Test Camera"))
+    check("the camera is added", d(text=FORM).wait_gone(timeout=30) and wait("Test Camera"))
     if "the camera is added" in failed:
         raise Stop("not added")
     shot("added")
