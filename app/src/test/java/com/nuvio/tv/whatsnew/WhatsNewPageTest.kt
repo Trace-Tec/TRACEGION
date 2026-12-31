@@ -88,13 +88,13 @@ class WhatsNewPageTest {
             File(folder, "logo-${s.name}.png").also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }.toURI().toString()
         }
         lateinit var view: View
-        var state by mutableStateOf(WhatsNewState(StreamingService.NETFLIX, titles, logos = logos))
+        var state by mutableStateOf(WhatsNewState(StreamingService.NETFLIX, titles = titles, logos = logos))
         val opened = mutableListOf<String>()
         compose.setContent {
             view = LocalView.current
             NuvioTheme(appTheme = AppTheme.TRACEGION, launcherSkin = AppSkin.GLASS) {
                 Box(Modifier.fillMaxSize().pageBackground()) {
-                    WhatsNewPage(state, onPick = { state = WhatsNewState(it, titles, logos = logos) }, onMonth = { state = state.copy(month = it) }, onRetry = {}, onOpenTitle = { id, type -> opened += "$type $id" }, today = today)
+                    WhatsNewPage(state, onPick = { state = WhatsNewState(it, titles = titles, logos = logos) }, onMonth = { state = state.copy(month = it) }, onRetry = {}, onOpenTitle = { id, type -> opened += "$type $id" }, today = today)
                 }
             }
         }
