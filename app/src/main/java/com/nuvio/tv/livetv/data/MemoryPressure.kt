@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.data
 
+import android.app.ActivityManager
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.res.Configuration
@@ -30,6 +31,7 @@ object MemoryPressure {
 
     private var started = false
     @Volatile private var lastAppLimitAt = 0L
+    @Volatile private var lastSystemLowAt = 0L
     @Volatile private var lastReportAt = 0L
 
     fun start(context: Context) {
@@ -54,6 +56,7 @@ object MemoryPressure {
             var highReadings = 0
             while (true) {
                 delay(CHECK_MS)
+                checkSystem(app)
                 val rt = Runtime.getRuntime()
                 val max = rt.maxMemory()
                 val used = rt.totalMemory() - rt.freeMemory()
@@ -76,6 +79,27 @@ object MemoryPressure {
     }
 
     /**
+     * Android 14 no longer warns an app on screen that the TV is running out ([ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW]):
+     * a 1.5 GB stick closed the launcher while it was being used. So the free memory is read here, and let go of early.
+     */
+    private fun checkSystem(app: Context) {
+        val manager = app.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return
+        val ram = ActivityManager.MemoryInfo().also { info -> if (runCatching { manager.getMemoryInfo(info) }.isFailure) return }
+        val now = System.currentTimeMillis()
+        if (!runningOut(ram.lowMemory, ram.availMem, ram.threshold) || now - lastSystemLowAt < SYSTEM_COOL_DOWN_MS) return
+        lastSystemLowAt = now
+        makeRoom(app)
+    }
+
+    internal fun runningOut(low: Boolean, free: Long, threshold: Long): Boolean = low || (threshold > 0 && free < threshold * 3 / 2)
+
+    /** Lets go of all that can be read again: the TV is short of memory, or something large is about to start on a small one. */
+    fun makeRoom(context: Context) {
+        trimPictures(context.applicationContext)
+        _events.tryEmit(Reason.SYSTEM_LOW)
+    }
+
+    /**
      * Pictures sit in the app's own memory, and the picture loader only trims itself on Android's
      * warnings, never when the app's own limit fills up: halve it here (it refills as you browse).
      */
@@ -87,6 +111,7 @@ object MemoryPressure {
 
     private const val CHECK_MS = 15_000L
     private const val HIGH_SHARE = 0.85
+    private const val SYSTEM_COOL_DOWN_MS = 3 * 60_000L
     private const val COOL_DOWN_MS = 2 * 60_000L
     private const val REPORT_EVERY_MS = 60 * 60_000L
 }

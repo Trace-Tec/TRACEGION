@@ -430,7 +430,7 @@ open class MainActivity : ComponentActivity() {
         if (isFreshLaunch && launchContentId == null && animationRes != 0 &&
             intent?.action != Intent.ACTION_VIEW && intent?.data == null
         ) {
-            launchAnimation = com.nuvio.tv.launcher.AppIconSplash.launchAnimation(this) // The chosen icon colour's.
+            launchAnimation = com.nuvio.tv.launcher.AppIconSplash.launchAnimation(this, quick = com.nuvio.tv.ui.screens.profile.ProfileResume.canResume(this)) // The chosen icon colour's.
             splashScreen.setOnExitAnimationListener { it.remove() }
         }
         val launchContentType = intent?.getStringExtra("contentType")

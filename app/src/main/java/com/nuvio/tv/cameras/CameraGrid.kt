@@ -43,6 +43,8 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
+import com.nuvio.tv.core.performance.PerformanceMode
+import com.nuvio.tv.livetv.data.MemoryPressure
 import com.nuvio.tv.mobile.MobileTouchDialog
 import com.nuvio.tv.ui.components.NuvioMenuRow
 import com.nuvio.tv.ui.components.NuvioTile
@@ -87,7 +89,11 @@ internal fun CameraGrid() {
     val pages = cameras.chunked(GRID_CAMERAS)
     val shown = pages.getOrNull(page) ?: pages.firstOrNull().orEmpty()
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { Cameras.load(context) }
+    LaunchedEffect(Unit) {
+        // Up to six videos are about to start: a small box closed the whole launcher when it ran out of memory.
+        if (PerformanceMode.smallBox) MemoryPressure.makeRoom(context)
+        Cameras.load(context)
+    }
     LaunchedEffect(page, shown.isEmpty(), managing) { if (!managing) first.requestFocusAfterFrames() }
     MobileTouchDialog(onDismissRequest = CameraView::closeAll, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
         Column(

@@ -33,11 +33,12 @@ object AppIconSplash {
             ?: AppIconOption.ORIGINAL
 
     /** The start-up animation for the chosen icon colour and LAUNCHER setting. */
-    internal fun launchAnimation(context: Context) = LaunchAnimationState(
+    internal fun launchAnimation(context: Context, quick: Boolean = false) = LaunchAnimationState(
         R.raw.splash,
         R.drawable.ic_splash_logo,
         option = selectedOption(context),
-        colouredLauncher = launcherFollowsColour(context)
+        colouredLauncher = launcherFollowsColour(context),
+        quick = quick
     )
 
     /** Recolours the loaded splash for [option], with LAUNCHER white or in the icon's colours. */

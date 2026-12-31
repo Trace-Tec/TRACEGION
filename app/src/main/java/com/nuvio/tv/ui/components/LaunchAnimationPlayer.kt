@@ -23,6 +23,8 @@ import kotlin.math.roundToInt
 internal class LaunchAnimationPlayer(
     context: Context,
     @param:ColorInt private val background: Int,
+    /** The moment of the scene to begin at. */
+    private val startMs: Long = 0L,
     private val onFirstFrame: () -> Unit
 ) : SurfaceHolder.Callback {
 
@@ -59,7 +61,7 @@ internal class LaunchAnimationPlayer(
     private fun load() {
         try {
             scene = MonolithScene(appContext)
-            prepared.complete(MonolithScene.INTRO_MS)
+            prepared.complete((MonolithScene.INTRO_MS - startMs).coerceAtLeast(1L))
         } catch (e: Exception) {
             Log.w(TAG, "Launch animation failed to load", e)
             prepared.complete(null)
@@ -109,7 +111,7 @@ internal class LaunchAnimationPlayer(
         } else {
             1f - ((frameTimeNanos - fadeStartNanos) / 1_000_000f / FADE_OUT_MS).coerceIn(0f, 1f)
         }
-        val drawn = drawFrame(scene, (frameTimeNanos - startNanos) / 1_000_000f, opacity)
+        val drawn = drawFrame(scene, startMs + (frameTimeNanos - startNanos) / 1_000_000f, opacity)
         if (drawn && !firstFramePosted) {
             firstFramePosted = true
             mainHandler.post(onFirstFrame)

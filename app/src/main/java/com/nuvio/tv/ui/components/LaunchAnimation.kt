@@ -53,7 +53,9 @@ internal class LaunchAnimationState(
     /** The app icon colour the animation is drawn in. */
     val option: com.nuvio.tv.domain.model.AppIconOption = com.nuvio.tv.domain.model.AppIconOption.ORIGINAL,
     /** The word LAUNCHER in the icon colours instead of white. */
-    val colouredLauncher: Boolean = false
+    val colouredLauncher: Boolean = false,
+    /** Back after the TV closed the app for its memory: the finished picture at once, silent, gone as soon as Home is ready. */
+    val quick: Boolean = false
 ) {
     val windowEntered = CompletableDeferred<Unit>()
     var playing by mutableStateOf(true)
@@ -96,6 +98,7 @@ private fun SurfaceLaunchAnimation(state: LaunchAnimationState, fadingOut: Boole
         LaunchAnimationPlayer(
             context = context,
             background = background.toArgb(),
+            startMs = if (state.quick) MonolithScene.INTRO_MS else 0L,
             onFirstFrame = { surfaceShowing = true }
         )
     }
@@ -111,14 +114,14 @@ private fun SurfaceLaunchAnimation(state: LaunchAnimationState, fadingOut: Boole
         lifecycle.currentStateFlow.first { it == Lifecycle.State.RESUMED }
         val opening = launch {
             withFrameNanos { }
-            delay(OPENING_HOLD_MS)
+            if (!state.quick) delay(OPENING_HOLD_MS)
         }
         withTimeoutOrNull(500) { state.windowEntered.await() }
         val duration = player.prepared.await()
         opening.join()
         if (duration != null) {
             val finished = CompletableDeferred<Unit>()
-            com.nuvio.tv.core.launcher.NavigationSounds.onStart(context)
+            if (!state.quick) com.nuvio.tv.core.launcher.NavigationSounds.onStart(context)
             player.play(duration) { finished.complete(Unit) }
             finished.await()
         } else {
@@ -174,10 +177,10 @@ private fun WindowLaunchAnimation(state: LaunchAnimationState, modifier: Modifie
     LaunchedEffect(state, lifecycle) {
         lifecycle.currentStateFlow.first { it == Lifecycle.State.RESUMED }
         withTimeoutOrNull(500) { state.windowEntered.await() }
-        delay(OPENING_HOLD_MS)
+        if (!state.quick) delay(OPENING_HOLD_MS)
         if (androidx.compose.runtime.snapshotFlow { scene }.first { it != null }?.isSuccess == true) {
-            com.nuvio.tv.core.launcher.NavigationSounds.onStart(context)
-            val start = withFrameNanos { it }
+            if (!state.quick) com.nuvio.tv.core.launcher.NavigationSounds.onStart(context)
+            val start = withFrameNanos { it } - if (state.quick) MonolithScene.INTRO_MS * 1_000_000L else 0L
             while (true) {
                 at.floatValue = withFrameNanos { (it - start) / 1_000_000f }
                 if (at.floatValue >= MonolithScene.INTRO_MS) state.playing = false
