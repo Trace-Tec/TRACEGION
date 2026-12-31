@@ -17,6 +17,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.nuvio.tv.cameras.CamerasPanel
+import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.components.skinPanel
 
@@ -32,12 +33,14 @@ internal fun MobileCamerasHost() {
     DisposableEffect(Unit) { onDispose { MobileCameras.open = false } }
 }
 
-/** The cameras on a phone, opened from its Settings list: a TV has them behind the gear on Home, which a phone hasn't. */
+/** The cameras on a phone, opened from its Settings list, and on a TV from all of them at once (CameraGrid). */
 @Composable
 internal fun MobileCamerasDialog(onDismiss: () -> Unit) {
     MobileTouchDialog(onDismissRequest = onDismiss) {
         Box(Modifier.widthIn(max = 480.dp).fillMaxWidth().skinPanel(RoundedCornerShape(NuvioTheme.skin.drawerCorner))) {
-            CamerasPanel(firstFocus = remember { FocusRequester() }, onDismiss = onDismiss)
+            val first = remember { FocusRequester() }
+            if (keyHintsShown) androidx.compose.runtime.LaunchedEffect(Unit) { first.requestFocusAfterFrames() }
+            CamerasPanel(firstFocus = first, onDismiss = onDismiss)
         }
     }
 }

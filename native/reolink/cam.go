@@ -1,8 +1,8 @@
 // Reolink live view over the camera's own protocol (TCP 9000), for cameras without RTSP such as the E1. It writes no logs.
 //
 // A program of its own, not a library: two Go libraries in one Android process crash, and the VPN already is one.
-// It reads one line of JSON, the camera and its login (never on the command line, where others could see it), plays
-// until its input closes, and writes each frame as eight 64-bit numbers and the bytes themselves.
+// It reads one line of JSON, the camera and its login (never on the command line, where others could see it), then
+// where to move the camera (up, down, left, right, stop: one to a line), plays until its input closes, and writes each frame as eight 64-bit numbers and the bytes themselves.
 package main
 
 import (
@@ -14,6 +14,7 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -25,11 +26,13 @@ import (
 
 const (
 	kindKey, kindFrame, kindAudio, kindIdle, kindEnd = 1, 2, 3, 4, 5
+	kindFixed                                        = 6  // the camera can't be moved
 	maxQueued                                        = 20 // video frames waiting before we skip ahead
 )
 
 type pkt struct {
 	kind, codec int
+	w, h        int
 	us          int64
 	data        []byte
 }
@@ -39,7 +42,7 @@ type session struct {
 	wake    chan struct{}
 	q       []pkt
 	video   int
-	w, h    int
+	ways    chan string // where to move the camera
 	skipped int
 	low     bool // actually playing low resolution
 	err     string
@@ -126,13 +129,23 @@ func (s *session) run(ctx context.Context, cfg bc.Config, high, ask bool) {
 		s.finish("NAME " + name)
 		return
 	}
+	go s.steer(ctx, c)
 	st := bc.StreamSub
 	if high {
 		st = bc.StreamMain
 	}
+	// The high picture's first frame is big and slow to come, so the low one shows until it is here.
+	var early *bc.MediaReader
+	if high {
+		ectx, cancel := context.WithTimeout(ctx, 2*time.Second)
+		early, _ = c.StartPreview(ectx, 0, bc.StreamSub)
+		cancel()
+	}
 	r, err := c.StartPreview(sctx, 0, st)
-	if err != nil && high && code(err) == "FULL" {
-		// Both high-resolution places are taken, so use low resolution.
+	if err != nil && high && early != nil && code(err) == "FULL" {
+		// Both high-resolution places are taken, so stay with low resolution.
+		high, r, early, err = false, early, nil, nil
+	} else if err != nil && high && code(err) == "FULL" {
 		high = false
 		r, err = c.StartPreview(sctx, 0, bc.StreamSub)
 	}
@@ -147,9 +160,18 @@ func (s *session) run(ctx context.Context, cfg bc.Config, high, ask bool) {
 	const quiet = 6 * time.Second
 	idle := time.NewTimer(quiet)
 	defer idle.Stop()
-	var last uint32
-	var us int64
-	first := true
+	var main, small track
+	var earlyPackets <-chan bc.MediaPacket
+	if early != nil {
+		earlyPackets = early.Packets
+	}
+	dropEarly := func() {
+		if early != nil {
+			go early.Close() // it waits for the camera's answer
+			early, earlyPackets = nil, nil
+		}
+	}
+	defer dropEarly()
 	for {
 		select {
 		case <-ctx.Done():
@@ -158,42 +180,81 @@ func (s *session) run(ctx context.Context, cfg bc.Config, high, ask bool) {
 		case <-idle.C:
 			s.finish("LOST")
 			return
+		case p, ok := <-earlyPackets:
+			if !ok {
+				early, earlyPackets = nil, nil
+				continue
+			}
+			if p.Kind != bc.MediaPacketAAC && small.take(s, p) {
+				idle.Reset(quiet)
+			}
 		case p, ok := <-r.Packets:
 			if !ok {
 				s.finish("LOST")
 				return
 			}
-			switch p.Kind {
-			case bc.MediaPacketInfoV1, bc.MediaPacketInfoV2:
-				s.mu.Lock()
-				s.w, s.h = int(p.Width), int(p.Height)
-				s.mu.Unlock()
-			case bc.MediaPacketIFrame, bc.MediaPacketPFrame:
+			if main.take(s, p) {
 				idle.Reset(quiet)
-				if first {
-					if p.Kind != bc.MediaPacketIFrame {
-						continue
-					}
-					first = false
-				} else {
-					us += int64(int32(p.TimestampMicrosecs - last))
-				}
-				last = p.TimestampMicrosecs
-				k := pkt{kind: kindFrame, codec: 264, us: us, data: p.Data}
-				if p.Kind == bc.MediaPacketIFrame {
-					k.kind = kindKey
-				}
-				if p.Codec == "H265" {
-					k.codec = 265
-				}
-				if p.Kind == bc.MediaPacketIFrame && k.codec == 264 {
-					k.data = sps.Fix(k.data)
-				}
-				s.push(k)
-			case bc.MediaPacketAAC:
-				if !first {
-					s.push(pkt{kind: kindAudio, us: us, data: p.Data})
-				}
+				dropEarly()
+			}
+		}
+	}
+}
+
+// track is one stream of the camera on its way to the player: its size and its clock.
+type track struct {
+	w, h    int
+	last    uint32
+	us      int64
+	started bool
+}
+
+// take passes a packet on; whether it was a picture. Nothing goes on before the first key frame.
+func (t *track) take(s *session, p bc.MediaPacket) bool {
+	switch p.Kind {
+	case bc.MediaPacketInfoV1, bc.MediaPacketInfoV2:
+		t.w, t.h = int(p.Width), int(p.Height)
+	case bc.MediaPacketIFrame, bc.MediaPacketPFrame:
+		if t.started {
+			t.us += int64(int32(p.TimestampMicrosecs - t.last))
+		} else if p.Kind != bc.MediaPacketIFrame {
+			return false
+		}
+		t.started = true
+		t.last = p.TimestampMicrosecs
+		k := pkt{kind: kindFrame, codec: 264, us: t.us, w: t.w, h: t.h, data: p.Data}
+		if p.Kind == bc.MediaPacketIFrame {
+			k.kind = kindKey
+		}
+		if p.Codec == "H265" {
+			k.codec = 265
+		}
+		if p.Kind == bc.MediaPacketIFrame && k.codec == 264 {
+			k.data = sps.Fix(k.data)
+		}
+		s.push(k)
+		return true
+	case bc.MediaPacketAAC:
+		if t.started {
+			s.push(pkt{kind: kindAudio, us: t.us, data: p.Data})
+		}
+	}
+	return false
+}
+
+// steer passes the remote's moves on to the camera. A camera that can't move says so once per try.
+func (s *session) steer(ctx context.Context, c *bc.Client) {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case way := <-s.ways:
+			mctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+			err := c.Move(mctx, 0, way, 32)
+			cancel()
+			var refused *bc.StatusError
+			if way != "stop" && errors.As(err, &refused) {
+				s.push(pkt{kind: kindFixed})
 			}
 		}
 	}
@@ -211,7 +272,7 @@ func (s *session) next() (facts [7]int64, data []byte) {
 	defer t.Stop()
 	for {
 		s.mu.Lock()
-		facts = [7]int64{kindIdle, 0, int64(s.w), int64(s.h), 0, int64(s.skipped), 0}
+		facts = [7]int64{kindIdle, 0, 0, 0, 0, int64(s.skipped), 0}
 		if s.low {
 			facts[6] = 1
 		}
@@ -219,11 +280,11 @@ func (s *session) next() (facts [7]int64, data []byte) {
 			p := s.q[0]
 			s.q[0] = pkt{}
 			s.q = s.q[1:]
-			if p.kind != kindAudio {
+			if p.kind == kindKey || p.kind == kindFrame {
 				s.video--
 			}
 			s.mu.Unlock()
-			facts[0], facts[1], facts[4] = int64(p.kind), p.us, int64(p.codec)
+			facts[0], facts[1], facts[2], facts[3], facts[4] = int64(p.kind), p.us, int64(p.w), int64(p.h), int64(p.codec)
 			return facts, p.data
 		}
 		ended, err := s.ended, s.err
@@ -249,11 +310,32 @@ func serve(in io.Reader, out io.Writer, port int) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	go func() { // the launcher closed the camera, or is gone
-		io.Copy(io.Discard, lines)
-		cancel()
+	s := &session{wake: make(chan struct{}, 1), ways: make(chan string, 8)}
+	go func() { // until the launcher closes the camera, or is gone: what comes in are moves, one to a line
+		defer cancel()
+		moving := false
+		for {
+			line, err := lines.ReadString('\n')
+			if err != nil {
+				if moving { // it must not go on turning by itself
+					s.ways <- "stop"
+					time.Sleep(300 * time.Millisecond)
+				}
+				return
+			}
+			switch way := strings.TrimSpace(line); way {
+			case "up", "down", "left", "right", "stop":
+				moving = way != "stop"
+				select {
+				case s.ways <- way:
+				default: // the camera is slow to answer; it still gets the last "stop"
+					if way == "stop" {
+						go func() { s.ways <- way }()
+					}
+				}
+			}
+		}
 	}()
-	s := &session{wake: make(chan struct{}, 1)}
 	done := make(chan struct{})
 	go func() {
 		defer close(done)

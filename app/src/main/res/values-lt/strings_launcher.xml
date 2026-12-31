@@ -468,6 +468,11 @@
     <string name="camera_password_second">Antras slaptažodis, jei kai kurių kitoks</string>
     <string name="cameras_reolinks_added">Pridėta: %1$s</string>
     <string name="cameras_reolinks_refused">Šios nepriėmė slaptažodžio: %1$s</string>
+    <string name="cameras_manage">Tvarkyti kameras</string>
+    <string name="cameras_more">Daugiau kamerų</string>
+    <string name="camera_move">Sukti kamerą</string>
+    <string name="camera_move_hint">Laikykite rodyklę kamerai sukti. Baigę paspauskite Atgal.</string>
+    <string name="camera_cannot_move">Šios kameros sukti negalima.</string>
     <string name="cameras_vpn">VPN įjungtas ir gali blokuoti namų tinklą. Leiskite vietinį tinklą VPN nustatymuose arba išjunkite VPN ir bandykite dar kartą.</string>
     <string name="cameras_reolinks_none">Neatsakė nė viena Reolink kamera. Patikrinkite, ar jos įjungtos ir tame pačiame tinkle kaip šis įrenginys.</string>
     <string name="cameras_reolink">Reolink pagal adresą</string>

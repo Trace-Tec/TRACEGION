@@ -462,6 +462,11 @@
     <string name="camera_password_second">दूसरा पासवर्ड, अगर कुछ का अलग है</string>
     <string name="cameras_reolinks_added">जोड़े गए: %1$s</string>
     <string name="cameras_reolinks_refused">इन्होंने पासवर्ड नहीं माना: %1$s</string>
+    <string name="cameras_manage">कैमरे प्रबंधित करें</string>
+    <string name="cameras_more">और कैमरे</string>
+    <string name="camera_move">कैमरा घुमाएं</string>
+    <string name="camera_move_hint">कैमरा घुमाने के लिए तीर दबाए रखें। हो जाने पर बैक दबाएं।</string>
+    <string name="camera_cannot_move">यह कैमरा घुमाया नहीं जा सकता।</string>
     <string name="cameras_vpn">VPN चालू है और आपके घर के नेटवर्क को रोक सकता है। VPN सेटिंग में लोकल नेटवर्क की अनुमति दें या VPN बंद करें, फिर कोशिश करें।</string>
     <string name="cameras_reolinks_none">किसी Reolink कैमरे ने जवाब नहीं दिया। देखें कि वे चालू हैं और इस डिवाइस वाले नेटवर्क पर हैं।</string>
     <string name="cameras_reolink">पते से Reolink</string>

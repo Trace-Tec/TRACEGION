@@ -1,0 +1,155 @@
+package com.nuvio.tv.cameras
+
+import android.graphics.Bitmap
+import android.view.KeyEvent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import com.nuvio.tv.R
+import com.nuvio.tv.mobile.MobileTouchDialog
+import com.nuvio.tv.ui.components.NuvioMenuRow
+import com.nuvio.tv.ui.components.NuvioTile
+import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
+import com.nuvio.tv.ui.theme.NuvioTheme
+import kotlinx.coroutines.delay
+
+/** The most cameras played at once: each is a stream to receive and to decode. More go on the next page. */
+internal const val GRID_CAMERAS = 6
+
+/** How many columns [count] cameras stand in, so that they're as big as the screen allows. */
+internal fun gridColumns(count: Int): Int = when {
+    count <= 1 -> 1
+    count <= 4 -> 2
+    else -> 3
+}
+
+/** How wide each picture (16:9) can be for the whole grid to fit in [width] by [height] with [gap] between them. */
+internal fun gridTileWidth(width: Dp, height: Dp, gap: Dp, count: Int): Dp {
+    val columns = gridColumns(count)
+    val rows = (count + columns - 1) / columns
+    return minOf((width - gap * (columns - 1)) / columns, (height - gap * (rows - 1)) / rows * (16f / 9f))
+}
+
+/** The last picture of each camera, kept only while the app runs: it shows at once while the camera connects. */
+internal object CameraStills {
+    private val stills = object : LinkedHashMap<String, Bitmap>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<String, Bitmap>) = size > 12
+    }
+
+    @Synchronized operator fun get(link: String): Bitmap? = stills[link]
+    @Synchronized operator fun set(link: String, picture: Bitmap) { stills[link] = picture }
+}
+
+/** Every camera at once, silent and in its small picture. OK watches one full screen; Back from there comes back here. */
+@Composable
+internal fun CameraGrid() {
+    val context = LocalContext.current
+    val cameras by Cameras.saved.collectAsState()
+    var page by remember { mutableIntStateOf(0) }
+    var managing by remember { mutableStateOf(false) }
+    val pages = cameras.chunked(GRID_CAMERAS)
+    val shown = pages.getOrNull(page) ?: pages.firstOrNull().orEmpty()
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { Cameras.load(context) }
+    LaunchedEffect(page, shown.isEmpty(), managing) { if (!managing) first.requestFocusAfterFrames() }
+    MobileTouchDialog(onDismissRequest = CameraView::closeAll, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
+        Column(
+            Modifier.fillMaxSize().background(NuvioTheme.colors.Background).padding(NuvioTheme.spacing.xl)
+                .onPreviewKeyEvent { event ->
+                    if (event.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_HOME && event.nativeKeyEvent.action == KeyEvent.ACTION_UP) CameraView.closeAll()
+                    false
+                },
+            verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                val gap = NuvioTheme.spacing.lg
+                val wide = gridTileWidth(maxWidth, maxHeight, gap, shown.size)
+                // The one watched last has the highlight again.
+                val at = shown.indexOfFirst { it.link == CameraView.lastWatched }.coerceAtLeast(0)
+                Column(verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = Alignment.CenterHorizontally) {
+                    shown.chunked(gridColumns(shown.size)).forEachIndexed { row, line ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                            line.forEachIndexed { column, camera ->
+                                val index = row * gridColumns(shown.size) + column
+                                key(camera.link) { GridTile(camera, index, Modifier.width(wide).then(if (index == at) Modifier.focusRequester(first) else Modifier)) }
+                            }
+                        }
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth(0.6f), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
+                NuvioMenuRow(
+                    stringResource(R.string.cameras_manage), onClick = { managing = true },
+                    modifier = Modifier.weight(1f).then(if (shown.isEmpty()) Modifier.focusRequester(first) else Modifier)
+                )
+                if (pages.size > 1) NuvioMenuRow(stringResource(R.string.cameras_more), onClick = { page = (page + 1) % pages.size }, modifier = Modifier.weight(1f))
+            }
+        }
+        if (managing) com.nuvio.tv.mobile.MobileCamerasDialog { managing = false }
+    }
+}
+
+@Composable
+private fun GridTile(camera: Camera, index: Int, modifier: Modifier) {
+    val context = LocalContext.current.applicationContext
+    val scope = rememberCoroutineScope()
+    val player = remember(camera.link) { CameraPlayer(context, camera, light = true, scope, small = true) }
+    LifecycleStartEffect(player) {
+        // One after the other: six at the same moment is a lot to ask of a small box.
+        player.start(after = index * GRID_STEP_MS)
+        onStopOrDispose { player.stopPlaying() }
+    }
+    DisposableEffect(player) { onDispose { player.release() } }
+    NuvioTile(onClick = { CameraView.open(camera) }, modifier = modifier) {
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
+            CameraPicture(player)
+            Text(
+                camera.name,
+                style = MaterialTheme.typography.titleSmall,
+                color = NuvioTheme.colors.TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, NuvioTheme.colors.VideoControlsScrim)))
+                    .padding(horizontal = NuvioTheme.spacing.md, vertical = NuvioTheme.spacing.sm)
+            )
+        }
+    }
+}
+
+private const val GRID_STEP_MS = 120L

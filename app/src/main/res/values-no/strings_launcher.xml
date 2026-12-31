@@ -462,6 +462,11 @@
     <string name="camera_password_second">Andre passord, hvis noen har et annet</string>
     <string name="cameras_reolinks_added">Lagt til: %1$s</string>
     <string name="cameras_reolinks_refused">Disse godtok ikke passordet: %1$s</string>
+    <string name="cameras_manage">Administrer kameraer</string>
+    <string name="cameras_more">Flere kameraer</string>
+    <string name="camera_move">Beveg kamera</string>
+    <string name="camera_move_hint">Hold inne en pil for å bevege kameraet. Trykk Tilbake når du er ferdig.</string>
+    <string name="camera_cannot_move">Dette kameraet kan ikke beveges.</string>
     <string name="cameras_vpn">VPN er på og blokkerer kanskje hjemmenettverket. Tillat lokalnettverket i VPN-innstillingene, eller slå av VPN, og prøv igjen.</string>
     <string name="cameras_reolinks_none">Ingen Reolink-kameraer svarte. Sjekk at de er på og på samme nettverk som denne enheten.</string>
     <string name="cameras_reolink">Reolink via adresse</string>

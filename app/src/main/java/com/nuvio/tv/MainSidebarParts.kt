@@ -72,6 +72,16 @@ internal fun SidebarFocusRecoveryEffect(
     }
 }
 
+/** Where the highlight goes when the menu opens: the page you are on, or the first when it has no entry. */
+internal fun menuEntryRoute(items: List<DrawerItem>, selected: String?): String? =
+    items.firstOrNull { it.route == selected }?.route ?: items.firstOrNull()?.route
+
+/**
+ * Whether the highlight can go to an entry. The drawer hands it to its first entry as it opens, a moment before it is
+ * sent to the page you are on, so it flashed on Home. Until it has come in, there is only that one place to go.
+ */
+internal fun menuEntryReachable(open: Boolean, entered: Boolean, route: String, entry: String?): Boolean = open && (entered || route == entry)
+
 /** The side menu's Radio entry: not a page of its own but Music's Radio tab. */
 internal const val RADIO_MENU_ROUTE = "radio_menu_entry"
 

@@ -462,6 +462,11 @@
     <string name="camera_password_second">Δεύτερος κωδικός, αν κάποιες έχουν άλλον</string>
     <string name="cameras_reolinks_added">Προστέθηκαν: %1$s</string>
     <string name="cameras_reolinks_refused">Αυτές δεν δέχτηκαν τον κωδικό: %1$s</string>
+    <string name="cameras_manage">Διαχείριση καμερών</string>
+    <string name="cameras_more">Περισσότερες κάμερες</string>
+    <string name="camera_move">Κίνηση κάμερας</string>
+    <string name="camera_move_hint">Κρατήστε ένα βέλος για να κινήσετε την κάμερα. Πατήστε Πίσω όταν τελειώσετε.</string>
+    <string name="camera_cannot_move">Αυτή η κάμερα δεν κινείται.</string>
     <string name="cameras_vpn">Το VPN είναι ενεργό και ίσως μπλοκάρει το οικιακό δίκτυο. Επιτρέψτε το τοπικό δίκτυο στις ρυθμίσεις VPN ή κλείστε το και δοκιμάστε ξανά.</string>
     <string name="cameras_reolinks_none">Δεν απάντησε καμία κάμερα Reolink. Ελέγξτε ότι είναι ανοιχτές και στο ίδιο δίκτυο με αυτήν τη συσκευή.</string>
     <string name="cameras_reolink">Reolink με διεύθυνση</string>

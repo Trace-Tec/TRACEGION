@@ -462,6 +462,11 @@
     <string name="camera_password_second">Bazılarınınki farklıysa ikinci parola</string>
     <string name="cameras_reolinks_added">Eklendi: %1$s</string>
     <string name="cameras_reolinks_refused">Bunlar parolayı kabul etmedi: %1$s</string>
+    <string name="cameras_manage">Kameraları Yönet</string>
+    <string name="cameras_more">Diğer Kameralar</string>
+    <string name="camera_move">Kamerayı Hareket Ettir</string>
+    <string name="camera_move_hint">Kamerayı hareket ettirmek için bir oku basılı tutun. Bitince Geri\'ye basın.</string>
+    <string name="camera_cannot_move">Bu kamera hareket ettirilemez.</string>
     <string name="cameras_vpn">VPN açık ve ev ağınızı engelliyor olabilir. VPN ayarlarında yerel ağa izin verin veya VPN\'i kapatıp yeniden deneyin.</string>
     <string name="cameras_reolinks_none">Hiçbir Reolink kamera yanıt vermedi. Açık olduklarını ve bu cihazla aynı ağda bulunduklarını kontrol edin.</string>
     <string name="cameras_reolink">Adresle Reolink</string>

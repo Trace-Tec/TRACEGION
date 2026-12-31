@@ -159,6 +159,8 @@ internal fun LegacySidebarScaffold(
     var pendingContentFocusTransfer by remember { mutableStateOf(false) }
     var pendingSidebarFocusRequest by remember { mutableStateOf(false) }
     var drawerHasFocus by remember { mutableStateOf(false) }
+    // Since it opened, the highlight has come to it. Until then only the page you are on can take it (menuEntryReachable).
+    var menuEntered by remember { mutableStateOf(false) }
     // Bumped on every key event the drawer sees so the auto-collapse timer
     // resets while the user navigates between drawer items.
     var legacyDrawerInteractionVersion by remember { mutableStateOf(0) }
@@ -185,6 +187,7 @@ internal fun LegacySidebarScaffold(
     }
 
     LaunchedEffect(drawerState.currentValue) {
+        if (drawerState.currentValue == DrawerValue.Closed) menuEntered = false
         onSidebarExpandedChange(drawerState.currentValue == DrawerValue.Open)
         if (drawerState.currentValue == DrawerValue.Open) com.nuvio.tv.core.launcher.NavigationSounds.onMenuOpened(soundContext)
     }
@@ -255,6 +258,16 @@ internal fun LegacySidebarScaffold(
         sidebarHasFocus = drawerHasFocus
     )
 
+    // Left alone, a menu that slides away does so by itself, back onto the page it was opened from. Not while a page is
+    // being moved, nor under the menu that holding OK brings up.
+    val windowFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(drawerState.currentValue, legacyDrawerInteractionVersion, sidebarCollapsed, sidebarCarrying, windowFocused, showSidebar) {
+        if (!sidebarCollapsed || !showSidebar || !windowFocused || sidebarCarrying != null || drawerState.currentValue != DrawerValue.Open) return@LaunchedEffect
+        kotlinx.coroutines.delay(MENU_ALONE_MS)
+        pendingContentFocusTransfer = true
+        drawerState.setValue(DrawerValue.Closed)
+    }
+
     // Hidden (Settings > Layout): the menu slides off the screen once the highlight leaves it, and back when it returns.
     val away = animateFloatAsState(
         targetValue = if (sidebarCollapsed && drawerState.currentValue != DrawerValue.Open) 1f else 0f,
@@ -297,7 +310,7 @@ internal fun LegacySidebarScaffold(
                         )
                         .padding(vertical = if (pill) NuvioTheme.spacing.none else NuvioTheme.spacing.card.outer)
                         .selectableGroup()
-                        .onFocusChanged { drawerHasFocus = it.hasFocus }
+                        .onFocusChanged { drawerHasFocus = it.hasFocus; if (it.hasFocus) menuEntered = true }
                         .onPreviewKeyEvent { keyEvent ->
                             if (keyEvent.type == KeyEventType.KeyDown) {
                                 legacyDrawerInteractionVersion++
@@ -338,7 +351,7 @@ internal fun LegacySidebarScaffold(
                                     icon = item.icon,
                                     selected = selectedDrawerRoute == item.route,
                                     expanded = isExpanded,
-                                    reachable = drawerValue == DrawerValue.Open,
+                                    reachable = menuEntryReachable(drawerValue == DrawerValue.Open, menuEntered, item.route, menuEntryRoute(drawerItems, selectedDrawerRoute)),
                                     badge = item.badge,
                                     trailingIcon = null,
                                     launcherItem = item,
@@ -533,6 +546,9 @@ internal fun LegacySidebarScaffold(
 
 /** How long the highlight takes to leave one entry and light the next. */
 internal const val MENU_FADE_MS = 90
+
+/** How long the menu stays with nothing pressed. */
+private const val MENU_ALONE_MS = 8_000L
 
 /** How long the menu takes to slide off the screen or back. */
 private const val SLIDE_MS = 220

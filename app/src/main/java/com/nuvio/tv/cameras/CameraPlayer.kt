@@ -41,15 +41,21 @@ import kotlinx.coroutines.withTimeoutOrNull
  * stream is decoded by the processor instead of taking the film's. Everything here runs on the main thread.
  */
 @OptIn(UnstableApi::class)
-internal class CameraPlayer(private val context: Context, private val camera: Camera, light: Boolean, private val scope: CoroutineScope) {
+internal class CameraPlayer(private val context: Context, private val camera: Camera, light: Boolean, private val scope: CoroutineScope, small: Boolean = false) {
     enum class State { CONNECTING, LIVE, PAUSED, FAILED }
 
     private enum class Stream { WAITING, PLAYING, OVER }
 
     private val light = light && fewDecoders(context)
-    private val smallPicture = light
-    private val reolink = if (camera.reolink != null) ReolinkPlayer(context, software = this.light) else null
-    private val thread = playbackThread()
+    private val smallPicture = light || small
+    // Several at once are decoded by the processor: TVs have few hardware decoders, and the small pictures are light work.
+    private val reolink = if (camera.reolink != null) ReolinkPlayer(context, software = this.light || small) else null
+    // A Reolink has a player of its own: this one isn't made for it.
+    private val thread = if (reolink == null) playbackThread() else null
+    val link: String get() = camera.link
+    /** Whether it can be asked to move, and whether it has said it can't. */
+    val movable: Boolean get() = reolink != null
+    val fixed: StateFlow<Boolean> = reolink?.fixed ?: MutableStateFlow(false)
     private val stream = MutableStateFlow(Stream.WAITING)
     private var job: Job? = null
 
@@ -66,7 +72,7 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
     var failedBecause = R.string.camera_cannot_reach
         private set
 
-    private val player: ExoPlayer = ExoPlayer.Builder(context)
+    private val player: ExoPlayer? = if (thread == null) null else ExoPlayer.Builder(context)
         .setRenderersFactory(
             DefaultRenderersFactory(context).setEnableDecoderFallback(true).apply {
                 if (this@CameraPlayer.light) setMediaCodecSelector { mime, secure, tunneling ->
@@ -80,7 +86,7 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
         .build()
 
     init {
-        player.addListener(object : Player.Listener {
+        player?.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_READY) stream.value = Stream.PLAYING
                 if (playbackState == Player.STATE_ENDED) stream.value = Stream.OVER
@@ -99,10 +105,16 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
         hear(false)
     }
 
-    fun start() {
+    fun start(after: Long = 0) {
         job?.cancel()
-        job = scope.launch { play() }
+        job = scope.launch {
+            delay(after)
+            play()
+        }
     }
+
+    /** Turns the camera [way] (up, down, left or right) until it's called with null. */
+    fun move(way: String?) { reolink?.move(way) }
 
     fun pause() {
         stopPlaying()
@@ -113,23 +125,23 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
     fun stopPlaying() {
         job?.cancel()
         job = null
-        player.stop()
+        player?.stop()
     }
 
-    fun show(view: TextureView) { if (reolink != null) reolink.show(view) else player.setVideoTextureView(view) }
+    fun show(view: TextureView) { if (reolink != null) reolink.show(view) else player?.setVideoTextureView(view) }
 
-    fun hide(view: TextureView) { if (reolink != null) reolink.hide(view) else player.clearVideoTextureView(view) }
+    fun hide(view: TextureView) { if (reolink != null) reolink.hide(view) else player?.clearVideoTextureView(view) }
 
     /** Whether the camera is heard. Unheard, its sound isn't even decoded. */
     fun hear(on: Boolean) {
         reolink?.hears = on
-        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, !on).build()
+        player?.run { trackSelectionParameters = trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, !on).build() }
     }
 
     fun release() {
         job?.cancel()
-        player.release()
-        thread.quitSafely()
+        player?.release()
+        thread?.quitSafely()
     }
 
     private suspend fun play() {
@@ -145,7 +157,7 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
             val link = if (id != null && login != null) HomeAssistantCameras.stream(login, id) ?: break
                 else if (light) lightLink(camera.link) else camera.link
             failures = if (playStream(link)) 0 else failures + 1
-            player.stop()
+            player?.stop()
             delay(RETRY_MS)
         }
         if (id != null && login != null) showPictures(login, id)
@@ -166,13 +178,15 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
             }
             if (end == ReolinkPlayer.End.WRONG_LOGIN) break
             if (end == ReolinkPlayer.End.STOPPED) { played = true; failures = 0 } else failures++
-            delay(RETRY_MS * (failures + 1).coerceAtMost(6))
+            // Another way to decode is tried at once: the camera itself is fine.
+            delay(if (end == ReolinkPlayer.End.OTHER_DECODER) 100 else RETRY_MS * (failures + 1).coerceAtMost(6))
         }
         _state.value = State.FAILED
     }
 
     /** Plays [link] until it stops; false when it never started. */
     private suspend fun playStream(link: String): Boolean {
+        val player = player ?: return false
         val item = MediaItem.fromUri(link)
         stream.value = Stream.WAITING
         if (link.startsWith("rtsp", ignoreCase = true)) {

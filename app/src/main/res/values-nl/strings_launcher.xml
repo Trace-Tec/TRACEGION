@@ -462,6 +462,11 @@
     <string name="camera_password_second">Tweede wachtwoord, als sommige een ander hebben</string>
     <string name="cameras_reolinks_added">Toegevoegd: %1$s</string>
     <string name="cameras_reolinks_refused">Deze accepteerden het wachtwoord niet: %1$s</string>
+    <string name="cameras_manage">Camera\'s beheren</string>
+    <string name="cameras_more">Meer camera\'s</string>
+    <string name="camera_move">Camera bewegen</string>
+    <string name="camera_move_hint">Houd een pijl ingedrukt om de camera te bewegen. Druk op Terug als je klaar bent.</string>
+    <string name="camera_cannot_move">Deze camera kan niet bewegen.</string>
     <string name="cameras_vpn">De VPN staat aan en blokkeert misschien je thuisnetwerk. Sta het lokale netwerk toe in de VPN-instellingen of zet de VPN uit en probeer het opnieuw.</string>
     <string name="cameras_reolinks_none">Geen enkele Reolink-camera antwoordde. Controleer of ze aanstaan en op hetzelfde netwerk zitten als dit apparaat.</string>
     <string name="cameras_reolink">Reolink op adres</string>

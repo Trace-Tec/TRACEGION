@@ -58,7 +58,13 @@ internal class LowMemoryLoadControl(
         delegate.shouldStartPlayback(bufferedUs, speed, rebuffering, targetLiveOffsetUs)
 
     override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean =
-        if (hold(parameters.bufferedDurationUs)) false else delegate.shouldContinueLoading(parameters)
+        if (hold(parameters.bufferedDurationUs) || waitForRemote(com.nuvio.tv.core.performance.RemoteRest.restingNow, parameters.bufferedDurationUs)) false else delegate.shouldContinueLoading(parameters)
+
+    /**
+     * On a slow box ([com.nuvio.tv.core.performance.RemoteRest]) downloading further ahead waits while the remote is in
+     * use: reading a stream keeps a processor core busy, which the guide needs for its next frame. Never below [WAIT_US].
+     */
+    internal fun waitForRemote(resting: Boolean, bufferedUs: Long): Boolean = !resting && bufferedUs >= WAIT_US
 
     private fun reset() {
         lastCheckMs = -250L
@@ -92,6 +98,7 @@ internal class LowMemoryLoadControl(
 
     private companion object {
         const val HOLD_US = 12_000_000L
+        const val WAIT_US = 8_000_000L
         val MAX_MEMORY: Long = Runtime.getRuntime().maxMemory()
         val SMALL_MEMORY: Boolean = isSmallLiveTvHeap(MAX_MEMORY)
         @Volatile var notedAt = 0L

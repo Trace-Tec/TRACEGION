@@ -468,6 +468,11 @@
     <string name="camera_password_second">סיסמה שנייה, אם לחלקן יש אחרת</string>
     <string name="cameras_reolinks_added">נוספו: %1$s</string>
     <string name="cameras_reolinks_refused">אלה לא קיבלו את הסיסמה: %1$s</string>
+    <string name="cameras_manage">ניהול מצלמות</string>
+    <string name="cameras_more">מצלמות נוספות</string>
+    <string name="camera_move">הזזת המצלמה</string>
+    <string name="camera_move_hint">החזיקו חץ כדי להזיז את המצלמה. לחצו על חזרה בסיום.</string>
+    <string name="camera_cannot_move">אי אפשר להזיז את המצלמה הזאת.</string>
     <string name="cameras_vpn">ה-VPN פועל ואולי חוסם את הרשת הביתית. אפשרו את הרשת המקומית בהגדרות ה-VPN או כבו אותו, ונסו שוב.</string>
     <string name="cameras_reolinks_none">אף מצלמת Reolink לא ענתה. בדקו שהן פועלות ובאותה רשת כמו המכשיר הזה.</string>
     <string name="cameras_reolink">Reolink לפי כתובת</string>

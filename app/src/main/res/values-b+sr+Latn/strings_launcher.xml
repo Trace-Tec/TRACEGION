@@ -465,6 +465,11 @@
     <string name="camera_password_second">Druga lozinka, ako neke imaju drugačiju</string>
     <string name="cameras_reolinks_added">Dodato: %1$s</string>
     <string name="cameras_reolinks_refused">Ove nisu prihvatile lozinku: %1$s</string>
+    <string name="cameras_manage">Upravljanje kamerama</string>
+    <string name="cameras_more">Još kamera</string>
+    <string name="camera_move">Pomeri kameru</string>
+    <string name="camera_move_hint">Držite strelicu da pomerite kameru. Pritisnite Nazad kad završite.</string>
+    <string name="camera_cannot_move">Ova kamera ne može da se pomera.</string>
     <string name="cameras_vpn">VPN je uključen i možda blokira kućnu mrežu. Dozvolite lokalnu mrežu u podešavanjima VPN-a ili ga isključite, pa pokušajte ponovo.</string>
     <string name="cameras_reolinks_none">Nijedna Reolink kamera nije odgovorila. Proverite da li su uključene i na istoj mreži kao ovaj uređaj.</string>
     <string name="cameras_reolink">Reolink po adresi</string>

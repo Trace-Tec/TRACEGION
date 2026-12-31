@@ -462,6 +462,11 @@
     <string name="camera_password_second">இரண்டாவது கடவுச்சொல், சிலவற்றுக்கு வேறு இருந்தால்</string>
     <string name="cameras_reolinks_added">சேர்க்கப்பட்டவை: %1$s</string>
     <string name="cameras_reolinks_refused">இவை கடவுச்சொல்லை ஏற்கவில்லை: %1$s</string>
+    <string name="cameras_manage">கேமராக்களை நிர்வகி</string>
+    <string name="cameras_more">மேலும் கேமராக்கள்</string>
+    <string name="camera_move">கேமராவை நகர்த்து</string>
+    <string name="camera_move_hint">கேமராவை நகர்த்த அம்புக்குறியை அழுத்திப் பிடிக்கவும். முடிந்ததும் பின் பொத்தானை அழுத்தவும்.</string>
+    <string name="camera_cannot_move">இந்தக் கேமராவை நகர்த்த முடியாது.</string>
     <string name="cameras_vpn">VPN இயங்குகிறது, வீட்டு நெட்வொர்க்கைத் தடுக்கலாம். VPN அமைப்புகளில் உள்ளூர் நெட்வொர்க்கை அனுமதிக்கவும் அல்லது VPN-ஐ அணைத்து மீண்டும் முயலவும்.</string>
     <string name="cameras_reolinks_none">எந்த Reolink கேமராவும் பதிலளிக்கவில்லை. அவை இயங்குகின்றனவா, இந்தச் சாதனத்தின் அதே நெட்வொர்க்கில் உள்ளனவா எனப் பாருங்கள்.</string>
     <string name="cameras_reolink">முகவரி மூலம் Reolink</string>

@@ -474,6 +474,11 @@
     <string name="camera_password_second">كلمة مرور ثانية، إن كان لبعضها أخرى</string>
     <string name="cameras_reolinks_added">تمت الإضافة: %1$s</string>
     <string name="cameras_reolinks_refused">لم تقبل هذه كلمة المرور: %1$s</string>
+    <string name="cameras_manage">إدارة الكاميرات</string>
+    <string name="cameras_more">كاميرات أخرى</string>
+    <string name="camera_move">تحريك الكاميرا</string>
+    <string name="camera_move_hint">اضغط مطولًا على سهم لتحريك الكاميرا. اضغط رجوع عند الانتهاء.</string>
+    <string name="camera_cannot_move">لا يمكن تحريك هذه الكاميرا.</string>
     <string name="cameras_vpn">شبكة VPN مفعّلة وقد تحجب شبكتك المنزلية. اسمح بالشبكة المحلية في إعدادات VPN أو أوقفها، ثم حاول مجددًا.</string>
     <string name="cameras_reolinks_none">لم تستجب أي كاميرا Reolink. تأكد من أنها تعمل وعلى الشبكة نفسها مع هذا الجهاز.</string>
     <string name="cameras_reolink">Reolink حسب العنوان</string>

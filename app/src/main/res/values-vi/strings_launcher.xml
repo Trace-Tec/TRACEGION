@@ -459,6 +459,11 @@
     <string name="camera_password_second">Mật khẩu thứ hai, nếu một số dùng mật khẩu khác</string>
     <string name="cameras_reolinks_added">Đã thêm: %1$s</string>
     <string name="cameras_reolinks_refused">Các camera này không chấp nhận mật khẩu: %1$s</string>
+    <string name="cameras_manage">Quản lý camera</string>
+    <string name="cameras_more">Thêm camera</string>
+    <string name="camera_move">Xoay camera</string>
+    <string name="camera_move_hint">Giữ mũi tên để xoay camera. Nhấn Quay lại khi xong.</string>
+    <string name="camera_cannot_move">Không thể xoay camera này.</string>
     <string name="cameras_vpn">VPN đang bật và có thể chặn mạng gia đình. Hãy cho phép mạng cục bộ trong cài đặt VPN hoặc tắt VPN rồi thử lại.</string>
     <string name="cameras_reolinks_none">Không có camera Reolink nào trả lời. Hãy kiểm tra xem chúng đã bật và cùng mạng với thiết bị này chưa.</string>
     <string name="cameras_reolink">Reolink theo địa chỉ</string>

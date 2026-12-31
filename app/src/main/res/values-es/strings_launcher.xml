@@ -465,6 +465,11 @@
     <string name="camera_password_second">Segunda contraseña, si algunas usan otra</string>
     <string name="cameras_reolinks_added">Añadidas: %1$s</string>
     <string name="cameras_reolinks_refused">Estas no aceptaron la contraseña: %1$s</string>
+    <string name="cameras_manage">Gestionar cámaras</string>
+    <string name="cameras_more">Más cámaras</string>
+    <string name="camera_move">Mover cámara</string>
+    <string name="camera_move_hint">Mantén pulsada una flecha para mover la cámara. Pulsa Atrás al terminar.</string>
+    <string name="camera_cannot_move">Esta cámara no se puede mover.</string>
     <string name="cameras_vpn">La VPN está activa y puede bloquear tu red doméstica. Permite la red local en los ajustes de la VPN o desactívala, y vuelve a intentarlo.</string>
     <string name="cameras_reolinks_none">No respondió ninguna cámara Reolink. Comprueba que estén encendidas y en la misma red que este dispositivo.</string>
     <string name="cameras_reolink">Reolink por dirección</string>

@@ -468,6 +468,11 @@
     <string name="camera_password_second">Druhé heslo, ak niektoré majú iné</string>
     <string name="cameras_reolinks_added">Pridané: %1$s</string>
     <string name="cameras_reolinks_refused">Tieto heslo neprijali: %1$s</string>
+    <string name="cameras_manage">Spravovať kamery</string>
+    <string name="cameras_more">Ďalšie kamery</string>
+    <string name="camera_move">Otočiť kameru</string>
+    <string name="camera_move_hint">Kameru otočíte podržaním šípky. Keď skončíte, stlačte Späť.</string>
+    <string name="camera_cannot_move">Touto kamerou sa nedá otáčať.</string>
     <string name="cameras_vpn">VPN je zapnutá a možno blokuje domácu sieť. Povoľte miestnu sieť v nastaveniach VPN alebo ju vypnite a skúste to znova.</string>
     <string name="cameras_reolinks_none">Neodpovedala žiadna kamera Reolink. Skontrolujte, či sú zapnuté a v rovnakej sieti ako toto zariadenie.</string>
     <string name="cameras_reolink">Reolink podľa adresy</string>

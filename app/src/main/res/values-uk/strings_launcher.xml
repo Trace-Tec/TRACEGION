@@ -468,6 +468,11 @@
     <string name="camera_password_second">Другий пароль, якщо в деяких інший</string>
     <string name="cameras_reolinks_added">Додано: %1$s</string>
     <string name="cameras_reolinks_refused">Ці не прийняли пароль: %1$s</string>
+    <string name="cameras_manage">Керувати камерами</string>
+    <string name="cameras_more">Інші камери</string>
+    <string name="camera_move">Повернути камеру</string>
+    <string name="camera_move_hint">Утримуйте стрілку, щоб повернути камеру. Натисніть «Назад», коли закінчите.</string>
+    <string name="camera_cannot_move">Цю камеру не можна повернути.</string>
     <string name="cameras_vpn">VPN увімкнено, і він може блокувати домашню мережу. Дозвольте локальну мережу в налаштуваннях VPN або вимкніть його й спробуйте знову.</string>
     <string name="cameras_reolinks_none">Жодна камера Reolink не відповіла. Перевірте, чи вони ввімкнені й в одній мережі з цим пристроєм.</string>
     <string name="cameras_reolink">Reolink за адресою</string>

@@ -65,14 +65,36 @@ object CameraView {
     var fullScreen by mutableStateOf(false)
         private set
 
+    /** All of them at once ([CameraGrid]): what a camera watched full screen from there goes back to. */
+    var grid by mutableStateOf(false)
+        private set
+
+    /** The link of the camera watched last. */
+    var lastWatched: String? = null
+        private set
+
     fun open(camera: Camera, fullScreen: Boolean = true) {
         this.camera = camera
         this.fullScreen = fullScreen
+        lastWatched = camera.link
+        if (!fullScreen) grid = false
     }
 
-    fun toWindow() { fullScreen = false }
+    fun openGrid() { camera = null; grid = true }
+
+    /** The camera button: all of them at once. False with none saved yet. */
+    fun openAll(context: android.content.Context): Boolean {
+        Cameras.load(context)
+        if (Cameras.saved.value.isEmpty()) return false
+        openGrid()
+        return true
+    }
+
+    fun toWindow() { fullScreen = false; grid = false }
     fun toFullScreen() { fullScreen = true }
+    /** The camera; back to all of them when it was opened from there. */
     fun close() { camera = null }
+    fun closeAll() { camera = null; grid = false }
 }
 
 /** The player for [CameraView]'s camera, or null when none is watched. It lets go of the camera while the app isn't on screen. */
@@ -101,10 +123,26 @@ internal fun BoxScope.CameraPicture(player: CameraPlayer) {
     BoxWithConstraints(Modifier.matchParentSize().background(Color.Black), contentAlignment = Alignment.Center) { // theme-check: ok: black around the video
         val picture = Modifier.aspectRatio(shape, matchHeightConstraintsFirst = shape < maxWidth / maxHeight)
         val image = still
+        // While it connects, what it showed last: dimmed, under the words.
+        val before = remember(player) { CameraStills[player.link] }
+        if (image == null && before != null && state != CameraPlayer.State.LIVE) {
+            Image(before.asImageBitmap(), contentDescription = null, modifier = picture, alpha = 0.5f)
+        }
         if (image != null) Image(image.asImageBitmap(), contentDescription = null, modifier = picture)
         else key(player) {
+            var texture by remember { mutableStateOf<TextureView?>(null) }
+            LaunchedEffect(texture, state) {
+                val view = texture ?: return@LaunchedEffect
+                if (state != CameraPlayer.State.LIVE) return@LaunchedEffect
+                delay(STILL_AFTER_MS)
+                while (true) {
+                    if (view.isAvailable) runCatching { view.getBitmap(STILL_WIDTH, STILL_WIDTH * 9 / 16) }.getOrNull()?.let { CameraStills[player.link] = it }
+                    delay(STILL_EVERY_MS)
+                }
+            }
             AndroidView(
-                factory = { TextureView(it).also(player::show) },
+                // See-through until its first frame, so the last picture shows behind it.
+                factory = { TextureView(it).also { view -> view.isOpaque = false; player.show(view); texture = view } },
                 modifier = picture,
                 onRelease = { player.hide(it) }
             )
@@ -124,8 +162,18 @@ internal fun BoxScope.CameraPicture(player: CameraPlayer) {
     )
 }
 
+/** When a picture is kept to show next time, and how big. */
+private const val STILL_AFTER_MS = 1_500L
+private const val STILL_EVERY_MS = 60_000L
+private const val STILL_WIDTH = 480
+
 /** How long the name and buttons stay up. */
 private const val CONTROLS_MS = 5_000L
+
+private val MOVES = mapOf(
+    KeyEvent.KEYCODE_DPAD_UP to "up", KeyEvent.KEYCODE_DPAD_DOWN to "down",
+    KeyEvent.KEYCODE_DPAD_LEFT to "left", KeyEvent.KEYCODE_DPAD_RIGHT to "right"
+)
 
 /** The camera full screen, with its sound: Left and Right go to the next camera, OK brings up the buttons, Back closes it. */
 @Composable
@@ -136,6 +184,10 @@ internal fun CameraFullScreen(player: CameraPlayer) {
     var sound by remember { mutableStateOf(true) }
     var controls by remember { mutableStateOf(true) }
     var pressed by remember { mutableIntStateOf(0) }
+    // The arrows move the camera itself.
+    var moving by remember(player) { mutableStateOf(false) }
+    val fixed by player.fixed.collectAsState()
+    DisposableEffect(player) { onDispose { player.move(null) } }
     val picture = remember { FocusRequester() }
     val firstButton = remember { FocusRequester() }
     LaunchedEffect(player, sound) { player.hear(sound) }
@@ -155,7 +207,7 @@ internal fun CameraFullScreen(player: CameraPlayer) {
     }
     com.nuvio.tv.mobile.MobileFullscreenLandscape()
     Dialog(
-        onDismissRequest = { if (controls && com.nuvio.tv.mobile.keyHintsShown) controls = false else CameraView.close() },
+        onDismissRequest = { if (moving) { player.move(null); moving = false } else if (controls && com.nuvio.tv.mobile.keyHintsShown) controls = false else CameraView.close() },
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         LaunchedEffect(controls) { (if (controls) firstButton else picture).requestFocusAfterFrames() }
@@ -165,8 +217,13 @@ internal fun CameraFullScreen(player: CameraPlayer) {
                 .onPreviewKeyEvent { event ->
                     val key = event.nativeKeyEvent
                     val down = key.action == KeyEvent.ACTION_DOWN
-                    if (key.keyCode == KeyEvent.KEYCODE_HOME && !down) CameraView.close()
+                    if (key.keyCode == KeyEvent.KEYCODE_HOME && !down) CameraView.closeAll()
                     if (down) pressed++
+                    if (moving) {
+                        val way = MOVES[key.keyCode] ?: return@onPreviewKeyEvent false
+                        if (!down) player.move(null) else if (key.repeatCount == 0) player.move(way)
+                        return@onPreviewKeyEvent true
+                    }
                     if (controls) return@onPreviewKeyEvent false
                     val by = when (key.keyCode) {
                         KeyEvent.KEYCODE_DPAD_LEFT -> -1
@@ -184,6 +241,15 @@ internal fun CameraFullScreen(player: CameraPlayer) {
                 }
         ) {
             Box(Modifier.fillMaxSize().focusRequester(picture).clickable(remember { MutableInteractionSource() }, indication = null) { controls = if (com.nuvio.tv.mobile.keyHintsShown) true else !controls }.mobileSwipeAcross(::step)) { CameraPicture(player) }
+            if (moving) Text(
+                stringResource(if (fixed) R.string.camera_cannot_move else R.string.camera_move_hint),
+                style = MaterialTheme.typography.titleMedium,
+                color = NuvioTheme.colors.TextPrimary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, NuvioTheme.colors.VideoControlsScrim)))
+                    .padding(NuvioTheme.spacing.xl)
+            )
             AnimatedVisibility(controls, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
                 Column(
                     Modifier
@@ -205,6 +271,11 @@ internal fun CameraFullScreen(player: CameraPlayer) {
                         NuvioMenuRow(
                             stringResource(if (sound) R.string.camera_mute else R.string.camera_sound_on),
                             onClick = { sound = !sound },
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (player.movable && com.nuvio.tv.mobile.keyHintsShown) NuvioMenuRow(
+                            stringResource(R.string.camera_move),
+                            onClick = { controls = false; moving = true },
                             modifier = Modifier.weight(1f)
                         )
                         // A phone has no remote to change camera or leave with.

@@ -462,6 +462,11 @@
     <string name="camera_password_second">দ্বিতীয় পাসওয়ার্ড, কিছু ক্যামেরার আলাদা হলে</string>
     <string name="cameras_reolinks_added">যোগ হয়েছে: %1$s</string>
     <string name="cameras_reolinks_refused">এগুলো পাসওয়ার্ড নেয়নি: %1$s</string>
+    <string name="cameras_manage">ক্যামেরা পরিচালনা</string>
+    <string name="cameras_more">আরও ক্যামেরা</string>
+    <string name="camera_move">ক্যামেরা ঘোরান</string>
+    <string name="camera_move_hint">ক্যামেরা ঘোরাতে একটি তীর চেপে ধরুন। শেষ হলে ব্যাক চাপুন।</string>
+    <string name="camera_cannot_move">এই ক্যামেরা ঘোরানো যায় না।</string>
     <string name="cameras_vpn">VPN চালু আছে এবং আপনার হোম নেটওয়ার্ক আটকাতে পারে। VPN সেটিংসে লোকাল নেটওয়ার্কের অনুমতি দিন বা VPN বন্ধ করে আবার চেষ্টা করুন।</string>
     <string name="cameras_reolinks_none">কোনো Reolink ক্যামেরা সাড়া দেয়নি। সেগুলো চালু এবং এই ডিভাইসের একই নেটওয়ার্কে আছে কি না দেখুন।</string>
     <string name="cameras_reolink">ঠিকানা দিয়ে Reolink</string>

@@ -459,6 +459,11 @@
     <string name="camera_password_second">別のパスワードがある場合の 2 つ目</string>
     <string name="cameras_reolinks_added">追加しました: %1$s</string>
     <string name="cameras_reolinks_refused">パスワードが違います: %1$s</string>
+    <string name="cameras_manage">カメラを管理</string>
+    <string name="cameras_more">他のカメラ</string>
+    <string name="camera_move">カメラを動かす</string>
+    <string name="camera_move_hint">矢印を押し続けるとカメラが動きます。終わったら戻るを押してください。</string>
+    <string name="camera_cannot_move">このカメラは動かせません。</string>
     <string name="cameras_vpn">VPN がオンで、ホームネットワークをブロックしている可能性があります。VPN の設定でローカルネットワークを許可するか、VPN をオフにしてから、もう一度お試しください。</string>
     <string name="cameras_reolinks_none">Reolink カメラから応答がありません。電源が入っていて、このデバイスと同じネットワークにあるか確認してください。</string>
     <string name="cameras_reolink">アドレスで Reolink を追加</string>

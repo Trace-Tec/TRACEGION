@@ -654,6 +654,11 @@
     <string name="camera_password_second">Second password, if some use another</string>
     <string name="cameras_reolinks_added">Added: %1$s</string>
     <string name="cameras_reolinks_refused">These didn\'t accept the password: %1$s</string>
+    <string name="cameras_manage">Manage Cameras</string>
+    <string name="cameras_more">More Cameras</string>
+    <string name="camera_move">Move Camera</string>
+    <string name="camera_move_hint">Hold an arrow to move the camera. Press Back when you\'re done.</string>
+    <string name="camera_cannot_move">This camera can\'t be moved.</string>
     <string name="cameras_vpn">The VPN is on and may be blocking your home network. Turn on Allow LAN access in the VPN settings, or turn the VPN off, then try again.</string>
     <string name="cameras_reolinks_none">No Reolink cameras answered. Check that they\'re on and on the same network as this device.</string>
     <string name="cameras_reolink">Reolink by Address</string>

@@ -133,7 +133,7 @@ fun HomeSettingsDrawer(
                         firstFocus = first,
                         move = move,
                         onOpenApps = { cameFrom = HomeQuickTile.APPS; mode = DrawerMode.APPS },
-                        onOpenCameras = { cameFrom = HomeQuickTile.CAMERAS; mode = DrawerMode.CAMERAS },
+                        onOpenCameras = { if (com.nuvio.tv.cameras.CameraView.openAll(context)) onDismiss() else { cameFrom = HomeQuickTile.CAMERAS; mode = DrawerMode.CAMERAS } },
                         onOpenNuvioSettings = onOpenNuvioSettings,
                         onOpenLibrary = onOpenLibrary,
                         onOpenWatchParty = { cameFrom = HomeQuickTile.WATCH_PARTY; mode = DrawerMode.PARTY },

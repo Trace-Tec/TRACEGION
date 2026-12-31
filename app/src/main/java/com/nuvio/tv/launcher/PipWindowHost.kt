@@ -130,10 +130,11 @@ fun BoxScope.PipWindowHost() {
         }
     }
     // One window: the one opened last has it.
-    LaunchedEffect(live != null, videoId, film) { if (live != null || videoId != null || film != null) CameraView.close() }
+    LaunchedEffect(live != null, videoId, film) { if (live != null || videoId != null || film != null) CameraView.closeAll() }
     LaunchedEffect(live != null) { if (live != null) PhoneFilmWindow.session?.close() }
-    LaunchedEffect(camera != null) { if (camera != null) closeOther() }
+    LaunchedEffect(camera != null || CameraView.grid) { if (camera != null || CameraView.grid) closeOther() }
     if (camera != null && CameraView.fullScreen) { CameraFullScreen(camera); return }
+    if (camera == null && CameraView.grid) { com.nuvio.tv.cameras.CameraGrid(); return }
     if (live == null && videoId == null && camera == null && film == null) return
 
     // Before anything is drawn, so the window starts at its place instead of sliding there.

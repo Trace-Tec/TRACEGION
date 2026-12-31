@@ -1565,7 +1565,7 @@ open class MainActivity : ComponentActivity() {
                                     currentRoute != Screen.SportsMultiview.route &&
                                     autoNextOverlay == null &&
                                     !isTrailerPlaying &&
-                                    liveTvPlaying == null && mediaWatching == 0 && !com.nuvio.tv.launcher.PipWindow.showing && com.nuvio.tv.cameras.CameraView.camera == null,
+                                    liveTvPlaying == null && mediaWatching == 0 && !com.nuvio.tv.launcher.PipWindow.showing && com.nuvio.tv.cameras.CameraView.camera == null && !com.nuvio.tv.cameras.CameraView.grid,
                                 musicActive = musicActive,
                                 onShown = { trailerPlayerPool.stop() }
                             )

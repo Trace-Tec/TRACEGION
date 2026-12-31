@@ -459,6 +459,11 @@
     <string name="camera_password_second">Sandi kedua, jika sebagian memakai yang lain</string>
     <string name="cameras_reolinks_added">Ditambahkan: %1$s</string>
     <string name="cameras_reolinks_refused">Ini tidak menerima sandinya: %1$s</string>
+    <string name="cameras_manage">Kelola Kamera</string>
+    <string name="cameras_more">Kamera Lainnya</string>
+    <string name="camera_move">Gerakkan Kamera</string>
+    <string name="camera_move_hint">Tahan tombol panah untuk menggerakkan kamera. Tekan Kembali jika selesai.</string>
+    <string name="camera_cannot_move">Kamera ini tidak bisa digerakkan.</string>
     <string name="cameras_vpn">VPN aktif dan mungkin memblokir jaringan rumah Anda. Izinkan jaringan lokal di setelan VPN atau matikan VPN, lalu coba lagi.</string>
     <string name="cameras_reolinks_none">Tidak ada kamera Reolink yang menjawab. Pastikan kamera menyala dan di jaringan yang sama dengan perangkat ini.</string>
     <string name="cameras_reolink">Reolink dengan Alamat</string>

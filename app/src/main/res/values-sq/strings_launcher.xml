@@ -462,6 +462,11 @@
     <string name="camera_password_second">Fjalëkalimi i dytë, nëse disa kanë tjetër</string>
     <string name="cameras_reolinks_added">U shtuan: %1$s</string>
     <string name="cameras_reolinks_refused">Këto nuk e pranuan fjalëkalimin: %1$s</string>
+    <string name="cameras_manage">Menaxho kamerat</string>
+    <string name="cameras_more">Më shumë kamera</string>
+    <string name="camera_move">Lëviz kamerën</string>
+    <string name="camera_move_hint">Mbaj shtypur një shigjetë për të lëvizur kamerën. Shtyp Prapa kur të mbarosh.</string>
+    <string name="camera_cannot_move">Kjo kamerë nuk mund të lëvizet.</string>
     <string name="cameras_vpn">VPN-ja është ndezur dhe mund të bllokojë rrjetin e shtëpisë. Lejo rrjetin lokal te cilësimet e VPN-së ose fike, pastaj provo përsëri.</string>
     <string name="cameras_reolinks_none">Asnjë kamera Reolink nuk u përgjigj. Kontrollo që të jenë ndezur dhe në të njëjtin rrjet me këtë pajisje.</string>
     <string name="cameras_reolink">Reolink sipas adresës</string>

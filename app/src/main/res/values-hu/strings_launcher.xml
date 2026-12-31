@@ -462,6 +462,11 @@
     <string name="camera_password_second">Második jelszó, ha némelyiké más</string>
     <string name="cameras_reolinks_added">Hozzáadva: %1$s</string>
     <string name="cameras_reolinks_refused">Ezek nem fogadták el a jelszót: %1$s</string>
+    <string name="cameras_manage">Kamerák kezelése</string>
+    <string name="cameras_more">További kamerák</string>
+    <string name="camera_move">Kamera mozgatása</string>
+    <string name="camera_move_hint">Tarts lenyomva egy nyilat a kamera mozgatásához. Ha kész, nyomd meg a Vissza gombot.</string>
+    <string name="camera_cannot_move">Ez a kamera nem mozgatható.</string>
     <string name="cameras_vpn">A VPN be van kapcsolva, és lehet, hogy blokkolja az otthoni hálózatot. Engedélyezd a helyi hálózatot a VPN beállításaiban, vagy kapcsold ki, majd próbáld újra.</string>
     <string name="cameras_reolinks_none">Egy Reolink kamera sem válaszolt. Ellenőrizd, hogy be vannak-e kapcsolva, és ugyanazon a hálózaton vannak-e, mint ez az eszköz.</string>
     <string name="cameras_reolink">Reolink cím alapján</string>

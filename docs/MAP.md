@@ -52,7 +52,7 @@ shared helpers: `docs/HELPERS.md`.
 - `LocaleCache.kt`: LocaleCache
 - `MainSidebarLegacy.kt`: LegacySidebarScaffold(), MENU_FADE_MS, classicSidebarOffset(), classicSidebarRoom()
 - `MainSidebarModern.kt`: ModernSidebarScaffold()
-- `MainSidebarParts.kt`: SidebarFocusRecoveryEffect(), RADIO_MENU_ROUTE, navigateToDrawerRoute(), DISCOVER_PAGES, isBlockedContentKey(), DrawerItemIcon()
+- `MainSidebarParts.kt`: SidebarFocusRecoveryEffect(), menuEntryRoute(), menuEntryReachable(), RADIO_MENU_ROUTE, navigateToDrawerRoute(), DISCOVER_PAGES, isBlockedContentKey(), DrawerItemIcon()
 - `MenuPageChange.kt`: MenuPageChange, rememberMenuPageChange(), MenuPageCover()
 - `ModernSidebarOpenScroll.kt`: ModernSidebarOpenScroll()
 - `NuTubeLabel.kt`: NUTUBE_LABEL, sidebarLabelText(), sidebarLabelInline()
@@ -77,6 +77,7 @@ shared helpers: `docs/HELPERS.md`.
 - `CamerasPanel.kt`: CamerasPanel(), addReolink()
 - `HomeAssistantCameras.kt`: HomeAssistantCameras
 - `OnvifCameras.kt`: OnvifCameras
+- `ReolinkFinder.kt`: ReolinkFinder, words(), addReolinks(), cannotReach()
 - `ReolinkPlayer.kt`: ReolinkHelper, ReolinkPlayer
 
 ## tv/core/apps
@@ -1244,6 +1245,7 @@ shared helpers: `docs/HELPERS.md`.
 
 - `CameraPhoneServerTest.kt`: CameraPhoneServerTest
 - `CamerasTest.kt`: CamerasTest
+- `ReolinkFinderTest.kt`: ReolinkFinderTest
 
 ## app/src/test/java/com/nuvio/tv/core/apps
 
@@ -2062,7 +2064,7 @@ shared helpers: `docs/HELPERS.md`.
 
 ## tv/cameras
 
-- `ReolinkFinder.kt`: ReolinkFinder, words(), addReolinks(), cannotReach()
+- `CameraGrid.kt`: GRID_CAMERAS, gridColumns(), gridTileWidth(), CameraStills, CameraGrid()
 
 ## tv/core/auth
 

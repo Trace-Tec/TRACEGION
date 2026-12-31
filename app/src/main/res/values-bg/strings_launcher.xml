@@ -462,6 +462,11 @@
     <string name="camera_password_second">Втора парола, ако някои са с друга</string>
     <string name="cameras_reolinks_added">Добавени: %1$s</string>
     <string name="cameras_reolinks_refused">Тези не приеха паролата: %1$s</string>
+    <string name="cameras_manage">Управление на камерите</string>
+    <string name="cameras_more">Още камери</string>
+    <string name="camera_move">Движение на камерата</string>
+    <string name="camera_move_hint">Задръжте стрелка, за да движите камерата. Натиснете Назад, когато сте готови.</string>
+    <string name="camera_cannot_move">Тази камера не може да се движи.</string>
     <string name="cameras_vpn">VPN е включен и може да блокира домашната мрежа. Разрешете локалната мрежа в настройките на VPN или го изключете и опитайте пак.</string>
     <string name="cameras_reolinks_none">Нито една камера Reolink не отговори. Проверете дали са включени и в същата мрежа като това устройство.</string>
     <string name="cameras_reolink">Reolink по адрес</string>

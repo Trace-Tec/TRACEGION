@@ -459,6 +459,11 @@
     <string name="camera_password_second">第二組密碼（如果有些攝影機不同）</string>
     <string name="cameras_reolinks_added">已新增：%1$s</string>
     <string name="cameras_reolinks_refused">以下攝影機不接受此密碼：%1$s</string>
+    <string name="cameras_manage">管理攝影機</string>
+    <string name="cameras_more">更多攝影機</string>
+    <string name="camera_move">轉動攝影機</string>
+    <string name="camera_move_hint">按住方向鍵轉動攝影機。完成後按返回鍵。</string>
+    <string name="camera_cannot_move">此攝影機無法轉動。</string>
     <string name="cameras_vpn">VPN 已開啟，可能會阻擋家用網路。請在 VPN 設定中允許區域網路，或關閉 VPN，然後再試一次。</string>
     <string name="cameras_reolinks_none">沒有 Reolink 攝影機回應。請確認它們已開啟，並與此裝置在同一網路。</string>
     <string name="cameras_reolink">依位址新增 Reolink</string>

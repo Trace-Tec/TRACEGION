@@ -26,6 +26,7 @@ fun BoxScope.LauncherHomeOverlays(
     onOpenLibrary: () -> Unit = {},
     onOpenWatchParty: (com.nuvio.tv.core.party.ActiveParty) -> Unit = {},
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     var showSettingsDrawer by rememberSaveable { mutableStateOf(false) }
     var showNotificationsDrawer by rememberSaveable { mutableStateOf(false) }
     var settingsDrawerInApps by remember { mutableStateOf(false) }
@@ -54,7 +55,10 @@ fun BoxScope.LauncherHomeOverlays(
         HomeTopBarHeader(
             onNotificationsClick = { showNotificationsDrawer = true },
             onSettingsClick = { settingsDrawerInApps = false; settingsDrawerInCameras = false; showSettingsDrawer = true },
-            onCamerasClick = { settingsDrawerInApps = false; settingsDrawerInCameras = true; showSettingsDrawer = true },
+            onCamerasClick = {
+                // All the cameras at once; with none saved yet, the ways to add one.
+                if (!com.nuvio.tv.cameras.CameraView.openAll(context)) { settingsDrawerInApps = false; settingsDrawerInCameras = true; showSettingsDrawer = true }
+            },
             modifier = Modifier.align(Alignment.TopEnd)
         )
     }

@@ -465,6 +465,11 @@
     <string name="camera_password_second">A doua parolă, dacă unele au alta</string>
     <string name="cameras_reolinks_added">Adăugate: %1$s</string>
     <string name="cameras_reolinks_refused">Acestea nu au acceptat parola: %1$s</string>
+    <string name="cameras_manage">Gestionează camerele</string>
+    <string name="cameras_more">Mai multe camere</string>
+    <string name="camera_move">Mișcă camera</string>
+    <string name="camera_move_hint">Ține apăsată o săgeată pentru a mișca camera. Apasă Înapoi când ai terminat.</string>
+    <string name="camera_cannot_move">Această cameră nu poate fi mișcată.</string>
     <string name="cameras_vpn">VPN-ul este pornit și poate bloca rețeaua de acasă. Permite rețeaua locală în setările VPN sau oprește-l, apoi încearcă din nou.</string>
     <string name="cameras_reolinks_none">Nicio cameră Reolink nu a răspuns. Verifică dacă sunt pornite și în aceeași rețea cu acest dispozitiv.</string>
     <string name="cameras_reolink">Reolink după adresă</string>

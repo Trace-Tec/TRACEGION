@@ -468,6 +468,11 @@
     <string name="camera_password_second">Drugie hasło, jeśli niektóre mają inne</string>
     <string name="cameras_reolinks_added">Dodano: %1$s</string>
     <string name="cameras_reolinks_refused">Te nie przyjęły hasła: %1$s</string>
+    <string name="cameras_manage">Zarządzaj kamerami</string>
+    <string name="cameras_more">Więcej kamer</string>
+    <string name="camera_move">Obróć kamerę</string>
+    <string name="camera_move_hint">Przytrzymaj strzałkę, aby obrócić kamerę. Naciśnij Wstecz, gdy skończysz.</string>
+    <string name="camera_cannot_move">Tej kamery nie można obracać.</string>
     <string name="cameras_vpn">VPN jest włączony i może blokować sieć domową. Zezwól na sieć lokalną w ustawieniach VPN lub go wyłącz i spróbuj ponownie.</string>
     <string name="cameras_reolinks_none">Żadna kamera Reolink nie odpowiedziała. Sprawdź, czy są włączone i w tej samej sieci co to urządzenie.</string>
     <string name="cameras_reolink">Reolink według adresu</string>

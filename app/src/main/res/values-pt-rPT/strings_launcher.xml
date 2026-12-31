@@ -465,6 +465,11 @@
     <string name="camera_password_second">Segunda palavra-passe, se algumas usam outra</string>
     <string name="cameras_reolinks_added">Adicionadas: %1$s</string>
     <string name="cameras_reolinks_refused">Estas não aceitaram a palavra-passe: %1$s</string>
+    <string name="cameras_manage">Gerir câmaras</string>
+    <string name="cameras_more">Mais câmaras</string>
+    <string name="camera_move">Mover câmara</string>
+    <string name="camera_move_hint">Mantenha uma seta premida para mover a câmara. Prima Voltar quando terminar.</string>
+    <string name="camera_cannot_move">Esta câmara não pode ser movida.</string>
     <string name="cameras_vpn">A VPN está ligada e pode estar a bloquear a rede doméstica. Permita a rede local nas definições da VPN ou desligue-a e tente novamente.</string>
     <string name="cameras_reolinks_none">Nenhuma câmara Reolink respondeu. Verifique se estão ligadas e na mesma rede que este dispositivo.</string>
     <string name="cameras_reolink">Reolink por endereço</string>

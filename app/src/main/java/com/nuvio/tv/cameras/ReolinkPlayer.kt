@@ -16,6 +16,9 @@ import android.view.Surface
 import android.view.TextureView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -27,6 +30,7 @@ import java.io.DataInputStream
 import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
+import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 
 /**
@@ -54,6 +58,9 @@ internal class ReolinkHelper(context: Context, login: ReolinkLogin, high: Boolea
         return if (size == 0L) null else ByteArray(size.toInt()).also(frames::readFully)
     }
 
+    /** Turns the camera [way] (up, down, left, right) or stops it ("stop"). */
+    fun move(way: String) { runCatching { program.outputStream.run { write("$way\n".toByteArray()); flush() } } }
+
     /** Closing its input tells it to stop: it then frees its place on the camera. */
     override fun close() {
         runCatching { program.outputStream.close() }
@@ -70,6 +77,8 @@ internal class ReolinkHelper(context: Context, login: ReolinkLogin, high: Boolea
         const val FRAME = 2
         const val SOUND = 3
         const val OVER = 5
+        /** The camera can't be moved. */
+        const val FIXED = 6
         private const val MOST_BYTES = 16L shl 20
     }
 }
@@ -80,7 +89,7 @@ internal class ReolinkHelper(context: Context, login: ReolinkLogin, high: Boolea
  */
 internal class ReolinkPlayer(private val context: Context, private val software: Boolean) {
     /** Why playing ended. */
-    enum class End { STOPPED, WRONG_LOGIN, FULL, NO_ANSWER }
+    enum class End { STOPPED, WRONG_LOGIN, FULL, NO_ANSWER, OTHER_DECODER }
 
     @Volatile var hears = false
 
@@ -92,8 +101,22 @@ internal class ReolinkPlayer(private val context: Context, private val software:
     private var decoder: MediaCodec? = null
     private var nowhere: Surface? = null
     @Volatile private var renew = false
-    private var lowDelay = true
+    private var lowDelay = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_LOW_DELAY, true)
     private var lowOnly = false
+
+    private val _fixed = MutableStateFlow(false)
+    /** The camera has said it can't be moved. */
+    val fixed: StateFlow<Boolean> = _fixed.asStateFlow()
+    @Volatile private var helper: ReolinkHelper? = null
+    private var turning = false
+
+    /** Turns the camera [way] until it's called with null. */
+    fun move(way: String?) {
+        if (way == null && !turning) return
+        turning = way != null
+        val to = helper ?: return
+        steering.execute { to.move(way ?: "stop") }
+    }
 
     fun show(view: TextureView) {
         this.view = view
@@ -132,6 +155,7 @@ internal class ReolinkPlayer(private val context: Context, private val software:
     suspend fun play(login: ReolinkLogin, high: Boolean, onShape: (Float) -> Unit, onLive: () -> Unit): End = turn.withLock {
         withContext(Dispatchers.IO) {
             val connection = try { ReolinkHelper(context, login, high && !lowOnly) } catch (_: IOException) { return@withContext End.NO_ANSWER }
+            helper = connection
             val picture = Picture(onLive)
             var sound: Sound? = null
             val facts = LongArray(7)
@@ -140,6 +164,7 @@ internal class ReolinkPlayer(private val context: Context, private val software:
                     val data = connection.next(facts)
                     val kind = facts[0].toInt()
                     if (kind == ReolinkHelper.OVER) return@withContext if (picture.shown) End.STOPPED else end(data)
+                    if (kind == ReolinkHelper.FIXED) { _fixed.value = true; continue }
                     if (data == null) { picture.check(); continue }
                     if (kind == ReolinkHelper.SOUND) {
                         if (!hears) { sound?.release(); sound = null; continue }
@@ -156,10 +181,16 @@ internal class ReolinkPlayer(private val context: Context, private val software:
                 if (picture.shown) End.STOPPED else End.NO_ANSWER
             } catch (e: RuntimeException) {
                 Log.w("Cameras", "a Reolink picture stopped: $e")
-                // The decoder gave up: its usual mode next, then the small picture.
-                if (lowDelay) lowDelay = false else if (!picture.shown) lowOnly = true
-                if (picture.shown) End.STOPPED else End.NO_ANSWER
+                if (picture.worked) return@withContext End.STOPPED
+                // The decoder never gave a picture: its usual mode next (kept for next time, so the seconds it takes to
+                // find out are lost only once), then the small picture.
+                if (lowDelay && !software) {
+                    lowDelay = false
+                    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_LOW_DELAY, false).apply()
+                } else lowOnly = true
+                End.OTHER_DECODER
             } finally {
+                if (helper === connection) helper = null
                 connection.close()
                 picture.release()
                 sound?.release()
@@ -169,6 +200,9 @@ internal class ReolinkPlayer(private val context: Context, private val software:
 
     private inner class Picture(private val onLive: () -> Unit) {
         @Volatile var shown = false
+        /** The decoder now in use has given a picture. */
+        @Volatile var worked = false
+        private var kind = Triple(0L, 0L, 0L)
         @Volatile private var done = false
         @Volatile private var lastFrame = 0L
         @Volatile private var problem: RuntimeException? = null
@@ -179,7 +213,10 @@ internal class ReolinkPlayer(private val context: Context, private val software:
 
         fun add(data: ByteArray, facts: LongArray, key: Boolean) {
             check()
-            if (key && renew) release()
+            // The small picture comes first, then the camera's best (cam.go): another size needs a decoder of its own.
+            val now = Triple(facts[2], facts[3], facts[4])
+            if (key && (renew || codec != null && kind != now)) release()
+            if (key) kind = now
             val playing = codec ?: if (key) start(data, facts) else return
             val since = SystemClock.elapsedRealtime()
             var slot: Int
@@ -229,6 +266,7 @@ internal class ReolinkPlayer(private val context: Context, private val software:
                 throw IllegalStateException(e)
             }
             codec = made
+            worked = false
             done = false
             output = thread(name = "camera-picture") { show(made) }
             return made
@@ -242,6 +280,7 @@ internal class ReolinkPlayer(private val context: Context, private val software:
                     val slot = playing.dequeueOutputBuffer(info, 20_000)
                     if (slot < 0) continue
                     lastFrame = SystemClock.elapsedRealtime()
+                    worked = true
                     val visible = synchronized(lock) { screen != null }
                     playing.releaseOutputBuffer(slot, visible)
                     if (visible && !shown) { shown = true; onLive() }
@@ -268,7 +307,7 @@ internal class ReolinkPlayer(private val context: Context, private val software:
     /** The decoder to ask for by name, or null for Android's own choice. */
     private fun decoderFor(mime: String, width: Int, height: Int): String? {
         if (!software && (!lowDelay || Build.VERSION.SDK_INT < Build.VERSION_CODES.R)) return null
-        return MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.firstOrNull { codec ->
+        return decoders.firstOrNull { codec ->
             if (codec.isEncoder || codec.supportedTypes.none { it.equals(mime, ignoreCase = true) }) return@firstOrNull false
             val can = codec.getCapabilitiesForType(mime)
             if (can.videoCapabilities?.isSizeSupported(width, height) != true) return@firstOrNull false
@@ -340,6 +379,12 @@ internal class ReolinkPlayer(private val context: Context, private val software:
 
     companion object {
         private const val STUCK_MS = 2_000L
+        private const val PREFS = "camera_decoder"
+        private const val KEY_LOW_DELAY = "low_delay"
+        /** Listing them takes a moment, so it is done once. */
+        private val decoders by lazy { MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos }
+        /** Moves are sent from here, in their order: writing to the helper must not hold up the screen. */
+        private val steering by lazy { Executors.newSingleThreadExecutor() }
         private const val CHECK_MS = 12_000L
         private val RATES = intArrayOf(96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000)
 

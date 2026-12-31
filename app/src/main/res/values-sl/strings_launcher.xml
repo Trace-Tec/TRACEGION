@@ -468,6 +468,11 @@
     <string name="camera_password_second">Drugo geslo, če imajo nekatere drugačno</string>
     <string name="cameras_reolinks_added">Dodano: %1$s</string>
     <string name="cameras_reolinks_refused">Te niso sprejele gesla: %1$s</string>
+    <string name="cameras_manage">Upravljanje kamer</string>
+    <string name="cameras_more">Več kamer</string>
+    <string name="camera_move">Premakni kamero</string>
+    <string name="camera_move_hint">Držite puščico, da premaknete kamero. Ko končate, pritisnite Nazaj.</string>
+    <string name="camera_cannot_move">Te kamere ni mogoče premikati.</string>
     <string name="cameras_vpn">VPN je vklopljen in morda blokira domače omrežje. Dovolite lokalno omrežje v nastavitvah VPN ali ga izklopite in poskusite znova.</string>
     <string name="cameras_reolinks_none">Nobena kamera Reolink ni odgovorila. Preverite, ali so vklopljene in v istem omrežju kot ta naprava.</string>
     <string name="cameras_reolink">Reolink po naslovu</string>
