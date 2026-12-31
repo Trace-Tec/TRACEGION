@@ -457,6 +457,11 @@
     <string name="cameras_add">Kamera hozzáadása</string>
     <string name="cameras_find">Keresés a hálózaton</string>
     <string name="cameras_find_sub">A legtöbb márka: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolink">Reolink cím alapján</string>
+    <string name="cameras_reolink_sub">Olyan Reolinkhez, amelyet a keresés nem talál, például E1</string>
+    <string name="camera_ip_wrong">Add meg a kamera címét az otthoni hálózaton, például 192.168.1.20.</string>
+    <string name="camera_phone_ip_label">IP-cím</string>
+    <string name="camera_full">Túl sok eszköz nézi ezt a kamerát. Zárd be az egyiken, majd próbáld újra.</string>
     <string name="cameras_home_assistant">Home Assistantból</string>
     <string name="cameras_home_assistant_sub">Bármely ott már megjelenő kamera</string>
     <string name="cameras_phone">Telefon használata</string>

@@ -9,6 +9,7 @@ One plain line per change, added in the commit that makes it. This is the source
 - A Tracegion colour theme, near-black with the logo's cyan and violet, is the default.
 - Home starts in the Classic layout without the big picture, so your apps are at the top.
 - Home's top bar has a Cameras button.
+- Cameras: Reolink cameras without RTSP, such as the E1, play directly, with no hub (Cameras › Reolink by Address, or from your phone). Saved camera logins are locked with a key only this device has.
 - Liquid Glass is the default theme: clear panels with coloured edges, blue light in the page, and a highlight that breathes.
 - Long titles under posters and long app names take a second line.
 - Rows no longer say which add-on they come from (Settings › Layout brings it back).

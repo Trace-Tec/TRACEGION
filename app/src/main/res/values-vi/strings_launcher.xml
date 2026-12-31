@@ -454,6 +454,11 @@
     <string name="cameras_add">Thêm camera</string>
     <string name="cameras_find">Tìm trên mạng của bạn</string>
     <string name="cameras_find_sub">Hầu hết các hãng: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolink">Reolink theo địa chỉ</string>
+    <string name="cameras_reolink_sub">Dành cho Reolink mà tìm kiếm không thấy, như E1</string>
+    <string name="camera_ip_wrong">Nhập địa chỉ của camera trong mạng gia đình, ví dụ 192.168.1.20.</string>
+    <string name="camera_phone_ip_label">Địa chỉ IP</string>
+    <string name="camera_full">Quá nhiều thiết bị đang xem camera này. Hãy đóng trên một thiết bị rồi thử lại.</string>
     <string name="cameras_home_assistant">Từ Home Assistant</string>
     <string name="cameras_home_assistant_sub">Bất kỳ camera nào đã hiện ở đó</string>
     <string name="cameras_phone">Dùng điện thoại</string>

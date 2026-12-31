@@ -457,6 +457,11 @@
     <string name="cameras_add">ক্যামেরা যোগ করুন</string>
     <string name="cameras_find">আপনার নেটওয়ার্কে খুঁজুন</string>
     <string name="cameras_find_sub">বেশিরভাগ ব্র্যান্ড: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolink">ঠিকানা দিয়ে Reolink</string>
+    <string name="cameras_reolink_sub">অনুসন্ধানে পাওয়া যায় না এমন Reolink-এর জন্য, যেমন E1</string>
+    <string name="camera_ip_wrong">আপনার বাড়ির নেটওয়ার্কে ক্যামেরার ঠিকানা লিখুন, যেমন 192.168.1.20।</string>
+    <string name="camera_phone_ip_label">IP ঠিকানা</string>
+    <string name="camera_full">অনেকগুলি ডিভাইস এই ক্যামেরা দেখছে। একটিতে বন্ধ করে আবার চেষ্টা করুন।</string>
     <string name="cameras_home_assistant">Home Assistant থেকে</string>
     <string name="cameras_home_assistant_sub">সেখানে আগে থেকে দেখানো যেকোনো ক্যামেরা</string>
     <string name="cameras_phone">ফোন ব্যবহার করুন</string>

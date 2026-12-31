@@ -463,6 +463,11 @@
     <string name="cameras_add">Pridėti kamerą</string>
     <string name="cameras_find">Ieškoti tinkle</string>
     <string name="cameras_find_sub">Dauguma markių: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolink">Reolink pagal adresą</string>
+    <string name="cameras_reolink_sub">Reolink kamerai, kurios paieška neranda, pvz., E1</string>
+    <string name="camera_ip_wrong">Įveskite kameros adresą namų tinkle, pvz., 192.168.1.20.</string>
+    <string name="camera_phone_ip_label">IP adresas</string>
+    <string name="camera_full">Šią kamerą žiūri per daug įrenginių. Uždarykite ją viename iš jų ir bandykite dar kartą.</string>
     <string name="cameras_home_assistant">Iš „Home Assistant“</string>
     <string name="cameras_home_assistant_sub">Bet kuri ten jau rodoma kamera</string>
     <string name="cameras_phone">Naudoti telefoną</string>

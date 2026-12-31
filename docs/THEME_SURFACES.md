@@ -310,11 +310,11 @@ The body of a dialog, menu, drawer or side panel (`skinPanel`, and the Live TV p
 
 ## Menu rows
 
-`NuvioMenuRow`. 204 in 54 files.
+`NuvioMenuRow`. 205 in 54 files.
 
 - `cameras/`
   - `CameraView.kt` ×4
-  - `CamerasPanel.kt` ×17
+  - `CamerasPanel.kt` ×18
 - `launcher/`
   - `SidebarPageMenu.kt` ×2
 - `livetv/calendar/`

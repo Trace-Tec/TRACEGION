@@ -463,6 +463,11 @@
     <string name="cameras_add">Dodaj kamero</string>
     <string name="cameras_find">Poišči v omrežju</string>
     <string name="cameras_find_sub">Večina znamk: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolink">Reolink po naslovu</string>
+    <string name="cameras_reolink_sub">Za Reolink, ki ga iskanje ne najde, na primer E1</string>
+    <string name="camera_ip_wrong">Vnesite naslov kamere v domačem omrežju, na primer 192.168.1.20.</string>
+    <string name="camera_phone_ip_label">Naslov IP</string>
+    <string name="camera_full">To kamero gleda preveč naprav. Zaprite jo na eni od njih in poskusite znova.</string>
     <string name="cameras_home_assistant">Iz Home Assistant</string>
     <string name="cameras_home_assistant_sub">Katera koli kamera, ki jo že prikazuje</string>
     <string name="cameras_phone">Uporabi telefon</string>

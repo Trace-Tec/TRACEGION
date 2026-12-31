@@ -1,6 +1,12 @@
 package com.nuvio.tv.cameras
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.nuvio.tv.livetv.sync.DeviceSecret
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -10,6 +16,59 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class)
 class CamerasTest {
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val saved get() = context.getSharedPreferences("launcher_cameras", Context.MODE_PRIVATE)
+    private val realSecret = Cameras.secret
+
+    /** Android's key store isn't there in a unit test. */
+    private object Backwards : DeviceSecret {
+        override fun lock(text: String) = text.reversed()
+        override fun unlock(locked: String) = locked.reversed()
+    }
+
+    @After fun putBack() { Cameras.secret = realSecret }
+
+    @Test
+    fun keepsAReolinksLoginInItsLink() {
+        val camera = reolinkFrom(" Porch ", " 192.168.1.20 ", "admin", "p@s:s/ w%")
+        assertEquals("Porch", camera?.name)
+        assertEquals(listOf("192.168.1.20", "admin", "p@s:s/ w%"), camera?.reolink?.run { listOf(host, user, password) })
+        assertNull(Camera("Door", "rtsp://a:b@10.0.0.5/live").reolink)
+    }
+
+    @Test
+    fun sendsAReolinksLoginOnlyIntoTheHomeNetwork() {
+        for (address in listOf("8.8.8.8", "172.32.0.1", "192.168.1", "192.168.1.256", "192.168.1.020", "camera.example.com", "10.0.0.5:80", "")) {
+            assertNull(address, reolinkFrom("", address, "admin", "x"))
+        }
+    }
+
+    @Test
+    fun locksWhatVersionsBeforeSavedOpen() {
+        Cameras.secret = Backwards
+        saved.edit().clear().putString("cameras", """[{"name":"Door","link":"rtsp://a:secret@10.0.0.5/live"}]""").putString("ha_token", "token").putString("ha_address", "http://ha").apply()
+        Cameras.load(context)
+        assertEquals(listOf(Camera("Door", "rtsp://a:secret@10.0.0.5/live")), Cameras.saved.value)
+        assertEquals("token", Cameras.homeAssistant(context)?.token)
+        assertFalse(saved.contains("cameras") || saved.contains("ha_token") || saved.all.values.any { "secret" in it.toString() })
+    }
+
+    @Test
+    fun givesAReolinkAddedAgainItsNewLogin() {
+        Cameras.secret = Backwards
+        saved.edit().clear().apply()
+        Cameras.load(context)
+        for (password in listOf("old", "new")) Cameras.add(context, listOfNotNull(reolinkFrom("Porch", "10.0.0.7", "admin", password)))
+        assertEquals(listOf("new"), Cameras.saved.value.map { it.reolink?.password })
+    }
+
+    @Test
+    fun findsTheDecodersSetupInAKeyFrame() {
+        val frame = byteArrayOf(0, 0, 0, 1, 0x67, 1, 2, 0, 0, 0, 1, 0x68, 3, 0, 0, 1, 0x65, 9, 0, 0, 1, 0x67, 7)
+        assertArrayEquals(byteArrayOf(0, 0, 0, 1, 0x67, 1, 2), ReolinkPlayer.headers(frame, false, 7))
+        assertArrayEquals(byteArrayOf(0, 0, 0, 1, 0x68, 3), ReolinkPlayer.headers(frame, false, 8))
+    }
+
     @Test
     fun takesOnlyStreamLinks() {
         assertEquals(Camera("Door", "rtsp://a:b@10.0.0.5/live"), cameraFrom(" Door ", " rtsp://a:b@10.0.0.5/live "))

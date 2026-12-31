@@ -73,8 +73,8 @@ shared helpers: `docs/HELPERS.md`.
 - `CameraPhoneServer.kt`: CameraPhoneServer, checkHomeAssistant()
 - `CameraPlayer.kt`: CameraPlayer
 - `CameraView.kt`: CameraView, rememberCameraPlayer(), CameraPicture(), CameraFullScreen()
-- `Cameras.kt`: Camera, HomeAssistantLogin, Cameras, cameraFrom(), lightLink()
-- `CamerasPanel.kt`: CamerasPanel()
+- `Cameras.kt`: Camera, ReolinkLogin, HomeAssistantLogin, Cameras, cameraFrom(), reolinkFrom(), lightLink()
+- `CamerasPanel.kt`: CamerasPanel(), addReolink()
 - `HomeAssistantCameras.kt`: HomeAssistantCameras
 - `OnvifCameras.kt`: OnvifCameras
 

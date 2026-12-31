@@ -469,6 +469,11 @@
     <string name="cameras_add">إضافة كاميرا</string>
     <string name="cameras_find">البحث في شبكتك</string>
     <string name="cameras_find_sub">معظم العلامات: Reolink وHikvision وDahua وTapo وAmcrest</string>
+    <string name="cameras_reolink">Reolink حسب العنوان</string>
+    <string name="cameras_reolink_sub">لكاميرا Reolink لا يعثر عليها البحث، مثل E1</string>
+    <string name="camera_ip_wrong">أدخل عنوان الكاميرا في شبكتك المنزلية، مثل 192.168.1.20.</string>
+    <string name="camera_phone_ip_label">عنوان IP</string>
+    <string name="camera_full">أجهزة كثيرة تشاهد هذه الكاميرا. أغلقها على أحدها ثم حاول مجددًا.</string>
     <string name="cameras_home_assistant">من Home Assistant</string>
     <string name="cameras_home_assistant_sub">أي كاميرا يعرضها بالفعل</string>
     <string name="cameras_phone">استخدم هاتفك</string>

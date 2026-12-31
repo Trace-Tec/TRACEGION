@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Process
 import android.util.Log
+import android.view.TextureView
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -21,6 +22,7 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.exoplayer.rtsp.RtspMediaSource
+import com.nuvio.tv.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -45,6 +47,8 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
     private enum class Stream { WAITING, PLAYING, OVER }
 
     private val light = light && fewDecoders(context)
+    private val smallPicture = light
+    private val reolink = if (camera.reolink != null) ReolinkPlayer(context, software = this.light) else null
     private val thread = playbackThread()
     private val stream = MutableStateFlow(Stream.WAITING)
     private var job: Job? = null
@@ -58,7 +62,11 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
     private val _picture = MutableStateFlow<Bitmap?>(null)
     val picture: StateFlow<Bitmap?> = _picture.asStateFlow()
 
-    val player: ExoPlayer = ExoPlayer.Builder(context)
+    /** The words for [State.FAILED]. */
+    var failedBecause = R.string.camera_cannot_reach
+        private set
+
+    private val player: ExoPlayer = ExoPlayer.Builder(context)
         .setRenderersFactory(
             DefaultRenderersFactory(context).setEnableDecoderFallback(true).apply {
                 if (this@CameraPlayer.light) setMediaCodecSelector { mime, secure, tunneling ->
@@ -108,8 +116,13 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
         player.stop()
     }
 
+    fun show(view: TextureView) { if (reolink != null) reolink.show(view) else player.setVideoTextureView(view) }
+
+    fun hide(view: TextureView) { if (reolink != null) reolink.hide(view) else player.clearVideoTextureView(view) }
+
     /** Whether the camera is heard. Unheard, its sound isn't even decoded. */
     fun hear(on: Boolean) {
+        reolink?.hears = on
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, !on).build()
     }
 
@@ -121,6 +134,8 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
 
     private suspend fun play() {
         _picture.value = null
+        val direct = camera.reolink
+        if (direct != null && reolink != null) { playReolink(reolink, direct); return }
         val id = camera.homeAssistantId
         val login = if (id != null) Cameras.homeAssistant(context) else null
         if (id != null && login == null) { _state.value = State.FAILED; return }
@@ -134,6 +149,25 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
             delay(RETRY_MS)
         }
         if (id != null && login != null) showPictures(login, id)
+        _state.value = State.FAILED
+    }
+
+    /** Once it has played it connects again for as long as it is watched. A wrong login is tried once: more would lock the camera. */
+    private suspend fun playReolink(player: ReolinkPlayer, login: ReolinkLogin) {
+        var failures = 0
+        var played = false
+        while (played || failures < TRIES) {
+            _state.value = State.CONNECTING
+            val end = player.play(login, high = !smallPicture, onShape = { _shape.value = it }, onLive = { _state.value = State.LIVE })
+            failedBecause = when (end) {
+                ReolinkPlayer.End.WRONG_LOGIN -> R.string.camera_wrong_login
+                ReolinkPlayer.End.FULL -> R.string.camera_full
+                else -> R.string.camera_cannot_reach
+            }
+            if (end == ReolinkPlayer.End.WRONG_LOGIN) break
+            if (end == ReolinkPlayer.End.STOPPED) { played = true; failures = 0 } else failures++
+            delay(RETRY_MS * (failures + 1).coerceAtMost(6))
+        }
         _state.value = State.FAILED
     }
 

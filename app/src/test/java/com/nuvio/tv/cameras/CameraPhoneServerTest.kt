@@ -40,6 +40,13 @@ class CameraPhoneServerTest {
     }
 
     @Test
+    fun takesNoReolinkFromOutsideTheHomeNetwork() {
+        val answer = open(server.address("127.0.0.1").replace("/?", "/reolink?"), "name=Porch&ip=8.8.8.8&user=admin&password=secret")
+        assertTrue("home network" in answer.second)
+        assertFalse("secret" in answer.second)
+    }
+
+    @Test
     fun showsThePageAndAddsALink() {
         val address = server.address("127.0.0.1")
         val page = open(address)

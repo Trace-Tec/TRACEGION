@@ -457,6 +457,11 @@
     <string name="cameras_add">Tilføj et kamera</string>
     <string name="cameras_find">Find på dit netværk</string>
     <string name="cameras_find_sub">De fleste mærker: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolink">Reolink via adresse</string>
+    <string name="cameras_reolink_sub">Til en Reolink, som søgningen ikke finder, f.eks. E1</string>
+    <string name="camera_ip_wrong">Indtast kameraets adresse på dit hjemmenetværk, f.eks. 192.168.1.20.</string>
+    <string name="camera_phone_ip_label">IP-adresse</string>
+    <string name="camera_full">For mange enheder ser dette kamera. Luk det på en af dem, og prøv igen.</string>
     <string name="cameras_home_assistant">Fra Home Assistant</string>
     <string name="cameras_home_assistant_sub">Ethvert kamera, den allerede viser</string>
     <string name="cameras_phone">Brug din telefon</string>

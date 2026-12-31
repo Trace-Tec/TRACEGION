@@ -460,6 +460,11 @@
     <string name="cameras_add">Adaugă o cameră</string>
     <string name="cameras_find">Caută în rețea</string>
     <string name="cameras_find_sub">Majoritatea mărcilor: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolink">Reolink după adresă</string>
+    <string name="cameras_reolink_sub">Pentru o cameră Reolink pe care căutarea nu o găsește, cum ar fi E1</string>
+    <string name="camera_ip_wrong">Introdu adresa camerei din rețeaua de acasă, de exemplu 192.168.1.20.</string>
+    <string name="camera_phone_ip_label">Adresă IP</string>
+    <string name="camera_full">Prea multe dispozitive urmăresc această cameră. Închide-o pe unul dintre ele, apoi încearcă din nou.</string>
     <string name="cameras_home_assistant">Din Home Assistant</string>
     <string name="cameras_home_assistant_sub">Orice cameră pe care o afișează deja</string>
     <string name="cameras_phone">Folosește telefonul</string>

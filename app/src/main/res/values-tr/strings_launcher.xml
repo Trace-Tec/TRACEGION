@@ -457,6 +457,11 @@
     <string name="cameras_add">Kamera ekle</string>
     <string name="cameras_find">Ağınızda bul</string>
     <string name="cameras_find_sub">Çoğu marka: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolink">Adresle Reolink</string>
+    <string name="cameras_reolink_sub">E1 gibi, aramanın bulamadığı bir Reolink için</string>
+    <string name="camera_ip_wrong">Kameranın ev ağınızdaki adresini girin, örneğin 192.168.1.20.</string>
+    <string name="camera_phone_ip_label">IP adresi</string>
+    <string name="camera_full">Bu kamerayı çok fazla cihaz izliyor. Birinde kapatıp yeniden deneyin.</string>
     <string name="cameras_home_assistant">Home Assistant\'tan</string>
     <string name="cameras_home_assistant_sub">Orada görünen her kamera</string>
     <string name="cameras_phone">Telefonunuzu kullanın</string>

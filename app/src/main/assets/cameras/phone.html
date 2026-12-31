@@ -21,6 +21,14 @@ button{width:100%;margin-top:18px;padding:14px;border-radius:100px;border:0;back
 <body>
 <h1>{{title}}</h1>
 {{message}}
+<form method="post" action="/reolink?t={{code}}">
+<h2>{{reolink}}</h2><p>{{reolinkSub}}</p>
+<label for="rname">{{name}}</label><input id="rname" name="name" autocomplete="off">
+<label for="ip">{{ip}}</label><input id="ip" name="ip" placeholder="{{ipHint}}" inputmode="decimal" autocomplete="off" required>
+<label for="user">{{user}}</label><input id="user" name="user" value="admin" autocapitalize="none" autocorrect="off" autocomplete="off">
+<label for="password">{{password}}</label><input id="password" name="password" type="password" autocomplete="off" required>
+<button>{{add}}</button>
+</form>
 <form method="post" action="/link?t={{code}}">
 <h2>{{linkHeading}}</h2><p>{{linkSub}}</p>
 <label for="name">{{name}}</label><input id="name" name="name" autocomplete="off">

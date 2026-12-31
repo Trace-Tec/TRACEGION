@@ -46,7 +46,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class AddCamera { FIND, HOME_ASSISTANT, PHONE, LINK }
+private enum class AddCamera { FIND, REOLINK, HOME_ASSISTANT, PHONE, LINK }
 
 /** Quick settings → Cameras: the saved cameras (OK watches one, holding OK brings up its menu) and the ways to add one. */
 @Composable
@@ -79,6 +79,7 @@ internal fun CamerasPanel(firstFocus: FocusRequester, onDismiss: () -> Unit) {
         }
         NuvioMenuHeading(stringResource(R.string.cameras_add))
         AddRow(R.string.cameras_find, R.string.cameras_find_sub, if (cameras.isEmpty()) Modifier.focusRequester(firstFocus) else Modifier) { adding = AddCamera.FIND }
+        AddRow(R.string.cameras_reolink, R.string.cameras_reolink_sub) { adding = AddCamera.REOLINK }
         AddRow(R.string.cameras_home_assistant, R.string.cameras_home_assistant_sub) { adding = AddCamera.HOME_ASSISTANT }
         if (com.nuvio.tv.mobile.keyHintsShown) AddRow(R.string.cameras_phone, R.string.cameras_phone_sub) { adding = AddCamera.PHONE }
         AddRow(R.string.cameras_link, R.string.cameras_link_sub) { adding = AddCamera.LINK }
@@ -87,6 +88,7 @@ internal fun CamerasPanel(firstFocus: FocusRequester, onDismiss: () -> Unit) {
     val done = { adding = null }
     when (adding) {
         AddCamera.FIND -> FindCamerasDialog(done)
+        AddCamera.REOLINK -> ReolinkDialog(done)
         AddCamera.HOME_ASSISTANT -> HomeAssistantDialog(done)
         AddCamera.PHONE -> PhoneDialog(done)
         AddCamera.LINK -> LinkDialog(done)
@@ -159,6 +161,44 @@ private fun LinkDialog(onDone: () -> Unit) {
         LiveTextField(name, { name = it }, stringResource(R.string.camera_name), onDone = add)
         if (wrong) Note(R.string.camera_link_wrong)
         NuvioMenuRow(stringResource(R.string.camera_add), onClick = add)
+    }
+}
+
+@Composable
+private fun ReolinkDialog(onDone: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var name by remember { mutableStateOf("") }
+    var address by remember { mutableStateOf("") }
+    var user by remember { mutableStateOf("admin") }
+    var password by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf<Int?>(null) }
+    val add = {
+        if (message != R.string.camera_checking) scope.launch {
+            message = R.string.camera_checking
+            message = addReolink(context, name, address, user, password)
+            if (message == null) onDone()
+        }
+        Unit
+    }
+    FormDialog(R.string.cameras_reolink, onDone, R.string.cameras_reolink_sub) { first ->
+        LiveTextField(address, { address = it }, stringResource(R.string.camera_ip), first)
+        LiveTextField(name, { name = it }, stringResource(R.string.camera_name))
+        LiveTextField(user, { user = it }, stringResource(R.string.camera_user))
+        LiveTextField(password, { password = it }, stringResource(R.string.camera_password), password = true, onDone = add)
+        message?.let { Note(it) }
+        NuvioMenuRow(stringResource(R.string.camera_add), onClick = add)
+    }
+}
+
+/** Saves a Reolink once it has played; what went wrong (a string) when it doesn't. */
+internal suspend fun addReolink(context: android.content.Context, name: String, address: String, user: String, password: String): Int? {
+    val camera = reolinkFrom(name, address, user, password) ?: return R.string.camera_ip_wrong
+    return when (ReolinkPlayer.check(context, camera.reolink ?: return R.string.camera_ip_wrong)) {
+        null -> { Cameras.add(context, listOf(camera)); null }
+        ReolinkPlayer.End.WRONG_LOGIN -> R.string.camera_wrong_login
+        ReolinkPlayer.End.FULL -> R.string.camera_full
+        else -> R.string.camera_cannot_reach
     }
 }
 

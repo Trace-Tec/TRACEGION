@@ -104,15 +104,15 @@ internal fun BoxScope.CameraPicture(player: CameraPlayer) {
         if (image != null) Image(image.asImageBitmap(), contentDescription = null, modifier = picture)
         else key(player) {
             AndroidView(
-                factory = { TextureView(it).also(player.player::setVideoTextureView) },
+                factory = { TextureView(it).also(player::show) },
                 modifier = picture,
-                onRelease = { player.player.clearVideoTextureView(it) }
+                onRelease = { player.hide(it) }
             )
         }
     }
     val words = when (state) {
         CameraPlayer.State.CONNECTING -> R.string.camera_connecting
-        CameraPlayer.State.FAILED -> R.string.camera_cannot_reach
+        CameraPlayer.State.FAILED -> player.failedBecause
         else -> return
     }
     Text(

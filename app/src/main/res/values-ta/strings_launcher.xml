@@ -457,6 +457,11 @@
     <string name="cameras_add">கேமராவைச் சேர்</string>
     <string name="cameras_find">உங்கள் நெட்வொர்க்கில் தேடு</string>
     <string name="cameras_find_sub">பெரும்பாலான பிராண்டுகள்: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolink">முகவரி மூலம் Reolink</string>
+    <string name="cameras_reolink_sub">E1 போன்ற, தேடலில் கிடைக்காத Reolink-க்கு</string>
+    <string name="camera_ip_wrong">உங்கள் வீட்டு நெட்வொர்க்கில் உள்ள கேமராவின் முகவரியை உள்ளிடவும், எ.கா. 192.168.1.20.</string>
+    <string name="camera_phone_ip_label">IP முகவரி</string>
+    <string name="camera_full">பல சாதனங்கள் இந்தக் கேமராவைப் பார்க்கின்றன. ஒன்றில் மூடிவிட்டு மீண்டும் முயலவும்.</string>
     <string name="cameras_home_assistant">Home Assistant இலிருந்து</string>
     <string name="cameras_home_assistant_sub">அங்கு ஏற்கனவே காட்டும் எந்தக் கேமராவும்</string>
     <string name="cameras_phone">ஃபோனைப் பயன்படுத்து</string>

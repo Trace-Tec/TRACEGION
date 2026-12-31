@@ -457,6 +457,11 @@
     <string name="cameras_add">Camera toevoegen</string>
     <string name="cameras_find">Op je netwerk zoeken</string>
     <string name="cameras_find_sub">De meeste merken: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolink">Reolink op adres</string>
+    <string name="cameras_reolink_sub">Voor een Reolink die zoeken niet vindt, zoals de E1</string>
+    <string name="camera_ip_wrong">Voer het adres van de camera in je thuisnetwerk in, zoals 192.168.1.20.</string>
+    <string name="camera_phone_ip_label">IP-adres</string>
+    <string name="camera_full">Te veel apparaten bekijken deze camera. Sluit hem op een ervan en probeer het opnieuw.</string>
     <string name="cameras_home_assistant">Uit Home Assistant</string>
     <string name="cameras_home_assistant_sub">Elke camera die daar al in staat</string>
     <string name="cameras_phone">Je telefoon gebruiken</string>

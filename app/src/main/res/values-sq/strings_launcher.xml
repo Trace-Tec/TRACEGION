@@ -457,6 +457,11 @@
     <string name="cameras_add">Shto kamerë</string>
     <string name="cameras_find">Gjej në rrjetin tënd</string>
     <string name="cameras_find_sub">Shumica e markave: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolink">Reolink sipas adresës</string>
+    <string name="cameras_reolink_sub">Për një Reolink që kërkimi nuk e gjen, si E1</string>
+    <string name="camera_ip_wrong">Shkruani adresën e kamerës në rrjetin tuaj të shtëpisë, si 192.168.1.20.</string>
+    <string name="camera_phone_ip_label">Adresa IP</string>
+    <string name="camera_full">Shumë pajisje po e shikojnë këtë kamerë. Mbylleni në njërën prej tyre dhe provoni përsëri.</string>
     <string name="cameras_home_assistant">Nga Home Assistant</string>
     <string name="cameras_home_assistant_sub">Çdo kamerë që shfaqet tashmë atje</string>
     <string name="cameras_phone">Përdor telefonin</string>

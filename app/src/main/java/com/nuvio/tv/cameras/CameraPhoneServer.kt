@@ -24,7 +24,13 @@ internal class CameraPhoneServer private constructor(context: Context, port: Int
         if ((session.headers["content-length"]?.toLongOrNull() ?: Long.MAX_VALUE) > MAX_BODY) return answer(Response.Status.BAD_REQUEST, "text/plain", "")
         session.parseBody(HashMap())
         fun field(name: String) = session.parameters[name]?.firstOrNull().orEmpty().trim()
-        return page(if (session.uri == "/link") addLink(field("name"), field("link")) else connect(field("address"), field("token")))
+        return page(
+            when (session.uri) {
+                "/link" -> addLink(field("name"), field("link"))
+                "/reolink" -> runBlocking { addReolink(context, field("name"), field("ip"), field("user"), session.parameters["password"]?.firstOrNull().orEmpty()) } ?: R.string.camera_phone_added
+                else -> connect(field("address"), field("token"))
+            }
+        )
     }
 
     private fun addLink(name: String, link: String): Int {
@@ -45,6 +51,12 @@ internal class CameraPhoneServer private constructor(context: Context, port: Int
             "code" to code,
             "message" to message?.let { "<p class=\"message\">${text(it)}</p>" }.orEmpty(),
             "title" to text(R.string.cameras_title),
+            "reolink" to text(R.string.cameras_reolink),
+            "reolinkSub" to text(R.string.cameras_reolink_sub),
+            "ip" to text(R.string.camera_phone_ip_label),
+            "ipHint" to text(R.string.camera_ip),
+            "user" to text(R.string.camera_user),
+            "password" to text(R.string.camera_password),
             "linkHeading" to text(R.string.camera_phone_link_heading),
             "linkSub" to text(R.string.cameras_link_sub),
             "name" to text(R.string.camera_name),

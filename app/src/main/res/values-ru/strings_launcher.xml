@@ -463,6 +463,11 @@
     <string name="cameras_add">Добавить камеру</string>
     <string name="cameras_find">Найти в сети</string>
     <string name="cameras_find_sub">Большинство марок: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolink">Reolink по адресу</string>
+    <string name="cameras_reolink_sub">Для камеры Reolink, которую поиск не находит, например E1</string>
+    <string name="camera_ip_wrong">Введите адрес камеры в домашней сети, например 192.168.1.20.</string>
+    <string name="camera_phone_ip_label">IP-адрес</string>
+    <string name="camera_full">Эту камеру смотрит слишком много устройств. Закройте её на одном из них и повторите попытку.</string>
     <string name="cameras_home_assistant">Из Home Assistant</string>
     <string name="cameras_home_assistant_sub">Любая камера, которая там уже есть</string>
     <string name="cameras_phone">С телефона</string>

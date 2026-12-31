@@ -457,6 +457,11 @@
     <string name="cameras_add">Προσθήκη κάμερας</string>
     <string name="cameras_find">Εύρεση στο δίκτυο</string>
     <string name="cameras_find_sub">Οι περισσότερες μάρκες: Reolink, Hikvision, Dahua, Tapo, Amcrest</string>
+    <string name="cameras_reolink">Reolink με διεύθυνση</string>
+    <string name="cameras_reolink_sub">Για μια Reolink που δεν βρίσκει η αναζήτηση, όπως η E1</string>
+    <string name="camera_ip_wrong">Εισαγάγετε τη διεύθυνση της κάμερας στο οικιακό σας δίκτυο, π.χ. 192.168.1.20.</string>
+    <string name="camera_phone_ip_label">Διεύθυνση IP</string>
+    <string name="camera_full">Πάρα πολλές συσκευές παρακολουθούν αυτή την κάμερα. Κλείστε την σε μία από αυτές και δοκιμάστε ξανά.</string>
     <string name="cameras_home_assistant">Από το Home Assistant</string>
     <string name="cameras_home_assistant_sub">Όποια κάμερα εμφανίζεται ήδη εκεί</string>
     <string name="cameras_phone">Με το τηλέφωνο</string>

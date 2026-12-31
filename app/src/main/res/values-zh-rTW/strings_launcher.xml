@@ -454,6 +454,11 @@
     <string name="cameras_add">新增攝影機</string>
     <string name="cameras_find">在網路中尋找</string>
     <string name="cameras_find_sub">大多數品牌：Reolink、Hikvision、Dahua、Tapo、Amcrest</string>
+    <string name="cameras_reolink">依位址新增 Reolink</string>
+    <string name="cameras_reolink_sub">適用於搜尋找不到的 Reolink，例如 E1</string>
+    <string name="camera_ip_wrong">請輸入攝影機在家用網路中的位址，例如 192.168.1.20。</string>
+    <string name="camera_phone_ip_label">IP 位址</string>
+    <string name="camera_full">觀看此攝影機的裝置過多。請在其中一台上關閉，然後再試一次。</string>
     <string name="cameras_home_assistant">來自 Home Assistant</string>
     <string name="cameras_home_assistant_sub">它已顯示的任何攝影機</string>
     <string name="cameras_phone">使用手機</string>
