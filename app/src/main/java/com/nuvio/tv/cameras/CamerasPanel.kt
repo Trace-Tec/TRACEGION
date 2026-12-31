@@ -260,7 +260,8 @@ internal fun loginRefused(end: ReolinkPlayer.End): Int = when (end) {
 
 /** Saves a Reolink once it has played; what went wrong (a string) when it doesn't. */
 internal suspend fun addReolink(context: android.content.Context, name: String, address: String, user: String, password: String): Int? {
-    val camera = reolinkFrom(name, address, user, password) ?: return R.string.camera_ip_wrong
+    // A TV keyboard adds a space by itself, and no Reolink password ends in one.
+    val camera = reolinkFrom(name, address, user, password.trim()) ?: return R.string.camera_ip_wrong
     return when (val end = ReolinkPlayer.check(context, camera.reolink ?: return R.string.camera_ip_wrong)) {
         null -> { Cameras.add(context, listOf(camera)); null }
         ReolinkPlayer.End.WRONG_LOGIN, ReolinkPlayer.End.ACCOUNT_ONLY, ReolinkPlayer.End.LOCKED -> loginRefused(end)

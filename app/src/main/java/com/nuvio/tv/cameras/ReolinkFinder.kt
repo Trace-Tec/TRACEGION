@@ -118,7 +118,7 @@ internal fun ReolinkFinder.Found.words(context: Context): String = listOfNotNull
 
 /** Finds and adds them; no typed password but the first is needed. */
 internal suspend fun addReolinks(context: Context, user: String, first: String, second: String): ReolinkFinder.Found =
-    ReolinkFinder.addAll(context, user, listOf(first, second).filter { it.isNotEmpty() }.distinct())
+    ReolinkFinder.addAll(context, user, listOf(first.trim(), second.trim()).filter { it.isNotEmpty() }.distinct())
 
 /** Why a camera at home can't be reached: often the VPN, which keeps the home network out unless told otherwise. */
 internal fun cannotReach(context: Context): Int = if (NetworkFolderFinder.vpnCarriesApp(context)) R.string.cameras_vpn else R.string.camera_cannot_reach
