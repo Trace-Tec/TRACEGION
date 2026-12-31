@@ -11,6 +11,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import cv2
+import numpy
 import uiautomator2
 
 APP = "com.tracegion.launcher"
@@ -167,11 +169,13 @@ def phone_page():
     keys("down", "down", "down", "down", "center")
     time.sleep(3)
     shot("phone")
-    link = re.search(r"https?://[\d.]+:(\d+)/\S*?t=(\w+)", words())
-    check("the phone page is up", link is not None, "" if link else words())
-    if not link:
+    # The page's code is only in the QR code, as a phone would read it.
+    link = cv2.QRCodeDetector().detectAndDecode(numpy.array(d.screenshot().convert("RGB")))[0]
+    where = re.match(r"http://[\d.]+:(\d+)/\?t=(\w+)", link)
+    check("the phone page is up and its QR code reads", where is not None, re.sub(r"t=.*", "t=...", link))
+    if not where:
         return
-    port, code = link.groups()
+    port, code = where.groups()
     subprocess.run(["adb", "forward", "tcp:8199", f"tcp:{port}"], check=True, capture_output=True)
 
     def ask(path, **form):

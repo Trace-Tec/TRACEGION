@@ -5,6 +5,7 @@ import platform
 import struct
 import subprocess
 import sys
+import threading
 import time
 import zipfile
 
@@ -17,6 +18,8 @@ def run(abi, password, high, seconds):
     program = subprocess.Popen(
         ["docker", "run", "--rm", "-i", "--network", "host", "--security-opt", "seccomp=unconfined", "--platform", system, "-v", f"{os.getcwd()}/{abi}:/helper",
          "--entrypoint", "/helper", f"termux/termux-docker:{image}"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    giveup = threading.Timer(90, lambda: subprocess.run("docker kill $(docker ps -q)", shell=True))
+    giveup.start()
     program.stdin.write((json.dumps({"Host": "127.0.0.1", "User": "admin", "Password": password, "High": high}) + "\n").encode())
     program.stdin.flush()
     kinds, size, end, start = {}, None, b"", None
@@ -37,7 +40,9 @@ def run(abi, password, high, seconds):
     program.stdin.close()  # tells it to stop
     while program.stdout.read(1 << 16):
         pass
-    return kinds, size, end, program.wait(20)
+    code = program.wait(20)
+    giveup.cancel()
+    return kinds, size, end, code
 
 
 def check(what, good, found):
@@ -46,7 +51,7 @@ def check(what, good, found):
     print(("PASS  " if good else "FAIL  ") + what, found, flush=True)
 
 
-for abi in ("arm64-v8a", "armeabi-v7a"):
+for abi in sys.argv[4:]:
     with open(abi, "wb") as out:
         out.write(zipfile.ZipFile(apk).read(f"lib/{abi}/libnuvio_reolink.so"))
     os.chmod(abi, 0o755)
