@@ -29,6 +29,9 @@ import javax.inject.Singleton
  */
 internal const val SPORTS_ASKS_ADDONS = false
 
+/** Off in Monolith: Sports is for finding a game to watch; no highlights, recaps or condensed games from the internet. */
+internal const val SPORTS_SHOWS_VIDEOS = false
+
 /**
  * Games from the sports addons you already have installed (HighFly, StremVerse, MediaFusion…).
  *

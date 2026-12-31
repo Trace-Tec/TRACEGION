@@ -300,7 +300,8 @@ internal fun MuiGamePage(
     val overviewHas = remember(x, plays, ev, hideScores) { overviewHasContent(ev, x, plays, hideScores, sides) }
     val tableRows = remember(st, ev.id) { st?.let { tableFor(it, sides) } }
     val tabs = buildList {
-        add((if (finished) TAB_REPLAYS else TAB_CHANNELS) to (if (finished) stringResource(R.string.msp_tab_replays) else stringResource(R.string.mpb_channels)))
+        // A finished game: only what the playlists replay or you recorded.
+        if (!finished || com.nuvio.tv.livetv.sports.SPORTS_SHOWS_VIDEOS || replayCount > 0) add((if (finished) TAB_REPLAYS else TAB_CHANNELS) to (if (finished) stringResource(R.string.msp_tab_replays) else stringResource(R.string.mpb_channels)))
         if (overviewHas) add(TAB_OVERVIEW to stringResource(R.string.iptv_sports_overview))
         if (!hideScores && x != null && (x.form.isNotEmpty() || x.meetings.isNotEmpty()) || (!hideScores && x?.form.isNullOrEmpty() && tableRows?.formOf?.isNotEmpty() == true))
             add(TAB_FORM to stringResource(R.string.iptv_sports_tab_form))

@@ -348,7 +348,7 @@ fun SportsSettingsContent(
                     )
                 }
             }
-            item(key = "replays") {
+            if (com.nuvio.tv.livetv.sports.SPORTS_SHOWS_VIDEOS) item(key = "replays") {
                 SettingsGroupCard(title = stringResource(R.string.sportsui_settings_replays_highlights)) {
                     SettingsToggleRow(
                         stringResource(R.string.sportsui_sx_t_show_highlights),

@@ -131,6 +131,7 @@ internal fun SportsRepository.cancelPendingReplayPrefetch(eventId: String? = nul
 /** A finished game's official videos, looked for once (again after a while: they keep coming for a few hours). */
 internal fun SportsRepository.lookForVideos(ev: SportsEvent) {
     if (ev.state != GameState.POST) return
+    if (!SPORTS_SHOWS_VIDEOS) { _videos.update { if (ev.id in it) it else it + (ev.id to emptyList()) }; return }
     val at = videoAt[ev.id]
     val have = _videos.value[ev.id]
     val fresh = if (have.isNullOrEmpty()) VIDEO_EMPTY_FRESH_MS else VIDEO_FRESH_MS

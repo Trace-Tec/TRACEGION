@@ -51,7 +51,7 @@ internal fun HighlightsRow(
     fadeEnd: Boolean = true,
     onPlay: (SportsHighlights.Clip) -> Unit,
 ) {
-    if (league == null) return
+    if (league == null || !com.nuvio.tv.livetv.sports.SPORTS_SHOWS_VIDEOS) return
     val clips by produceState<List<SportsHighlights.Clip>>(emptyList(), league.id) {
         value = runCatching { SportsHighlights.forLeague(league) }.getOrDefault(emptyList())
     }

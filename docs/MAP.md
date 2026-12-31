@@ -3194,7 +3194,7 @@ shared helpers: `docs/HELPERS.md`.
 
 - `ChannelPickerSearch.kt`: ChannelPickerSearchResult, channelPickerSearchResults()
 - `RugbyLive.kt`: RugbyLive
-- `SportsAddonSource.kt`: SPORTS_ASKS_ADDONS, SportsAddonSource
+- `SportsAddonSource.kt`: SPORTS_ASKS_ADDONS, SPORTS_SHOWS_VIDEOS, SportsAddonSource
 - `SportsAutoplay.kt`: SportsAutoplayMode, SportsAutoplay
 - `SportsCatalog.kt`: SportsCatalog, withoutAirDate(), wrestlingHeadline()
 - `SportsChannelIndex.kt`: SportsChannelIndex
