@@ -49,7 +49,7 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
     private val light = light && fewDecoders(context)
     private val smallPicture = light || small
     // Several at once are decoded by the processor: TVs have few hardware decoders, and the small pictures are light work.
-    private val reolink = if (camera.reolink != null) ReolinkPlayer(context, software = this.light || small) else null
+    private val reolink = if (camera.reolink != null) ReolinkPlayer(context, software = this.light || small, orHardware = small) else null
     // A Reolink has a player of its own: this one isn't made for it.
     private val thread = if (reolink == null) playbackThread() else null
     val link: String get() = camera.link
@@ -164,22 +164,27 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
         _state.value = State.FAILED
     }
 
-    /** Once it has played it connects again for as long as it is watched. A wrong login is tried once: more would lock the camera. */
+    /**
+     * It is tried for as long as it is watched; from the third failure in a row on, why it doesn't play shows meanwhile.
+     * A wrong login is tried once: more would lock the camera.
+     */
     private suspend fun playReolink(player: ReolinkPlayer, login: ReolinkLogin) {
         var failures = 0
-        var played = false
-        while (played || failures < TRIES) {
-            _state.value = State.CONNECTING
+        while (true) {
+            if (failures < TRIES) _state.value = State.CONNECTING
             val end = player.play(login, high = !smallPicture, onShape = { _shape.value = it }, onLive = { _state.value = State.LIVE })
             failedBecause = when (end) {
                 ReolinkPlayer.End.WRONG_LOGIN, ReolinkPlayer.End.ACCOUNT_ONLY, ReolinkPlayer.End.LOCKED -> loginRefused(end)
                 ReolinkPlayer.End.FULL -> R.string.camera_full
+                ReolinkPlayer.End.NO_PICTURE -> R.string.camera_no_picture
+                ReolinkPlayer.End.OTHER_DECODER -> R.string.camera_tv_busy
                 else -> cannotReach(context)
             }
             if (end == ReolinkPlayer.End.WRONG_LOGIN || end == ReolinkPlayer.End.ACCOUNT_ONLY || end == ReolinkPlayer.End.LOCKED) break
-            if (end == ReolinkPlayer.End.STOPPED) { played = true; failures = 0 } else failures++
+            if (end == ReolinkPlayer.End.STOPPED) failures = 0 else failures++
+            if (failures >= TRIES) _state.value = State.FAILED
             // Another way to decode is tried at once: the camera itself is fine.
-            delay(if (end == ReolinkPlayer.End.OTHER_DECODER) 100 else RETRY_MS * (failures + 1).coerceAtMost(6))
+            delay(if (end == ReolinkPlayer.End.OTHER_DECODER && failures < TRIES) 100 else RETRY_MS * (failures + 1).coerceAtMost(6))
         }
         _state.value = State.FAILED
     }

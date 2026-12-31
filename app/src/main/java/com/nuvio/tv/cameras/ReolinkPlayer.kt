@@ -95,10 +95,13 @@ internal class ReolinkHelper private constructor(context: Context, request: JSON
 /**
  * Plays a Reolink camera that has no RTSP. Each frame shows as soon as it is decoded: a camera is watched live, so
  * nothing is buffered. The picture moves between the full screen and the window without connecting again.
+ * [orHardware]: when the processor's decoder gives no picture, the TV's video chip is tried, and so on in turn.
  */
-internal class ReolinkPlayer(private val context: Context, private val software: Boolean) {
+internal class ReolinkPlayer(private val context: Context, private val software: Boolean, private val orHardware: Boolean = false) {
+    /** What decodes at the moment. */
+    private var onProcessor = software
     /** Why playing ended. */
-    enum class End { STOPPED, WRONG_LOGIN, ACCOUNT_ONLY, LOCKED, FULL, NO_ANSWER, OTHER_DECODER }
+    enum class End { STOPPED, WRONG_LOGIN, ACCOUNT_ONLY, LOCKED, FULL, NO_ANSWER, NO_PICTURE, OTHER_DECODER }
 
     @Volatile var hears = false
 
@@ -196,7 +199,8 @@ internal class ReolinkPlayer(private val context: Context, private val software:
                 if (lowDelay && !software) {
                     lowDelay = false
                     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_LOW_DELAY, false).apply()
-                } else lowOnly = true
+                } else if (orHardware) onProcessor = !onProcessor
+                else lowOnly = true
                 End.OTHER_DECODER
             } finally {
                 if (helper === connection) helper = null
@@ -214,6 +218,7 @@ internal class ReolinkPlayer(private val context: Context, private val software:
         private var kind = Triple(0L, 0L, 0L)
         @Volatile private var done = false
         @Volatile private var lastFrame = 0L
+        private var startedAt = 0L
         @Volatile private var problem: RuntimeException? = null
         private var codec: MediaCodec? = null
         private var output: Thread? = null
@@ -228,12 +233,14 @@ internal class ReolinkPlayer(private val context: Context, private val software:
             if (key) kind = now
             val playing = codec ?: if (key) start(data, facts) else return
             val since = SystemClock.elapsedRealtime()
+            // It can also take everything in and never give a picture.
+            if (!worked && since - startedAt > FIRST_MS) throw IllegalStateException("decoder silent")
             var slot: Int
             do {
                 slot = playing.dequeueInputBuffer(20_000)
                 check()
                 // A slow decoder still gives a frame now and then; a stuck one gives none.
-                if (slot < 0 && SystemClock.elapsedRealtime() - maxOf(since, lastFrame) > STUCK_MS) throw IllegalStateException("decoder stuck")
+                if (slot < 0 && SystemClock.elapsedRealtime() - maxOf(since, lastFrame) > (if (onProcessor) SLOW_MS else STUCK_MS)) throw IllegalStateException("decoder stuck")
             } while (slot < 0)
             val room = checkNotNull(playing.getInputBuffer(slot))
             room.clear()
@@ -275,6 +282,7 @@ internal class ReolinkPlayer(private val context: Context, private val software:
                 throw IllegalStateException(e)
             }
             codec = made
+            startedAt = SystemClock.elapsedRealtime()
             worked = false
             done = false
             output = thread(name = "camera-picture") { show(made) }
@@ -315,12 +323,12 @@ internal class ReolinkPlayer(private val context: Context, private val software:
 
     /** The decoder to ask for by name, or null for Android's own choice. */
     private fun decoderFor(mime: String, width: Int, height: Int): String? {
-        if (!software && (!lowDelay || Build.VERSION.SDK_INT < Build.VERSION_CODES.R)) return null
+        if (!onProcessor && (!lowDelay || Build.VERSION.SDK_INT < Build.VERSION_CODES.R)) return null
         return decoders.firstOrNull { codec ->
             if (codec.isEncoder || codec.supportedTypes.none { it.equals(mime, ignoreCase = true) }) return@firstOrNull false
             val can = codec.getCapabilitiesForType(mime)
             if (can.videoCapabilities?.isSizeSupported(width, height) != true) return@firstOrNull false
-            if (software) codec.name.startsWith("c2.android.") || codec.name.startsWith("OMX.google.")
+            if (onProcessor) codec.name.startsWith("c2.android.") || codec.name.startsWith("OMX.google.")
             else Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && codec.isHardwareAccelerated &&
                 can.isFeatureSupported(MediaCodecInfo.CodecCapabilities.FEATURE_LowLatency) &&
                 !can.isFeatureRequired(MediaCodecInfo.CodecCapabilities.FEATURE_SecurePlayback)
@@ -388,6 +396,10 @@ internal class ReolinkPlayer(private val context: Context, private val software:
 
     companion object {
         private const val STUCK_MS = 2_000L
+        /** Six at once on a small box: the processor can take a while over a first picture. */
+        private const val SLOW_MS = 8_000L
+        /** How long a decoder that takes the camera's pictures may show none. */
+        private const val FIRST_MS = 10_000L
         private const val PREFS = "camera_decoder"
         private const val KEY_LOW_DELAY = "low_delay"
         /** Listing them takes a moment, so it is done once. */
@@ -406,6 +418,7 @@ internal class ReolinkPlayer(private val context: Context, private val software:
             "ACCOUNT" -> End.ACCOUNT_ONLY
             "LOCKED" -> End.LOCKED
             "FULL" -> End.FULL
+            "LOST", "REFUSED" -> End.NO_PICTURE
             else -> End.NO_ANSWER
         }
 

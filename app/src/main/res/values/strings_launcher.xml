@@ -681,6 +681,8 @@
     <string name="camera_sound_on">Sound On</string>
     <string name="camera_switch_hint">Once this bar is gone, Left and Right change camera.</string>
     <string name="camera_connecting">Connecting…</string>
+    <string name="camera_no_picture">The camera answers but sends no picture. Trying again…</string>
+    <string name="camera_tv_busy">This TV can\'t play this camera beside the others right now. Press OK to watch it by itself.</string>
     <string name="camera_cannot_reach">Can\'t reach the camera. Check that it\'s on and on the same network.</string>
     <string name="camera_name">Name</string>
     <string name="camera_link">rtsp://user:password@192.168.1.20:554/stream</string>
