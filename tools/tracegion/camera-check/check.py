@@ -135,7 +135,7 @@ def setup():
         shot(f"start{step}")
         now = words()
         print("   start:", now[:600], flush=True)
-        if "Skip This Step" not in now:
+        if "| Skip" not in now:
             break
         keys("up", "up", "up", "down", "center")
         time.sleep(3)
@@ -148,7 +148,7 @@ def main():
     check("the app runs", bool(first))
     check("the cameras page opens", cameras())
     shot("cameras")
-    check("Reolink by Address opens", (keys("down", "center"), wait("Password"))[1])
+    check("Reolink by Address opens", (keys("down", "center"), wait("admin"))[1])
     if "Reolink by Address opens" in failed:
         raise Stop("no form")
     shot("form")
@@ -170,7 +170,7 @@ def main():
 
     fill(3, PASSWORD)
     add()
-    check("the camera is added", d(text="Password").wait_gone(timeout=30) and wait("Test Camera"))
+    check("the camera is added", d(text="admin").wait_gone(timeout=30) and wait("Test Camera"))
     if "the camera is added" in failed:
         raise Stop("not added")
     shot("added")
