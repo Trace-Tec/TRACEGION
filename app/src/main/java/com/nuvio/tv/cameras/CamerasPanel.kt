@@ -141,7 +141,17 @@ private fun AlertsDialog(cameras: List<Camera>, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val levels by CameraAlerts.levels.collectAsState()
     val quiet by CameraAlerts.quietAtNight.collectAsState()
+    val muted by CameraAlerts.mutedUntil.collectAsState()
+    var muting by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { CameraAlerts.load(context) }
+    if (muting) FormDialog(R.string.camera_mute, onDismiss = { muting = false }) { first ->
+        MUTE_TIMES.forEachIndexed { index, (words, ms) ->
+            NuvioMenuRow(
+                stringResource(words), onClick = { CameraAlerts.mute(context, ms); muting = false },
+                modifier = if (index == 0) Modifier.focusRequester(first) else Modifier
+            )
+        }
+    }
     FormDialog(R.string.camera_alerts, onDismiss, R.string.camera_alerts_how) { first ->
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
             cameras.forEachIndexed { index, camera ->
@@ -160,6 +170,16 @@ private fun AlertsDialog(cameras: List<Camera>, onDismiss: () -> Unit) {
                     focusedScale = PANEL_ROW_SCALE
                 )
             }
+            val mutedNow = System.currentTimeMillis() < muted
+            NuvioMenuRow(
+                stringResource(R.string.camera_mute), onClick = { if (mutedNow) CameraAlerts.mute(context, 0L) else muting = true },
+                value = when {
+                    !mutedNow -> stringResource(R.string.camera_alerts_off)
+                    muted == CameraAlerts.FOR_GOOD -> stringResource(R.string.camera_mute_on)
+                    else -> stringResource(R.string.camera_muted_until, android.text.format.DateFormat.getTimeFormat(context).format(muted))
+                },
+                modifier = Modifier.fillMaxWidth(), focusedScale = PANEL_ROW_SCALE
+            )
             NuvioMenuRow(
                 stringResource(R.string.camera_alerts_quiet), onClick = { CameraAlerts.quietAtNight(context, !quiet) },
                 value = stringResource(if (quiet) R.string.camera_alerts_on else R.string.camera_alerts_off),

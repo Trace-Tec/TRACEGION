@@ -27,7 +27,7 @@ import kotlinx.coroutines.withContext
 
 /** What a camera has just seen, for the bubble. */
 data class CameraAlert(val camera: Camera, val what: Seen) {
-    enum class Seen { PERSON, VISITOR, MOTION }
+    enum class Seen { PERSON, VISITOR, VEHICLE, ANIMAL, MOTION }
 }
 
 /**
@@ -41,6 +41,9 @@ object CameraAlerts {
     private const val PREFS = "camera_alerts"
     private const val KEY_LEVEL = "level_"
     private const val KEY_QUIET = "quiet_at_night"
+    private const val KEY_MUTED = "muted_until"
+    /** Muted until it is turned back on. */
+    const val FOR_GOOD = Long.MAX_VALUE
     /** One bubble a minute for a camera: someone in front of it is seen again and again. */
     internal const val AGAIN_MS = 60_000L
     internal const val SHOWN_MS = 12_000L
@@ -54,6 +57,12 @@ object CameraAlerts {
     private val _quiet = MutableStateFlow(false)
     /** No bubbles from 10 at night to 7 in the morning. */
     val quietAtNight: StateFlow<Boolean> = _quiet.asStateFlow()
+    private val _muted = MutableStateFlow(0L)
+    /** Until when no camera tells anything (clock time; 0: not muted). */
+    val mutedUntil: StateFlow<Long> = _muted.asStateFlow()
+    private val _asking = MutableStateFlow<CameraAlert?>(null)
+    /** Back was held on this bubble: watch it, or mute them ([CameraAlertHost]). */
+    val asking: StateFlow<CameraAlert?> = _asking.asStateFlow()
     private val _showing = MutableStateFlow<CameraAlert?>(null)
     val showing: StateFlow<CameraAlert?> = _showing.asStateFlow()
 
@@ -69,6 +78,7 @@ object CameraAlerts {
             key.removePrefix(KEY_LEVEL) to level
         }.toMap()
         _quiet.value = saved.getBoolean(KEY_QUIET, false)
+        _muted.value = saved.getLong(KEY_MUTED, 0L)
     }
 
     fun choose(context: Context, camera: Camera, level: Level) {
@@ -81,6 +91,16 @@ object CameraAlerts {
         prefs(context).edit().putBoolean(KEY_QUIET, on).apply()
         _quiet.value = on
     }
+
+    /** No bubbles for [ms] from now, or [FOR_GOOD]; 0 turns them back on. */
+    fun mute(context: Context, ms: Long) {
+        val until = if (ms == 0L || ms == FOR_GOOD) ms else System.currentTimeMillis() + ms
+        prefs(context).edit().putLong(KEY_MUTED, until).apply()
+        _muted.value = until
+        if (until != 0L) _showing.value = null
+    }
+
+    fun answered() { _asking.value = null }
 
     fun start(context: Context) {
         if (!started.compareAndSet(false, true)) return
@@ -127,8 +147,9 @@ object CameraAlerts {
         val before = last[camera.link]
         val now = SystemClock.elapsedRealtime()
         if (!tells(what, levelOf(camera, _levels.value), before?.first, before?.let { now - it.second })) return@withContext
+        if (System.currentTimeMillis() < _muted.value) return@withContext
         if (_quiet.value && isNight(LocalTime.now())) return@withContext
-        if (CameraView.grid || CameraView.camera?.link == camera.link) return@withContext // being watched
+        if (_asking.value != null || CameraView.grid || CameraView.camera?.link == camera.link) return@withContext // being watched
         last[camera.link] = what to now
         _showing.value = CameraAlert(Cameras.saved.value.firstOrNull { it.link == camera.link } ?: camera, what)
     }
@@ -136,23 +157,27 @@ object CameraAlerts {
     internal fun seen(said: String): CameraAlert.Seen? = when (said) {
         "person" -> CameraAlert.Seen.PERSON
         "visitor" -> CameraAlert.Seen.VISITOR
+        "vehicle" -> CameraAlert.Seen.VEHICLE
+        "animal" -> CameraAlert.Seen.ANIMAL
         "motion" -> CameraAlert.Seen.MOTION
         else -> null
     }
 
     /** Whether to show [what], [sinceMs] after this camera's last bubble, which was about [before]. */
     internal fun tells(what: CameraAlert.Seen, level: Level, before: CameraAlert.Seen?, sinceMs: Long?): Boolean = when {
-        level == Level.OFF || level == Level.PERSON && what == CameraAlert.Seen.MOTION -> false
+        level == Level.OFF || level == Level.PERSON && !isPerson(what) -> false
         before == null || sinceMs == null || sinceMs >= AGAIN_MS -> true
-        // First only "activity", then it turns out to be a person.
-        else -> before == CameraAlert.Seen.MOTION && what != CameraAlert.Seen.MOTION
+        // First only "activity" or a car, then there is a person.
+        else -> isPerson(what) && !isPerson(before) || before == CameraAlert.Seen.MOTION && what != CameraAlert.Seen.MOTION
     }
+
+    private fun isPerson(what: CameraAlert.Seen) = what == CameraAlert.Seen.PERSON || what == CameraAlert.Seen.VISITOR
 
     internal fun isNight(time: LocalTime) = time.hour >= 22 || time.hour < 7
 
     fun done(alert: CameraAlert) { _showing.compareAndSet(alert, null) }
 
-    // Holding Back opens the camera. The highlight stays on the page, so nothing pressed for a film ends up here.
+    // Holding Back asks what to do with it. The highlight stays on the page, so nothing pressed for a film ends up here.
     private var held: CameraAlert? = null
     private var opened = false
 
@@ -172,7 +197,7 @@ object CameraAlerts {
         if (!opened && (event.isLongPress || event.eventTime - event.downTime >= HOLD_MS)) {
             opened = true
             done(alert)
-            CameraView.open(alert.camera)
+            _asking.value = alert
         }
         if (down) return true
         held = null

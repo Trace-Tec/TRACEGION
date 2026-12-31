@@ -352,19 +352,6 @@ internal fun MuiGamePage(
     val pageTop = rememberGamePageTop(listState)
     val previewReq = remember { FocusRequester() }
     val keepWindow = settings.videoWindow && hasChannels && !finished && windowInUse
-    // OK on a channel: it plays in the window, and the highlight goes up to the window so the picture is in view
-    // (OK on the window then goes full screen; Down goes back to the channels).
-    var zipUp by remember { mutableStateOf(false) }
-    LaunchedEffect(zipUp, windowInUse) {
-        if (!zipUp || !windowInUse) return@LaunchedEffect
-        listState.scrollToItem(0)
-        repeat(20) {
-            androidx.compose.runtime.withFrameNanos { }
-            if (runCatching { previewReq.requestFocus() }.getOrDefault(false)) { zipUp = false; return@LaunchedEffect }
-        }
-        zipUp = false
-    }
-    LaunchedEffect(zipUp) { if (zipUp) { delay(8_000); zipUp = false } }
     val upright = rememberIsMobileView()
     com.nuvio.tv.mobile.MobileInnerPage(upright)
     MuiScale {
@@ -521,14 +508,8 @@ internal fun MuiGamePage(
                     onOtherRegions = { otherRegions = !otherRegions },
                     entry = if (rowsFirst) entry else null,
                     onSort = { sortMenu = true },
-                    onWatch = { m ->
-                        if (settings.videoWindow && hasChannels && !finished && playingKey != m.channel.key) {
-                            SportsLaunch.openedFromSports(ev.id)
-                            SportsLaunch.pickGame(ev.id, m.channel.key)
-                            vm.playHere(m)
-                            zipUp = true
-                        } else onWatch(m)
-                    },
+                    // Straight to full screen: picking a channel means wanting to watch the game.
+                    onWatch = onWatch,
                 )
                 TAB_REPLAYS -> replaysTab(
                     ev = ev, catchups = catchups, replays = replays, recording = recording, use24h = use24h,

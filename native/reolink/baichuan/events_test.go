@@ -10,8 +10,8 @@ func TestParseSeen(t *testing.T) {
 		event("none", "<AItype>none</AItype>"):           {},
 		event("MD", ""):                                  {Motion: true},
 		event("MD", "<AItype>people</AItype>"):           {Person: true, Motion: true},
-		event("none", "<AItype>dog_cat</AItype>"):        {Motion: true},
-		event("none", "<AItype>vehicle,people</AItype>"): {Person: true, Motion: true},
+		event("none", "<AItype>dog_cat</AItype>"):        {Animal: true},
+		event("none", "<AItype>vehicle,people</AItype>"): {Person: true, Vehicle: true},
 		event("visitor", "<AItype>none</AItype>"):        {Visitor: true},
 	} {
 		if got, ok := parseSeen(text); !ok || got != want {

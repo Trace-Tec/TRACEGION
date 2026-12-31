@@ -77,7 +77,12 @@ func watchOne(ctx context.Context, cfg bc.Config, saw func(string)) error {
 			saw("visitor")
 		case now.Person && !before.Person:
 			saw("person")
-		case now.Motion && !before.Motion && !now.Person:
+		case now.Person: // already told; what else moves is not news
+		case now.Vehicle && !before.Vehicle:
+			saw("vehicle")
+		case now.Animal && !before.Animal:
+			saw("animal")
+		case now.Motion && !before.Motion && !now.Vehicle && !now.Animal:
 			saw("motion")
 		}
 		before = now

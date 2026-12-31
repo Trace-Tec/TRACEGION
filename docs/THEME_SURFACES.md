@@ -89,9 +89,10 @@ The body of a dialog, menu, drawer or side panel (`skinPanel`, and the Live TV p
 
 ## Dialogs and menus
 
-`NuvioDialog`, `NuvioMenuDialog`, `LiveDialog`, `SportsDialog` and the redesign's `MuiMenu` family. 310 in 185 files.
+`NuvioDialog`, `NuvioMenuDialog`, `LiveDialog`, `SportsDialog` and the redesign's `MuiMenu` family. 311 in 186 files.
 
 - `cameras/`
+  - `CameraAlertHost.kt`
   - `CamerasPanel.kt` ×3
 - `launcher/`
   - `LauncherMenuNames.kt`
@@ -312,12 +313,13 @@ The body of a dialog, menu, drawer or side panel (`skinPanel`, and the Live TV p
 
 ## Menu rows
 
-`NuvioMenuRow`. 215 in 55 files.
+`NuvioMenuRow`. 219 in 56 files.
 
 - `cameras/`
+  - `CameraAlertHost.kt` ×2
   - `CameraGrid.kt` ×2
   - `CameraView.kt` ×5
-  - `CamerasPanel.kt` ×25
+  - `CamerasPanel.kt` ×27
 - `launcher/`
   - `SidebarPageMenu.kt` ×2
 - `livetv/calendar/`

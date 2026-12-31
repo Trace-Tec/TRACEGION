@@ -7,7 +7,7 @@ import (
 )
 
 // Seen is what a camera sees at the moment.
-type Seen struct{ Person, Visitor, Motion bool }
+type Seen struct{ Person, Visitor, Vehicle, Animal, Motion bool }
 
 // Watch asks the camera to tell what it sees, and calls saw each time it does, until the connection or ctx ends.
 // The camera does the looking itself. Added for this launcher; not part of reolinkproxy.
@@ -59,6 +59,10 @@ func parseSeen(text string) (s Seen, ok bool) {
 				case "", "none":
 				case "people", "face":
 					s.Person = true
+				case "vehicle":
+					s.Vehicle = true
+				case "dog_cat":
+					s.Animal = true
 				default:
 					s.Motion = true
 				}

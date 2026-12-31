@@ -16,7 +16,10 @@ class CameraAlertsTest {
         assertTrue(CameraAlerts.tells(Seen.PERSON, Level.PERSON, null, null))
         assertTrue(CameraAlerts.tells(Seen.VISITOR, Level.PERSON, null, null))
         assertFalse(CameraAlerts.tells(Seen.MOTION, Level.PERSON, null, null))
-        assertTrue(CameraAlerts.tells(Seen.MOTION, Level.ANY, null, null))
+        for (other in listOf(Seen.MOTION, Seen.VEHICLE, Seen.ANIMAL)) {
+            assertFalse(CameraAlerts.tells(other, Level.PERSON, null, null))
+            assertTrue(CameraAlerts.tells(other, Level.ANY, null, null))
+        }
     }
 
     @Test
@@ -24,7 +27,9 @@ class CameraAlertsTest {
         assertFalse(CameraAlerts.tells(Seen.PERSON, Level.PERSON, Seen.PERSON, 5_000))
         assertTrue(CameraAlerts.tells(Seen.PERSON, Level.PERSON, Seen.PERSON, CameraAlerts.AGAIN_MS))
         assertTrue(CameraAlerts.tells(Seen.PERSON, Level.ANY, Seen.MOTION, 1_000))
+        assertTrue(CameraAlerts.tells(Seen.PERSON, Level.ANY, Seen.VEHICLE, 1_000))
         assertFalse(CameraAlerts.tells(Seen.MOTION, Level.ANY, Seen.PERSON, 1_000))
+        assertFalse(CameraAlerts.tells(Seen.VEHICLE, Level.ANY, Seen.PERSON, 1_000))
     }
 
     @Test

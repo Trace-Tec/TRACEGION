@@ -214,6 +214,31 @@ class SportsMatcherPlaybackTest {
         assertEquals(listOf(espn.key), channelsForLateGame(listOf(early, late)))
     }
 
+    /** Christmas 2026: a game only Netflix had, on event channels under another category than the sports ones. */
+    @Test fun `a game on a streaming service is found on the playlist's own channels`() {
+        val db = database.writableDatabase
+        fun listing(at: Int, title: String, about: String?) = db.execSQL(
+            "UPDATE listings SET title = ?, descr = ? WHERE gid = ?", arrayOf<Any?>(title, about, at + 1))
+        listing(1, "Buffalo Bills at Denver Broncos", null)
+        listing(2, "NFL on Netflix", "Buffalo Bills at Denver Broncos. Live from Empower Field.")
+        listing(3, "NFL Christmas Gameday", "The Bills take on the Broncos in Denver on Christmas Day.")
+        listing(4, "Football", "Live NFL: Bills vs Broncos")
+        listing(5, "Holiday Baking", "Cookies with a view of Denver.")
+        listing(6, "NFL Classics", "The 1998 Broncos season.")
+        val rows = listOf(
+            channel("guide-1", "US: NETFLIX 1"), channel("guide-2", "NETFLIX LIVE 2"), channel("guide-3", "NETFLIX LIVE 3"),
+            channel("guide-4", "PPV 12"), channel("guide-5", "Food Network"), channel("guide-6", "NFL Network"),
+            channel("named", "NETFLIX | NFL: Buffalo Bills vs Denver Broncos"), channel("plain", "US: NETFLIX EVENTS")
+        )
+        val game = input().events.single().copy(title = "Buffalo Bills at Denver Broncos", broadcasts = listOf("Netflix"),
+            away = side("buf", "Buffalo Bills", "BUF", false), home = side("den", "Denver Broncos", "DEN", true))
+        val found = SportsMatcher(database).match(SportsMatcher.Input(listOf(game), rows, emptyMap(), 0, SportsSettings(), now))
+            .matches[game.id].orEmpty().map { it.channel.key }
+        println("CHRISTMAS GAME: $found")
+        assertTrue("$found", found.containsAll(listOf("guide-1", "guide-2", "guide-3", "guide-4", "named")))
+        assertTrue("$found", "guide-5" !in found && "guide-6" !in found)
+    }
+
     private fun input(channels: List<LiveChannel> = this.channels) = SportsMatcher.Input(
         events = listOf(SportsEvent(
             id = "game", leagueId = "football/nfl", startMs = now, hasTime = true, state = GameState.LIVE,

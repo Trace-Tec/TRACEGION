@@ -70,6 +70,8 @@ shared helpers: `docs/HELPERS.md`.
 
 ## tv/cameras
 
+- `CameraAlertHost.kt`: CameraAlertHost(), MUTE_TIMES
+- `CameraAlerts.kt`: CameraAlert, CameraAlerts
 - `CameraGrid.kt`: GRID_CAMERAS, gridColumns(), gridTileWidth(), CameraStills, CameraGrid()
 - `CameraPhoneServer.kt`: CameraPhoneServer, checkHomeAssistant()
 - `CameraPlayer.kt`: CameraPlayer
@@ -1246,6 +1248,7 @@ shared helpers: `docs/HELPERS.md`.
 
 ## app/src/test/java/com/nuvio/tv/cameras
 
+- `CameraAlertsTest.kt`: CameraAlertsTest
 - `CameraGridTest.kt`: CameraGridTest
 - `CameraPhoneServerTest.kt`: CameraPhoneServerTest
 - `CamerasTest.kt`: CamerasTest
@@ -2065,11 +2068,6 @@ shared helpers: `docs/HELPERS.md`.
 - `ModernSidebarBlurPanel.kt`: ModernSidebarBlurPanel()
 - `NuvioApplication.kt`: NuvioApplication
 - `SidebarLabels.kt`: SidebarLabelSizes, SidebarLabel()
-
-## tv/cameras
-
-- `CameraAlertHost.kt`: CameraAlertHost()
-- `CameraAlerts.kt`: CameraAlert, CameraAlerts
 
 ## tv/core/auth
 
