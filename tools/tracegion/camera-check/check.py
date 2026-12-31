@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import time
+from xml.etree import ElementTree
 
 import uiautomator2
 
@@ -48,12 +49,54 @@ def wait(text, seconds=15):
     return d(textMatches=text).wait(timeout=seconds)
 
 
+def nodes():
+    return list(ElementTree.fromstring(d.dump_hierarchy()).iter("node"))
+
+
+def box(node):
+    return [int(n) for n in re.findall(r"-?\d+", node.get("bounds"))]
+
+
+def step_to(find, most=40):
+    """Moves the highlight with the remote's arrows until it is on what [find] gives; whether it got there."""
+    stuck, before = 0, None
+    for _ in range(most):
+        now = nodes()
+        target = find(now)
+        on = [n for n in now if n.get("focused") == "true" and n.get("package") == APP]
+        if not target:
+            d.press("down"); time.sleep(0.4)
+            continue
+        x0, y0, x1, y1 = box(target)
+        x, y = (x0 + x1) / 2, (y0 + y1) / 2
+        if not on:
+            d.press("down"); time.sleep(0.4)
+            continue
+        fx0, fy0, fx1, fy1 = min((box(n) for n in on), key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+        if fx0 <= x <= fx1 and fy0 <= y <= fy1:
+            return True
+        key = "down" if y > fy1 else "up" if y < fy0 else "right" if x > fx1 else "left"
+        stuck = stuck + 1 if (fx0, fy0) == before else 0
+        before = (fx0, fy0)
+        if stuck in (2, 3):
+            key = "right" if x > fx1 else "left" if x < fx0 else "down"
+        d.press(key)
+        time.sleep(0.4)
+    return False
+
+
 def tap(text, seconds=15):
-    if not wait(text, seconds):
-        print(f"   no '{text}' on screen: {words()}", flush=True)
+    """OK on the row with [text]."""
+    pattern = re.compile(text)
+    end = time.time() + seconds
+    find = lambda now: next((n for n in now if pattern.fullmatch(n.get("text") or "") or pattern.fullmatch(n.get("content-desc") or "")), None)
+    while not find(nodes()) and time.time() < end:
+        time.sleep(0.5)
+    if not step_to(find):
+        print(f"   could not get to '{text}': {words()}", flush=True)
         return False
-    d(textMatches=text).click()
-    time.sleep(1)
+    d.press("center")
+    time.sleep(1.5)
     return True
 
 
@@ -98,9 +141,21 @@ def cameras():
 
 
 def fill(index, value):
-    d(className="android.widget.EditText", instance=index).click()
+    """Types into the form's field number [index]."""
+    def field(now):
+        fields = [n for n in now if n.get("class") == "android.widget.EditText"]
+        return fields[index] if index < len(fields) else None
+    if not step_to(field):
+        print(f"   could not get to field {index}: {words()}", flush=True)
+    d.press("center")
     time.sleep(1)
-    d(focused=True).set_text(value)
+    typing = next((n for n in nodes() if n.get("focused") == "true" and n.get("class") == "android.widget.EditText"), None)
+    old = len(typing.get("text") or "") if typing is not None else 0
+    sh("input keyevent KEYCODE_MOVE_END " + "KEYCODE_DEL " * max(old, 24))
+    sh(f"input text '{value}'")
+    time.sleep(1)
+    shot(f"typed{index}")
+    d.press("back") if "mInputShown=true" in sh("dumpsys input_method") else None
     time.sleep(1)
 
 
@@ -114,14 +169,14 @@ def setup():
     sh(f"am start -n {APP}/com.nuvio.tv.MainActivity")
     # The first start asks a few things.
     for step in range(12):
-        time.sleep(6)
+        time.sleep(5)
         shot(f"start{step}")
         now = words()
-        print("   start:", now, flush=True)
+        print("   start:", now[:160], flush=True)
         for answer in ("Continue without.*", "Skip.*", "Not now", "No thanks", "Later", "Maybe later", "Get started", "Continue", "Next", "Done", "Allow", "OK", "Profile 1"):
             if d(textMatches=answer).exists:
                 print("   presses", answer, flush=True)
-                d(textMatches=answer).click()
+                tap(answer)
                 break
         else:
             if step > 3:
