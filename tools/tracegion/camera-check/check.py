@@ -7,6 +7,9 @@ import re
 import subprocess
 import sys
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 
 import uiautomator2
 
@@ -154,6 +157,40 @@ def helper_alone():
     print("   helper says:", sh(f"(echo '{ask}'; sleep 6) | timeout 10 {program} > /data/local/tmp/out 2> /data/local/tmp/err; echo ended $?; ls -l /data/local/tmp/out; xxd /data/local/tmp/out | head -5; head -c 1500 /data/local/tmp/err"), flush=True)
 
 
+def phone_page():
+    """The page a phone opens to add a camera."""
+    sh(f"am start -n {APP}/com.nuvio.tv.MainActivity")
+    time.sleep(6)
+    d.press("back")
+    time.sleep(2)
+    cameras()
+    keys("down", "down", "down", "down", "center")
+    time.sleep(3)
+    shot("phone")
+    link = re.search(r"https?://[\d.]+:(\d+)/\S*?t=(\w+)", words())
+    check("the phone page is up", link is not None, "" if link else words())
+    if not link:
+        return
+    port, code = link.groups()
+    subprocess.run(["adb", "forward", "tcp:8199", f"tcp:{port}"], check=True, capture_output=True)
+
+    def ask(path, **form):
+        data = urllib.parse.urlencode(form).encode() if form else None
+        try:
+            return urllib.request.urlopen(f"http://127.0.0.1:8199{path}", data, timeout=40).read().decode()
+        except urllib.error.HTTPError as e:
+            return str(e.code)
+
+    page = ask(f"/?t={code}")
+    check("the phone page has the Reolink form, all of it filled in", "/reolink?t=" + code in page and "{{" not in page)
+    check("without its code the page is refused", ask("/?t=nope") == "403")
+    told = lambda page: (re.search(r'class="message">([^<]*)', page) or [None, ""])[1]
+    said = told(ask(f"/reolink?t={code}", name="From Phone", ip=HOST, user="admin", password="wrong"))
+    check("phone: a wrong password is told", "accept" in said, said)
+    page = ask(f"/reolink?t={code}", name="From Phone", ip=HOST, user="admin", password=PASSWORD)
+    check("phone: the camera is added", "Added" in told(page) and PASSWORD not in page, told(page))
+
+
 def main():
     testcam()
     helper_alone()
@@ -237,8 +274,11 @@ def main():
     good, more = moves()
     check("a camera whose high-resolution places are taken plays in low", good and "plays stream 1" in heard(), more)
 
-    sh("input keyevent KEYCODE_HOME"); time.sleep(5)
+    sh("am start -a android.settings.SETTINGS")
+    time.sleep(10)
     check("leaving the app lets go of the camera", not helpers(), str(len(helpers())))
+    testcam()
+    phone_page()
     check("the app never stopped", app_pid() == first, f"{first} {app_pid()}")
 
     log = sh("logcat -d")

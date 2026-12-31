@@ -15,7 +15,7 @@ failed = 0
 def run(abi, password, high, seconds):
     image, system = {"arm64-v8a": ("aarch64", "linux/arm64"), "armeabi-v7a": ("arm", "linux/arm/v7")}[abi]
     program = subprocess.Popen(
-        ["docker", "run", "--rm", "-i", "--network", "host", "--platform", system, "-v", f"{os.getcwd()}/{abi}:/helper",
+        ["docker", "run", "--rm", "-i", "--network", "host", "--security-opt", "seccomp=unconfined", "--platform", system, "-v", f"{os.getcwd()}/{abi}:/helper",
          "--entrypoint", "/helper", f"termux/termux-docker:{image}"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     program.stdin.write((json.dumps({"Host": "127.0.0.1", "User": "admin", "Password": password, "High": high}) + "\n").encode())
     program.stdin.flush()
@@ -34,8 +34,9 @@ def run(abi, password, high, seconds):
             kinds[facts[0]] = kinds.get(facts[0], 0) + 1
         if facts[0] == 1:
             size = facts[2:5]
-    program.stdin.close()
-    program.stdout.close()
+    program.stdin.close()  # tells it to stop
+    while program.stdout.read(1 << 16):
+        pass
     return kinds, size, end, program.wait(20)
 
 
@@ -56,10 +57,10 @@ for abi in ("arm64-v8a", "armeabi-v7a"):
         camera = subprocess.Popen([testcam, "-dir", media, *args], stderr=subprocess.DEVNULL)
         time.sleep(1)
         got = run(abi, "test-password", True, 6)
-        check(f"{abi}: high resolution, {name}", got[0].get(2, 0) > 60 and got[0].get(3, 0) > 60 and got[1][0] == 1920 and got[3] == 0, got)
+        check(f"{abi}: high resolution, {name}", got[0].get(2, 0) > 60 and got[0].get(3, 0) > 60 and got[1] and got[1][0] == 1920 and got[3] == 0, got)
         if not args:
             got = run(abi, "test-password", False, 4)
-            check(f"{abi}: low resolution", got[0].get(2, 0) > 40 and got[1][0] == 640, got)
+            check(f"{abi}: low resolution", got[0].get(2, 0) > 40 and got[1] and got[1][0] == 640 and got[3] == 0, got)
             got = run(abi, "wrong", True, 4)
             check(f"{abi}: wrong password", got[2] == b"LOGIN", got)
         camera.kill()
