@@ -7,6 +7,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- One copy of the launcher: the one already open comes to the front (OneLauncher). -->
+    <uses-permission android:name="android.permission.REORDER_TASKS" />
+
     <queries>
         <intent>
             <action android:name="android.settings.HOME_SETTINGS" />

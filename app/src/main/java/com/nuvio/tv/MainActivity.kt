@@ -412,6 +412,7 @@ open class MainActivity : ComponentActivity() {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         if (com.nuvio.tv.core.launcher.LauncherSafeMode.redirect(this)) return // A start-up crash loop: safe mode instead
+        if (com.nuvio.tv.core.launcher.OneLauncher.settle(this, savedInstanceState != null) { open, asked -> (open as? MainActivity)?.onNewIntent(asked) }) return
         isFirstResumeAfterCreate = true
         window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
 
@@ -1895,6 +1896,8 @@ open class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         launcher.onDestroy()
         super.onDestroy()
-        PluginRuntimeHooks.onActivityDestroy()
+        com.nuvio.tv.core.launcher.OneLauncher.closed(this)
+        // Closed because another took its place, or was open already: that one stays the plugins' screen.
+        if (com.nuvio.tv.core.launcher.OneLauncher.noneOpen) PluginRuntimeHooks.onActivityDestroy()
     }
 }
