@@ -708,7 +708,7 @@
     <string name="camera_alert_vehicle">Vehicle at %1$s</string>
     <string name="camera_alert_animal">Animal at %1$s</string>
     <string name="camera_alert_hold">Hold Back to watch or mute</string>
-    <string name="camera_mute">Mute Alerts</string>
+    <string name="camera_alerts_mute">Mute Alerts</string>
     <string name="camera_mute_1h">For 1 Hour</string>
     <string name="camera_mute_3h">For 3 Hours</string>
     <string name="camera_mute_8h">For 8 Hours</string>

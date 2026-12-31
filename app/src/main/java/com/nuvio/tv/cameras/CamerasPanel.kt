@@ -144,7 +144,7 @@ private fun AlertsDialog(cameras: List<Camera>, onDismiss: () -> Unit) {
     val muted by CameraAlerts.mutedUntil.collectAsState()
     var muting by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { CameraAlerts.load(context) }
-    if (muting) FormDialog(R.string.camera_mute, onDismiss = { muting = false }) { first ->
+    if (muting) FormDialog(R.string.camera_alerts_mute, onDismiss = { muting = false }) { first ->
         MUTE_TIMES.forEachIndexed { index, (words, ms) ->
             NuvioMenuRow(
                 stringResource(words), onClick = { CameraAlerts.mute(context, ms); muting = false },
@@ -172,7 +172,7 @@ private fun AlertsDialog(cameras: List<Camera>, onDismiss: () -> Unit) {
             }
             val mutedNow = System.currentTimeMillis() < muted
             NuvioMenuRow(
-                stringResource(R.string.camera_mute), onClick = { if (mutedNow) CameraAlerts.mute(context, 0L) else muting = true },
+                stringResource(R.string.camera_alerts_mute), onClick = { if (mutedNow) CameraAlerts.mute(context, 0L) else muting = true },
                 value = when {
                     !mutedNow -> stringResource(R.string.camera_alerts_off)
                     muted == CameraAlerts.FOR_GOOD -> stringResource(R.string.camera_mute_on)

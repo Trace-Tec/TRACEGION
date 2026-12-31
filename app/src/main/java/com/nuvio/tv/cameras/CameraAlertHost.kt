@@ -107,7 +107,7 @@ private fun AskDialog(alert: CameraAlert) {
     LaunchedEffect(alert) { first.requestFocusAfterFrames() }
     NuvioMenuDialog(title = alert.words(), onDismiss = { CameraAlerts.answered() }) {
         NuvioMenuRow(stringResource(R.string.camera_watch), onClick = { CameraAlerts.answered(); CameraView.open(alert.camera) }, modifier = Modifier.focusRequester(first))
-        NuvioMenuHeading(stringResource(R.string.camera_mute))
+        NuvioMenuHeading(stringResource(R.string.camera_alerts_mute))
         MUTE_TIMES.forEach { (words, ms) ->
             NuvioMenuRow(stringResource(words), onClick = { CameraAlerts.mute(context, ms); CameraAlerts.answered() })
         }
