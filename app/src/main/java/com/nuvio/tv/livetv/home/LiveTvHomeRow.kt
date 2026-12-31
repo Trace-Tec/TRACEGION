@@ -290,7 +290,7 @@ private fun HomeCard(
                     model = art,
                     contentDescription = null,
                     contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                    modifier = Modifier.size(if (compact) 34.dp else 42.dp).clip(RoundedCornerShape(6.dp))
+                    modifier = Modifier.size(if (compact) 34.dp else 42.dp).clip(com.nuvio.tv.ui.theme.softShape(6.dp))
                 )
             } else {
                 ChannelLogo(
@@ -315,7 +315,7 @@ private fun HomeCard(
                 if (p != null) {
                     Spacer(Modifier.height(4.dp))
                     Box(
-                        modifier = Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp))
+                        modifier = Modifier.fillMaxWidth().height(3.dp).clip(com.nuvio.tv.ui.theme.softShape(2.dp))
                             .background(LiveLook.Tint.copy(alpha = 0.18f))
                     ) {
                         Box(

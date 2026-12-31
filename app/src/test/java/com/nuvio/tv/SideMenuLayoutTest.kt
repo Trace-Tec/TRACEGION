@@ -1,5 +1,13 @@
 package com.nuvio.tv
 
+import java.io.File
+import com.nuvio.tv.ui.components.pageBackground
+import com.nuvio.tv.domain.model.AppTheme
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.foundation.layout.fillMaxSize
+import android.view.View
+import android.graphics.Canvas
+import android.graphics.Bitmap
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
@@ -44,7 +52,7 @@ class SideMenuLayoutTest(private val modern: Boolean, private val logo: Boolean,
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "modern {0}, logo {1}, {2}")
         fun menus() = listOf(true, false).flatMap { modern ->
-            listOf(true, false).flatMap { logo -> listOfNotNull(AppSkin.CLASSIC, AppSkin.GLASS.takeIf { modern }).map { arrayOf<Any>(modern, logo, it) } }
+            listOf(true, false).flatMap { logo -> listOfNotNull(AppSkin.CLASSIC, AppSkin.MONOLITH, AppSkin.GLASS.takeIf { modern }).map { arrayOf<Any>(modern, logo, it) } }
         }
     }
 
@@ -55,6 +63,18 @@ class SideMenuLayoutTest(private val modern: Boolean, private val logo: Boolean,
     private val remote = object : InputModeManager {
         override val inputMode = InputMode.Keyboard
         override fun requestInputMode(inputMode: InputMode) = true
+    }
+
+    private lateinit var view: View
+
+    /** For the look workflow: only the menu a TV with the app's own theme shows. */
+    private fun shot(name: String) {
+        val folder = System.getenv("LOOK_SHOTS")?.takeIf { it.isNotBlank() && !logo && skin == AppSkin.MONOLITH } ?: return
+        Thread.sleep(400) // The steel is read on a thread of its own
+        settle()
+        val picture = compose.runOnIdle { Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) } }
+        File(folder).mkdirs()
+        File(folder, "$name-${if (modern) "modern" else "classic"}.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     @After
@@ -86,16 +106,19 @@ class SideMenuLayoutTest(private val modern: Boolean, private val logo: Boolean,
         LauncherMenuLogo.setShown(context, logo)
         asTelevision()
         compose.setContent {
-            NuvioTheme(launcherSkin = skin) {
+            view = LocalView.current
+            NuvioTheme(appTheme = AppTheme.TRACEGION, launcherSkin = skin) {
                 CompositionLocalProvider(
-                    LocalInputModeManager provides remote, LocalSideMenuFit provides true, LocalPhonePages provides { Box {} },
+                    LocalInputModeManager provides remote, LocalSideMenuFit provides true, LocalPhonePages provides { Box(androidx.compose.ui.Modifier.fillMaxSize().pageBackground()) {} },
                     LocalContentFocusRequester provides remember { FocusRequester() }
                 ) { Menu() }
             }
         }
         settle()
+        shot("menu-closed")
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() } // Back opens the menu
         settle()
+        shot("menu-open")
         compose.assertNothingCutOff { settle() }
     }
 }

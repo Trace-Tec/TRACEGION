@@ -131,7 +131,7 @@ internal fun LazyListScope.chanceTab(ev: SportsEvent, x: GameExtras, sides: List
                     x.draw?.let { add(Triple(it, Mui.Track, stringResource(R.string.iptv_sports_draw_side))) }
                     add(Triple(a, if (awayColor == homeColor) Mui.Track else awayColor, away?.team?.abbr ?: ""))
                 }.filter { it.first > 0.5 }
-                Row(Modifier.fillMaxWidth().height(22.dp).clip(RoundedCornerShape(6.dp))) {
+                Row(Modifier.fillMaxWidth().height(22.dp).clip(com.nuvio.tv.ui.theme.softShape(6.dp))) {
                     parts.forEach { (p, c, _) ->
                         Box(Modifier.weight(p.toFloat()).fillMaxHeight().background(c), contentAlignment = Alignment.Center) {
                             if (p >= 12) MuiText("${Math.round(p)}%", size = 12, strong = true)

@@ -256,7 +256,7 @@ private fun CategoryTab(
                 if (downFocusRequester != null) down = downFocusRequester
                 if (leftFocusRequester != null) start = leftFocusRequester
             }
-            .clip(RoundedCornerShape(20.dp))
+            .clip(com.nuvio.tv.ui.theme.softShape(20.dp))
             .background(bgColor)
             .border(
                 border = if (isFocused) {
@@ -264,7 +264,7 @@ private fun CategoryTab(
                 } else {
                     BorderStroke(borderWidth, borderColor)
                 },
-                shape = RoundedCornerShape(20.dp)
+                shape = com.nuvio.tv.ui.theme.softShape(20.dp)
             )
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(

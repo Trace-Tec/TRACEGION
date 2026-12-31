@@ -76,7 +76,7 @@ internal fun GuidePhoneGroupsButton(dayLabel: String, scale: Float, onClick: () 
     val label = stringResource(R.string.iptv_guide_phone_groups)
     Row(
         modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(com.nuvio.tv.ui.theme.softShape(8.dp))
             .background(guideSurface())
             .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 3.dp),

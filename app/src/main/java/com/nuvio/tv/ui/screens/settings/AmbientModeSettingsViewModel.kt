@@ -56,8 +56,8 @@ class AmbientModeSettingsViewModel @Inject constructor(
         viewModelScope.launch { dataStore.setShowDuringMusic(enabled) }
     }
 
-    fun setUsePhotos(enabled: Boolean) {
-        viewModelScope.launch { dataStore.setUsePhotos(enabled) }
+    fun setPictures(pictures: com.nuvio.tv.domain.model.AmbientPictures) {
+        viewModelScope.launch { dataStore.setPictures(pictures) }
     }
 
     fun setPhotoAlbum(albumId: String?) {

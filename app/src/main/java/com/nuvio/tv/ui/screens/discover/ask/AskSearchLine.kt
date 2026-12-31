@@ -68,7 +68,7 @@ class AskAccessViewModel @Inject constructor(vault: dagger.Lazy<AskKeyVault>, va
 
 @Composable
 fun AskSearchLine(query: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(NuvioTheme.radii.full)
+    val shape = NuvioTheme.shapes.chip
     val secondary = NuvioTheme.colors.Secondary
     Card(
         onClick = onClick,

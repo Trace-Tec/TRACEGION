@@ -1,5 +1,8 @@
 package com.nuvio.tv
 
+import com.nuvio.tv.ui.components.monolithSlab
+import com.nuvio.tv.ui.components.drawPlate
+import com.nuvio.tv.ui.components.skinPlate
 import com.nuvio.tv.ui.components.listEdgeFade
 import com.nuvio.tv.livetv.home.LiveTvHomeDrawer
 import com.nuvio.tv.ui.util.isRtlLayout
@@ -111,6 +114,7 @@ internal fun LegacySidebarScaffold(
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val pageChange = rememberMenuPageChange()
+    val soundContext = androidx.compose.ui.platform.LocalContext.current
     val drawerItemFocusRequesters = rememberDrawerItemFocusRequesters(drawerItems)
     // Side-menu Move (hold OK on a page): what's shown, and the carried page keeps the focus.
     androidx.compose.runtime.SideEffect { com.nuvio.tv.launcher.SidebarPageMenuRequest.publish(drawerItems, drawerState.currentValue == DrawerValue.Open) }
@@ -180,6 +184,7 @@ internal fun LegacySidebarScaffold(
 
     LaunchedEffect(drawerState.currentValue) {
         onSidebarExpandedChange(drawerState.currentValue == DrawerValue.Open)
+        if (drawerState.currentValue == DrawerValue.Open) com.nuvio.tv.core.launcher.NavigationSounds.onMenuOpened(soundContext)
     }
 
     // Back with the menu open closes it onto the page underneath. Composed only while it is open, so its
@@ -260,6 +265,8 @@ internal fun LegacySidebarScaffold(
                         .graphicsLayer {
                             alpha = legacySidebarPresence
                             translationX = -(1f - legacySidebarPresence) * 80.dp.toPx()
+                            // Not a layer of its own: that would cut off what the slab draws past its edge.
+                            compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
                         }
                         .then(
                             if (!pill) Modifier.background(NuvioTheme.colors.Background)
@@ -269,8 +276,9 @@ internal fun LegacySidebarScaffold(
                                 .padding(start = SIDE_PILL_MARGIN)
                                 .then(
                                     if (drawerWidth <= SIDE_PILL_MARGIN) Modifier
+                                    else if (NuvioTheme.skin.monolith) Modifier.monolithSlab(NuvioTheme.shapes.sidebar, open = drawerValue == DrawerValue.Open)
                                     else Modifier.skinPanel(
-                                        androidx.compose.foundation.shape.RoundedCornerShape(sidebarTokens.panelRadius),
+                                        androidx.compose.foundation.shape.RoundedCornerShape(com.nuvio.tv.ui.theme.softCorner(sidebarTokens.panelRadius)),
                                         // Not FLOATING: its blurred copy of the page held up the first frame of every opening.
                                         kind = if (drawerValue == DrawerValue.Open) SkinPanelKind.OVER_VIDEO else SkinPanelKind.RESTING
                                     )
@@ -581,7 +589,7 @@ private fun LegacySidebarButton(
         expanded && selected -> NuvioTheme.colors.OnSecondary
         else -> NuvioTheme.colors.TextSecondary
     }, selected = expanded && selected)
-    val iconTint = skinNavContent(isFocused, when {
+    val iconTint = if (NuvioTheme.skin.monolith && selected && !expanded) skinNavContent(true, NuvioTheme.colors.TextInverse) else skinNavContent(isFocused, when {
         isFocused -> NuvioTheme.colors.TextPrimary
         expanded && selected -> NuvioTheme.colors.OnSecondary
         selected -> NuvioTheme.colors.Secondary
@@ -594,6 +602,10 @@ private fun LegacySidebarButton(
     } else {
         null
     }
+    // Monolith: the page you are on is a plate of steel in the closed menu, and what is highlighted in the open one.
+    val steel = NuvioTheme.skin.monolith
+    val resting = steel && selected && !expanded
+    val ringColor = NuvioTheme.colors.FocusRing
     val itemScale = animateFloatAsState(
         // The highlighted entry nearly fills the menu: it has no room to grow much.
         targetValue = if (isFocused && expanded && !pill) 1.03f else 1f,
@@ -615,6 +627,7 @@ private fun LegacySidebarButton(
                 transformOrigin = TransformOrigin.Center
             }
             .then(com.nuvio.tv.launcher.sidebarCarried(launcherItem)) // Move
+            .skinPlate(isFocused, itemShape)
             .focusProperties { canFocus = expanded }
             .onFocusChanged { isFocused = it.hasFocus },
         colors = CardDefaults.colors(
@@ -634,7 +647,7 @@ private fun LegacySidebarButton(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .drawBehind { drawRect(fill.value) } // The card clips it to its shape
+                .drawBehind { if (resting) drawPlate(ringColor) else drawRect(fill.value) } // The card clips it to its shape
                 .semantics {
                     contentDescription = label
                     role = Role.Tab

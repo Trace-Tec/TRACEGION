@@ -291,7 +291,7 @@ internal fun FlyoutSection(text: String, addon: Boolean, count: Int) {
             LiveText(
                 androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_addon_tag),
                 color = NuvioTheme.colors.TextSecondary, size = osp(9f), weight = FontWeight.Bold,
-                modifier = Modifier.border(1.dp, NuvioTheme.colors.TextSecondary.copy(alpha = 0.4f), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp)
+                modifier = Modifier.border(1.dp, NuvioTheme.colors.TextSecondary.copy(alpha = 0.4f), com.nuvio.tv.ui.theme.softShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp)
             )
         }
         Spacer(Modifier.weight(1f))
@@ -322,7 +322,7 @@ internal fun FlyoutRow(
     val colors = liveCellColors(focused = isFocused, idle = if (ch.key == playingKey) Color.White.copy(alpha = 0.08f) else Color.Transparent)
     val accent = NuvioTheme.colors.Secondary
     val dim = NuvioTheme.colors.TextSecondary
-    val shape = RoundedCornerShape(8.dp)
+    val shape = com.nuvio.tv.ui.theme.softShape(8.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()

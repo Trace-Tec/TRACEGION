@@ -88,7 +88,7 @@ internal fun MuiSportsSidePanel(
             if (ev != null) {
                 PanelScoreBand(ev, now, use24h, hideScores)
                 val plays = rememberScoringPlays(ev, hideScores, vm)
-                if (plays.isNotEmpty()) Column(Modifier.fillMaxWidth().skinCard(RoundedCornerShape(14.dp), Mui.Card).padding(horizontal = 14.dp, vertical = 10.dp)) {
+                if (plays.isNotEmpty()) Column(Modifier.fillMaxWidth().skinCard(com.nuvio.tv.ui.theme.softShape(14.dp), Mui.Card).padding(horizontal = 14.dp, vertical = 10.dp)) {
                     PanelHeading(stringResource(R.string.iptv_sports_latest_scoring))
                     val sport = SportsCatalog.league(ev.leagueId)?.sport ?: Sport.OTHER
                     plays.takeLast(2).reversed().forEach { p ->
@@ -101,7 +101,7 @@ internal fun MuiSportsSidePanel(
                     }
                 }
             }
-            if (channelName != null) Column(Modifier.fillMaxWidth().skinCard(RoundedCornerShape(14.dp), Mui.Card).padding(horizontal = 14.dp, vertical = 10.dp)) {
+            if (channelName != null) Column(Modifier.fillMaxWidth().skinCard(com.nuvio.tv.ui.theme.softShape(14.dp), Mui.Card).padding(horizontal = 14.dp, vertical = 10.dp)) {
                 PanelHeading(stringResource(R.string.msp_watching_on))
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                     MuiText(channelName, size = 15, weight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
@@ -178,7 +178,7 @@ internal fun PanelScoreBand(ev: SportsEvent, now: Long, use24h: Boolean, hideSco
     val c1 = if (two) rememberTeamPaint(sides[0].team) else officialLeagueColor(league)
     val c2 = if (two) rememberTeamPaint(sides[1].team) else companion(officialLeagueColor(league))
     Row(
-        Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(16.dp)).sportsGradient(c1, c2).padding(horizontal = 20.dp),
+        Modifier.fillMaxWidth().height(104.dp).clip(com.nuvio.tv.ui.theme.softShape(16.dp)).sportsGradient(c1, c2).padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (two) MuiTeamLogo(sides[0].team, PANEL_CREST)
@@ -216,7 +216,7 @@ private fun ChannelsCard(vm: SportsViewModel, ev: SportsEvent, mine: List<Channe
     val onNow by produceState<Map<String, EpgProgram?>>(emptyMap(), ev.id, now / 300_000L) {
         value = runCatching { vm.repo.nowAndNext(shown.map { it.channel.key }.toSet()).mapValues { it.value.first } }.getOrDefault(emptyMap())
     }
-    Column(modifier.skinCard(RoundedCornerShape(16.dp), Mui.Card).padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.skinCard(com.nuvio.tv.ui.theme.softShape(16.dp), Mui.Card).padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PanelHeading(stringResource(R.string.msp_on_your_channels))
         shown.forEach { m ->
             val p = onNow[m.channel.key]
@@ -231,7 +231,7 @@ private fun ChannelsCard(vm: SportsViewModel, ev: SportsEvent, mine: List<Channe
                     )
                 }
                 m.quality?.let {
-                    Box(Modifier.clip(RoundedCornerShape(6.dp)).border(1.dp, Mui.Dim, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp)) {
+                    Box(Modifier.clip(com.nuvio.tv.ui.theme.softShape(6.dp)).border(1.dp, Mui.Dim, com.nuvio.tv.ui.theme.softShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp)) {
                         MuiText(it, size = 11, weight = FontWeight.Bold, color = Mui.Text.copy(alpha = 0.85f))
                     }
                 }

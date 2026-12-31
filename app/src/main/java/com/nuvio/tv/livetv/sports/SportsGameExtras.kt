@@ -167,7 +167,7 @@ private fun FormPanel(x: GameExtras) {
                 LiveText(f.team, color = NuvioColors.TextPrimary, size = SportsType.Small, weight = FontWeight.ExtraBold, modifier = Modifier.width(92.dp))
                 f.results.forEach { r ->
                     Box(
-                        Modifier.padding(end = 4.dp).size(18.dp).clip(RoundedCornerShape(4.dp)).background(
+                        Modifier.padding(end = 4.dp).size(18.dp).clip(com.nuvio.tv.ui.theme.softShape(4.dp)).background(
                             when (r) { "W" -> SportsLook.Win; "L" -> SportsLook.Loss; else -> SportsLook.Draw }
                         ),
                         contentAlignment = Alignment.Center
@@ -223,7 +223,7 @@ private fun ChanceBar(ev: SportsEvent, x: GameExtras, awayColor: Color, homeColo
         val d = x.draw?.let { Triple(it, SportsLook.Draw, sportsText(R.string.sportsui_draw_caps)) }
         if (homeFirst) { add(h); d?.let { add(it) }; add(a) } else { add(a); d?.let { add(it) }; add(h) }
     }.filter { it.first > 0.5 }
-    Row(Modifier.fillMaxWidth().height(18.dp).clip(RoundedCornerShape(5.dp))) {
+    Row(Modifier.fillMaxWidth().height(18.dp).clip(com.nuvio.tv.ui.theme.softShape(5.dp))) {
         parts.forEach { (p, c, _) ->
             Box(Modifier.weight(p.toFloat()).fillMaxHeight().background(c), contentAlignment = Alignment.Center) {
                 if (p >= 12) LiveText("${Math.round(p)}%", color = NuvioColors.TextPrimary, size = SportsType.Tiny, weight = FontWeight.Black)
@@ -267,7 +267,7 @@ private fun TablePanel(x: GameExtras, opens: Boolean) {
                 modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
         }
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(5.dp))
+            Modifier.fillMaxWidth().clip(com.nuvio.tv.ui.theme.softShape(5.dp))
                 .background(if (r.mine) NuvioColors.TextPrimary.copy(alpha = 0.10f) else Color.Transparent)
                 .padding(horizontal = 4.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -303,8 +303,8 @@ private fun StatsPanel(x: GameExtras, sides: List<Side>, awayColor: Color, homeC
             val total = (ln ?: 0.0) + (rn ?: 0.0)
             Row(Modifier.fillMaxWidth().height(5.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 val lw = if (total > 0) ((ln ?: 0.0) / total).toFloat().coerceIn(0.03f, 0.97f) else 0.5f
-                Box(Modifier.weight(lw).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(lc))
-                Box(Modifier.weight(1f - lw).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(rc))
+                Box(Modifier.weight(lw).fillMaxHeight().clip(com.nuvio.tv.ui.theme.softShape(3.dp)).background(lc))
+                Box(Modifier.weight(1f - lw).fillMaxHeight().clip(com.nuvio.tv.ui.theme.softShape(3.dp)).background(rc))
             }
         }
     }

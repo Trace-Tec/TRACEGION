@@ -54,7 +54,7 @@ ON_PURPOSE = {
 # up to 8 dp), surfaces with a border of their own and gradients are left alone.
 CARD_FILL = re.compile(r"\.?clip\((?P<shape>(?:[^()]|\([^()]*\))*)\)\s*\.background\((?!Brush)(?P<fill>(?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)(?!\s*\.border\()")
 CARD_COLOUR = re.compile(r"\b(?:Mui\.(?:Card|Raised|Sheer|Panel)|BackgroundCard|BackgroundElevated|SurfaceVariant|SportsLook\.Card(?:Raised)?|ModernLook\.Card(?:Raised)?)\b")
-SMALL = re.compile(r"RoundedCornerShape\((?:[1-8]\.dp|(?:NuvioTheme\.)?radii\.(?:xxs|xs|sm))\)")
+SMALL = re.compile(r"(?:RoundedCornerShape|softShape)\((?:[1-8]\.dp|(?:NuvioTheme\.)?radii\.(?:xxs|xs|sm))\)")
 # Many small cells on one glass panel: an edge on each would be busy, and drawn for every cell while scrolling.
 PLAIN_CARDS = {"livetv/mui/MuiGuide.kt"}
 

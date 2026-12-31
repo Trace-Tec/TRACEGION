@@ -194,7 +194,7 @@ internal fun ChannelLine(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (teams != null && teams.size == 2) {
-            Row(Modifier.size(width = 34.dp, height = 22.dp).clip(RoundedCornerShape(5.dp))) {
+            Row(Modifier.size(width = 34.dp, height = 22.dp).clip(com.nuvio.tv.ui.theme.softShape(5.dp))) {
                 Box(Modifier.weight(1f).fillMaxHeight().background(teams[0]))
                 Box(Modifier.weight(1f).fillMaxHeight().background(teams[1]))
             }

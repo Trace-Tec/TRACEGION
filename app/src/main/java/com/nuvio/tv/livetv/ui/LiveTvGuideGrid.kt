@@ -154,7 +154,7 @@ internal fun GuideHeader(
             GuideGearButton(Modifier.focusRequester(gearFocus), onOpen = onGear, onDown = onGearDown)
             Spacer(Modifier.width(10.dp))
             Row(
-                modifier = Modifier.glass(guideInfoGlass(settings.guideInfoBackground), RoundedCornerShape(12.dp))
+                modifier = Modifier.glass(guideInfoGlass(settings.guideInfoBackground), com.nuvio.tv.ui.theme.softShape(12.dp))
                     .padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -237,7 +237,7 @@ internal fun GuideHeader(
                         if (GuideInfoPart.TAGS !in hid && channel.catchup != null && block?.program?.channelNameSchedule == null) {
                             Spacer(Modifier.width(6.dp))
                             LiveTag(stringResource(R.string.iptv_bar_tag_catchup), Color.Transparent, NuvioTheme.colors.TextSecondary,
-                                Modifier.border(1.dp, NuvioTheme.colors.Border, RoundedCornerShape(5.dp)))
+                                Modifier.border(1.dp, NuvioTheme.colors.Border, com.nuvio.tv.ui.theme.softShape(5.dp)))
                         }
                     }
                     Spacer(Modifier.height(6.dp))
@@ -365,7 +365,7 @@ internal fun ProgressBar(
         modifier = modifier
             .width(260.dp)
             .height(4.dp)
-            .clip(RoundedCornerShape(2.dp))
+            .clip(com.nuvio.tv.ui.theme.softShape(2.dp))
             .background(trackColor ?: NuvioTheme.colors.Border)
     ) {
         Box(
@@ -523,7 +523,7 @@ internal fun GuideRow(
                 LiveText(
                     quality,
                     modifier = Modifier
-                        .border(1.dp, if (channelFocused) cell.text else NuvioTheme.colors.TextTertiary, RoundedCornerShape(3.dp))
+                        .border(1.dp, if (channelFocused) cell.text else NuvioTheme.colors.TextTertiary, com.nuvio.tv.ui.theme.softShape(3.dp))
                         .padding(horizontal = 3.dp),
                     color = if (channelFocused) cell.text else NuvioTheme.colors.TextSecondary,
                     size = gsp(9f),

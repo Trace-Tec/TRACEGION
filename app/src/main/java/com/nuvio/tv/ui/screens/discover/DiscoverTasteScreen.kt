@@ -333,7 +333,7 @@ private fun DiscoverPosterTile(title: DiscoverShapingTitle, width: Dp, onClick: 
                     Modifier
                         .align(Alignment.BottomEnd)
                         .padding(NuvioTheme.spacing.xs)
-                        .background(NuvioTheme.colors.Background.copy(alpha = .72f), RoundedCornerShape(NuvioTheme.radii.full))
+                        .background(NuvioTheme.colors.Background.copy(alpha = .72f), NuvioTheme.shapes.chip)
                         .padding(horizontal = NuvioTheme.spacing.xs, vertical = NuvioTheme.spacing.xxs)
                 ) { DiscoverRatingIcon(thumb, 14.dp) }
             }
@@ -457,7 +457,7 @@ private fun DiscoverLearn(
 
 @Composable
 internal fun DiscoverTrack(share: Float, modifier: Modifier, strongest: Boolean = true) {
-    val shape = RoundedCornerShape(NuvioTheme.radii.full)
+    val shape = NuvioTheme.shapes.chip
     Box(modifier.height(NuvioTheme.spacing.sm).background(NuvioTheme.colors.TextPrimary.copy(alpha = .12f), shape)) {
         Box(Modifier.fillMaxHeight().fillMaxWidth(share.coerceIn(0f, 1f)).alpha(if (strongest) 1f else SOFTER_BAR).background(NuvioTheme.colors.Secondary, shape))
     }

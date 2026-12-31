@@ -148,10 +148,10 @@
     <string name="preflight_ready_body">"Scansiona il codice con il telefono: al resto pensa lui."</string>
     <string name="preflight_ready_body_fire">"Scansiona il codice con il telefono. Quando la TV mostra una richiesta di connessione e poi Consenti debug, premi ogni volta Giù, poi OK."</string>
     <string name="setup_flow_welcome_heading">"Iniziamo la configurazione"</string>
-    <string name="setup_home_body">"Android ti chiederà di scegliere un\'app Home. Scegli Tracegion, poi Imposta come predefinita."</string>
+    <string name="setup_home_body">"Android ti chiederà di scegliere un\'app Home. Scegli Monolith, poi Imposta come predefinita."</string>
     <string name="setup_home_title">"Rendi Nuvio la tua app Home"</string>
     <string name="setup_notifications_body">"Permette a Nuvio di mostrare le notifiche della TV sotto la campanella nella Home."</string>
-    <string name="setup_notifications_hint">"Nell\'elenco che si apre, attiva Tracegion, poi premi Indietro."</string>
+    <string name="setup_notifications_hint">"Nell\'elenco che si apre, attiva Monolith, poi premi Indietro."</string>
     <string name="setup_notifications_title">"Mostra le notifiche della TV"</string>
     <string name="setup_override_blocked">"Android blocca questa opzione per le app non installate dal Play Store, e questa TV non ha un menu per consentirla."</string>
     <string name="setup_override_body">"Google TV apre prima la propria schermata Home. Il controllo del tasto Home permette a Nuvio di prenderne il posto."</string>
@@ -282,8 +282,6 @@
     <string name="launcher_settings_wake_recovery_desc">"Per le TV in cui Home non risponde al telecomando dopo lo standby finché non si preme di nuovo. Tiene attivo il controllo del tasto Home per ripristinare la Home a ogni risveglio e riapre l\'app che stavi guardando. Richiede il controllo attivo."</string>
     <string name="launcher_settings_leave_keys_to_tv">"Lascia i tasti del telecomando alla TV"</string>
     <string name="launcher_settings_leave_keys_to_tv_desc">"Per le TV in cui tenere premuto il volume lo sposta di un solo passo. Home apre ancora Nuvio, ma fuori da Nuvio la mappatura tasti, i tasti App e Impostazioni e la doppia pressione di Home non funzionano più."</string>
-    <string name="launcher_settings_navigation_sounds">"Suoni di navigazione"</string>
-    <string name="launcher_settings_navigation_sounds_desc">"Un lieve clic a ogni spostamento dell\'evidenziazione. Silenzioso durante la riproduzione."</string>
     <string name="launcher_settings_section_now_playing">"In riproduzione"</string>
     <string name="launcher_settings_now_playing_card">"In riproduzione nella Home"</string>
     <string name="launcher_settings_sports_scores">"Risultati sportivi nella Home"</string>
@@ -410,7 +408,7 @@
     <string name="launcher_settings_off">"Off"</string>
     <string name="button_mapper_previous">"Precedente"</string>
     <string name="setup_compile_why">Perché vedo questo?</string>
-    <string name="setup_compile_why_body">Dopo una nuova installazione o un aggiornamento, le app non installate dal Google Play Store richiedono un passaggio di “ottimizzazione”. Tracegion lo rimanda alla prima volta che metti il dispositivo in standby, così puoi iniziare subito dopo l\'installazione.\n\nL\'ottimizzazione fa funzionare l\'app in modo più efficiente, fluido e affidabile. Succede una sola volta dopo ogni aggiornamento.</string>
+    <string name="setup_compile_why_body">Dopo una nuova installazione o un aggiornamento, le app non installate dal Google Play Store richiedono un passaggio di “ottimizzazione”. Monolith lo rimanda alla prima volta che metti il dispositivo in standby, così puoi iniziare subito dopo l\'installazione.\n\nL\'ottimizzazione fa funzionare l\'app in modo più efficiente, fluido e affidabile. Succede una sola volta dopo ogni aggiornamento.</string>
     <string name="preflight_checking">Controllo di %1$s…</string>
     <string name="preflight_is_on">%1$s è attivo</string>
     <string name="preflight_is_off">%1$s non è ancora attivo</string>
@@ -543,7 +541,7 @@
     <string name="launcher_settings_ambient_info_weather">"Mostra solo il meteo"</string>
     <string name="launcher_settings_ambient_info_none">"Nascondi entrambi"</string>
 <string name="setup_scan_heading">Scansiona per iniziare</string>
-<string name="setup_scan_body">Ti faremo accedere a Nuvio e renderemo Tracegion la schermata Home del dispositivo.</string>
+<string name="setup_scan_body">Ti faremo accedere a Nuvio e renderemo Monolith la schermata Home del dispositivo.</string>
 <string name="setup_failed_retry">Premi Riprova sul telefono oppure scegli ? per ricevere aiuto.</string>
 <string name="setup_phone_late">Il telefono non si collega? Scegli ? per ricevere aiuto.</string>
 <string name="setup_help_title">Serve aiuto?</string>
@@ -562,7 +560,7 @@
     <string name="side_menu_line_above_nutube">Linea sopra nuTube</string>
     <string name="side_menu_line_above_nutube_desc">"La linea sottile sopra nuTube nel menu laterale."</string>
     <string name="side_menu_logo">Logo</string>
-    <string name="side_menu_logo_desc">"Il logo di Tracegion in cima al menu laterale, nel colore scelto per l\'icona dell\'app."</string>
+    <string name="side_menu_logo_desc">"Il logo di Monolith in cima al menu laterale, nel colore scelto per l\'icona dell\'app."</string>
     <string name="launcher_settings_interface_size">Dimensione interfaccia</string>
     <string name="launcher_settings_interface_size_desc">Quanto è grande tutto nella Home. Più piccolo fa stare più cose sullo schermo. Le dimensioni di riquadri app e poster valgono comunque.</string>
     <string name="launcher_settings_text_size">Dimensione testo</string>

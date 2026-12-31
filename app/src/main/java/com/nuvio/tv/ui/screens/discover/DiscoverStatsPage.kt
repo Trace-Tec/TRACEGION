@@ -271,7 +271,7 @@ private fun StatsHeader(span: DiscoverStatsSpan, focus: (String) -> Modifier, on
         },
         beside = {
             Row(
-                Modifier.background(NuvioTheme.colors.BackgroundCard, RoundedCornerShape(NuvioTheme.radii.full)).padding(NuvioTheme.spacing.xxs),
+                Modifier.background(NuvioTheme.colors.BackgroundCard, NuvioTheme.shapes.chip).padding(NuvioTheme.spacing.xxs),
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxs)
             ) {
                 DiscoverStatsSpan.entries.forEach { each ->
@@ -375,7 +375,7 @@ private fun KindSplit(stats: DiscoverStats, modifier: Modifier) {
     val shows = stats.showMinutes.toFloat() / stats.minutes
     val showPercent = Math.round(shows * 100)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)) {
-        Row(Modifier.fillMaxWidth().height(SPLIT).clip(RoundedCornerShape(NuvioTheme.radii.full)), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxs)) {
+        Row(Modifier.fillMaxWidth().height(SPLIT).clip(NuvioTheme.shapes.chip), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxs)) {
             if (shows > 0f) Box(Modifier.weight(shows).fillMaxHeight().background(NuvioTheme.colors.Secondary))
             if (shows < 1f) Box(Modifier.weight(1f - shows).fillMaxHeight().background(NuvioTheme.colors.Secondary.copy(alpha = .45f)))
         }
@@ -493,7 +493,7 @@ private fun GenreList(
 
 @Composable
 private fun Track(share: Float, color: Color, onWhite: Boolean, modifier: Modifier) {
-    val shape = RoundedCornerShape(NuvioTheme.radii.full)
+    val shape = NuvioTheme.shapes.chip
     val rest = if (onWhite) NuvioTheme.colors.Background else NuvioTheme.colors.TextPrimary
     Box(modifier.height(NuvioTheme.spacing.xs).background(rest.copy(alpha = .14f), shape)) {
         Box(Modifier.fillMaxHeight().fillMaxWidth(share.coerceIn(0f, 1f)).background(color, shape))

@@ -37,7 +37,7 @@ OWN = re.compile(r"ui/theme/|ui/components/(?:Nuvio\w+|SkinSurfaces|SkinFrost|Pa
 PATTERNS = {
     "highlights": re.compile(r"\b(?:skinControlRing|skinFocusFill)\s*\(|\bfocusRing\s*\.\s*(?:border|brush)\s*\("),
     "buttons": re.compile(r"(?<![\w.])(?:Button|OutlinedButton|WideButton|IconButton|OutlinedIconButton|Card|ClassicCard|CompactCard|Surface)\s*\((?!\s*\))"),
-    "corners": re.compile(r"\bRoundedCornerShape\s*\([^()]*?\b\d+(?:\.\d+)?f?\.dp"),
+    "corners": re.compile(r"\b(?:RoundedCornerShape|softShape)\s*\([^()]*?\b\d+(?:\.\d+)?f?\.dp"),
     "fonts": re.compile(r"\bfontFamily\s*=(?!=)"),
 }
 KINDS = (*PATTERNS, "dates", "sizes", "tiles", "keysonly", "textboxes")

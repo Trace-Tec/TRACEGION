@@ -85,7 +85,7 @@ private fun ProfileEditorTabItem(
         animationSpec = tween(120),
         label = "profileEditorTabText"
     )
-    val shape = RoundedCornerShape(20.dp)
+    val shape = com.nuvio.tv.ui.theme.softShape(20.dp)
 
     Text(
         text = label,

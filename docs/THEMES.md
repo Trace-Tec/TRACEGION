@@ -1,7 +1,7 @@
 # Themes
 
 A theme decides how menus, buttons, panels and highlights are drawn. It never moves, renames or removes anything.
-There are three: **Classic** (the look the app always had), **Glass** (Liquid Glass, the default: clear navy panels whose
+There are four. **Monolith** is the default: Glass's colours in steel and space (see "Monolith" below). Then **Classic** (the look the app always had), **Glass** (Liquid Glass: clear navy panels whose
 edge runs through the accent's colours, and a highlight that breathes) and **Material** (solid tones of the accent, bolder headings, after m3-home). Settings › Appearance & Themes picks one for the launcher and one for Settings, apart from each
 other. Both are kept per profile (`launcher_skin`, `settings_skin` in `ThemeDataStore`).
 
@@ -90,6 +90,17 @@ behind it: a page's artwork, the highlighted show's picture in the guide, the hi
 With `sideMenuPill` the older side menu floats over the page. The page's content still starts beside it, but its paint
 and artwork run under it to the edge of the screen, through `LocalPageUnderMenu` (set in `NuvioNavHost.kt`). Classic
 keeps its solid bar.
+
+## Monolith
+
+- `SkinSpec.monolith` turns on what only it draws (`ui/components/MonolithSurfaces.kt`, `ui/theme/MonolithPaint.kt`): a
+  highlighted button is a plate of polished steel (`skinPlate`), the side menu a slab (`monolithSlab`), pages stand in
+  space (`SpaceBrush`, `drawSpace`), and page names are steel (`skinWord`).
+- Everything is square cut. `NuvioTheme.radii` and `shapes` give the cut sizes while it is on, and a corner typed into a
+  page goes through `softShape(n.dp)`, which cuts it too. What is really round (dots, avatars) stays round.
+- A plate is drawn over the button at its own size, so nothing but pictures grows (`buttonLift` 1).
+- It stays whole in Performance Mode but for the blur: it is still pictures and gradients. The highlight pulses there in
+  small steps, and only once it has come to rest.
 
 ## What Glass costs
 

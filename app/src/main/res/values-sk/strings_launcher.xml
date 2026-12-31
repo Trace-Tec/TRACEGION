@@ -147,10 +147,10 @@
     <string name="preflight_ready_body">"Naskenujte kód telefónom a ten urobí zvyšok."</string>
     <string name="preflight_ready_body_fire">"Naskenujte kód telefónom. Keď televízor zobrazí žiadosť o pripojenie a potom povolenie ladenia, pri každej stlačte Dole a potom OK."</string>
     <string name="setup_flow_welcome_heading">"Poďme to nastaviť"</string>
-    <string name="setup_home_body">"Android vás požiada o výber domovskej aplikácie. Vyberte Tracegion a potom Nastaviť ako predvolené."</string>
+    <string name="setup_home_body">"Android vás požiada o výber domovskej aplikácie. Vyberte Monolith a potom Nastaviť ako predvolené."</string>
     <string name="setup_home_title">"Nastavte Nuvio ako domovskú aplikáciu"</string>
     <string name="setup_notifications_body">"Umožní Nuviu zobrazovať upozornenia televízora pod zvončekom na domovskej obrazovke."</string>
-    <string name="setup_notifications_hint">"V otvorenom zozname zapnite Tracegion a stlačte Späť."</string>
+    <string name="setup_notifications_hint">"V otvorenom zozname zapnite Monolith a stlačte Späť."</string>
     <string name="setup_notifications_title">"Zobrazovať upozornenia televízora"</string>
     <string name="setup_override_blocked">"Android tento prepínač blokuje pri aplikáciách, ktoré nie sú z Obchodu Play, a tento televízor nemá ponuku na jeho povolenie."</string>
     <string name="setup_override_body">"Google TV najprv otvára vlastnú domovskú obrazovku. Prevzatie tlačidla Home umožní Nuviu zaujať jej miesto."</string>
@@ -281,8 +281,6 @@
     <string name="launcher_settings_wake_recovery_desc">"Pre televízory, kde Domov po pohotovostnom režime nereaguje na ovládač, kým znova nestlačíte Home. Udržiava prevzatie tlačidla Home v chode, po každom prebudení vráti Domov a otvorí aplikáciu, ktorú ste pozerali. Vyžaduje zapnuté prevzatie."</string>
     <string name="launcher_settings_leave_keys_to_tv">"Nechať tlačidlá ovládača televízoru"</string>
     <string name="launcher_settings_leave_keys_to_tv_desc">"Pre televízory, kde podržanie hlasitosti urobí len jeden krok. Home stále otvára Nuvio, ale mimo Nuvia prestane fungovať mapovanie tlačidiel, tlačidlá Aplikácie a Nastavenia a dvojité stlačenie Home."</string>
-    <string name="launcher_settings_navigation_sounds">"Zvuky navigácie"</string>
-    <string name="launcher_settings_navigation_sounds_desc">"Jemné kliknutie pri každom pohybe zvýraznenia. Ticho, kým niečo hrá."</string>
     <string name="launcher_settings_section_now_playing">"Práve hrá"</string>
     <string name="launcher_settings_now_playing_card">"Práve hrá na Domov"</string>
     <string name="launcher_settings_sports_scores">"Športové výsledky na Domov"</string>
@@ -413,7 +411,7 @@
     </plurals>
     <string name="button_mapper_previous">"Predchádzajúce"</string>
     <string name="setup_compile_why">Prečo to vidím?</string>
-    <string name="setup_compile_why_body">Po novej inštalácii alebo aktualizácii potrebujú aplikácie mimo Google Play krok „optimalizácie“. Tracegion ho odkladá až do prvého uspania zariadenia, aby ste mohli začať hneď po inštalácii.\n\nOptimalizácia zabezpečí efektívnejší, plynulejší a spoľahlivejší chod. Prebehne len raz po každej aktualizácii.</string>
+    <string name="setup_compile_why_body">Po novej inštalácii alebo aktualizácii potrebujú aplikácie mimo Google Play krok „optimalizácie“. Monolith ho odkladá až do prvého uspania zariadenia, aby ste mohli začať hneď po inštalácii.\n\nOptimalizácia zabezpečí efektívnejší, plynulejší a spoľahlivejší chod. Prebehne len raz po každej aktualizácii.</string>
     <string name="preflight_checking">Kontrola: %1$s…</string>
     <string name="preflight_is_on">%1$s je zapnuté</string>
     <string name="preflight_is_off">%1$s ešte nie je zapnuté</string>
@@ -546,7 +544,7 @@
     <string name="launcher_settings_ambient_info_weather">"Zobraziť iba počasie"</string>
     <string name="launcher_settings_ambient_info_none">"Skryť oboje"</string>
 <string name="setup_scan_heading">Začnite naskenovaním</string>
-<string name="setup_scan_body">Prihlásime vás do Nuvio a nastavíme Tracegion ako domovskú obrazovku zariadenia.</string>
+<string name="setup_scan_body">Prihlásime vás do Nuvio a nastavíme Monolith ako domovskú obrazovku zariadenia.</string>
 <string name="setup_failed_retry">V telefóne stlačte Skúsiť znova alebo vyberte ? pre pomoc.</string>
 <string name="setup_phone_late">Telefón sa nepripája? Vyberte ? pre pomoc.</string>
 <string name="setup_help_title">Potrebujete pomoc?</string>
@@ -565,7 +563,7 @@
     <string name="side_menu_line_above_nutube">Čiara nad nuTube</string>
     <string name="side_menu_line_above_nutube_desc">"Tenká čiara nad nuTube v bočnom menu."</string>
     <string name="side_menu_logo">Logo</string>
-    <string name="side_menu_logo_desc">"Logo Tracegion v hornej časti bočného menu, vo farbe zvolenej pre ikonu aplikácie."</string>
+    <string name="side_menu_logo_desc">"Logo Monolith v hornej časti bočného menu, vo farbe zvolenej pre ikonu aplikácie."</string>
     <string name="launcher_settings_interface_size">Veľkosť rozhrania</string>
     <string name="launcher_settings_interface_size_desc">Aké veľké je všetko na Domov. Menšie znamená viac na obrazovke. Veľkosti dlaždíc aplikácií a plagátov stále platia.</string>
     <string name="launcher_settings_text_size">Veľkosť textu</string>

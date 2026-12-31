@@ -122,7 +122,7 @@ private fun ScanCard(phoneUrl: String?, body: String, status: String, tone: Phon
                 bitmap = qr.asImageBitmap(),
                 contentDescription = stringResource(R.string.self_setup_scan_phone),
                 modifier = Modifier.weight(1f, fill = false).heightIn(max = 184.dp).aspectRatio(1f, matchHeightConstraintsFirst = true)
-                    .clip(RoundedCornerShape(16.dp)).background(Color.White).padding(10.dp) // theme-check: ok: a QR code's white
+                    .clip(com.nuvio.tv.ui.theme.softShape(16.dp)).background(Color.White).padding(10.dp) // theme-check: ok: a QR code's white
             )
             Spacer(Modifier.height(12.dp))
             OpenLinkButton(phoneUrl.orEmpty(), page = phoneUrl)
@@ -140,7 +140,7 @@ private fun ScanCard(phoneUrl: String?, body: String, status: String, tone: Phon
     }
 }
 
-private val CARD_SHAPE = RoundedCornerShape(24.dp)
+private val CARD_SHAPE get() = com.nuvio.tv.ui.theme.softShape(24.dp)
 private val CARD_FILL = Color(0x0FFFFFFF) // theme-check: ok: the promo art's cards
 private val CARD_BORDER = Color(0x1FFFFFFF) // theme-check: ok: the promo art's cards
 internal val PROMO_TEXT = listOf(Color(0xFFB39DFF), Color(0xFF7FB0FF), Color(0xFF5CD0EE)) // theme-check: ok: the promo art's slogan

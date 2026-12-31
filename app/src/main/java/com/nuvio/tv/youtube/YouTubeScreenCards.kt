@@ -254,12 +254,12 @@ internal fun BoxScope.CardMarks(item: YtItem) {
                 .align(Alignment.BottomStart)
                 .padding(horizontal = 10.dp, vertical = NuvioTheme.spacing.xs)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(1.5.dp))
+                .clip(com.nuvio.tv.ui.theme.softShape(1.5.dp))
                 .height(3.dp)
                 .background(NuTubeColors.Shade.copy(alpha = 0.3f))
         ) {
             Box(
-                Modifier.fillMaxWidth(watched / 100f).clip(RoundedCornerShape(1.5.dp)).height(3.dp)
+                Modifier.fillMaxWidth(watched / 100f).clip(com.nuvio.tv.ui.theme.softShape(1.5.dp)).height(3.dp)
                     .background(NuvioTheme.colors.Secondary)
             )
         }

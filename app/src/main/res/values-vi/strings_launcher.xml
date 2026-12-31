@@ -148,10 +148,10 @@
     <string name="preflight_ready_body">"Quét mã bằng điện thoại, phần còn lại điện thoại sẽ lo."</string>
     <string name="preflight_ready_body_fire">"Quét mã bằng điện thoại. Khi TV hiện yêu cầu kết nối rồi cho phép gỡ lỗi, nhấn Xuống rồi OK ở mỗi lần."</string>
     <string name="setup_flow_welcome_heading">"Cùng thiết lập nào"</string>
-    <string name="setup_home_body">"Android sẽ yêu cầu bạn chọn ứng dụng màn hình chính. Chọn Tracegion, rồi Đặt làm mặc định."</string>
+    <string name="setup_home_body">"Android sẽ yêu cầu bạn chọn ứng dụng màn hình chính. Chọn Monolith, rồi Đặt làm mặc định."</string>
     <string name="setup_home_title">"Đặt Nuvio làm ứng dụng màn hình chính"</string>
     <string name="setup_notifications_body">"Cho phép Nuvio hiện thông báo của TV dưới biểu tượng chuông trên Trang chủ."</string>
-    <string name="setup_notifications_hint">"Trong danh sách mở ra, bật Tracegion rồi nhấn Quay lại."</string>
+    <string name="setup_notifications_hint">"Trong danh sách mở ra, bật Monolith rồi nhấn Quay lại."</string>
     <string name="setup_notifications_title">"Hiện thông báo của TV"</string>
     <string name="setup_override_blocked">"Android chặn công tắc này với ứng dụng không cài từ Play Store, và TV này không có menu để cho phép."</string>
     <string name="setup_override_body">"Google TV mở màn hình chính của riêng nó trước. Ghi đè nút Home cho phép Nuvio thay thế."</string>
@@ -282,8 +282,6 @@
     <string name="launcher_settings_wake_recovery_desc">"Dành cho TV mà Trang chủ không phản hồi điều khiển sau chế độ chờ cho đến khi nhấn Home lần nữa. Giữ ghi đè nút Home hoạt động để đưa Trang chủ trở lại sau mỗi lần thức và mở lại ứng dụng bạn đang xem. Cần bật ghi đè."</string>
     <string name="launcher_settings_leave_keys_to_tv">"Để TV xử lý các nút điều khiển"</string>
     <string name="launcher_settings_leave_keys_to_tv_desc">"Dành cho TV mà giữ nút âm lượng chỉ đổi một nấc. Home vẫn mở Nuvio, nhưng ngoài Nuvio thì Trình gán nút, nút Ứng dụng và Cài đặt cùng nhấn đúp Home sẽ ngừng hoạt động."</string>
-    <string name="launcher_settings_navigation_sounds">"Âm thanh điều hướng"</string>
-    <string name="launcher_settings_navigation_sounds_desc">"Tiếng tách nhẹ mỗi khi vùng chọn di chuyển. Im lặng khi đang phát nội dung."</string>
     <string name="launcher_settings_section_now_playing">"Đang phát"</string>
     <string name="launcher_settings_now_playing_card">"Đang phát trên Trang chủ"</string>
     <string name="launcher_settings_sports_scores">"Tỷ số thể thao trên Trang chủ"</string>
@@ -404,7 +402,7 @@
     </plurals>
     <string name="button_mapper_previous">"Trước"</string>
     <string name="setup_compile_why">Vì sao tôi thấy mục này?</string>
-    <string name="setup_compile_why_body">Sau khi cài mới hoặc cập nhật, ứng dụng không cài từ Google Play Store cần một bước “tối ưu hóa”. Tracegion hoãn bước này đến lần đầu bạn đưa thiết bị vào chế độ chờ, để bạn dùng được ngay sau khi cài.\n\nTối ưu hóa giúp ứng dụng chạy hiệu quả, mượt và ổn định hơn. Việc này chỉ diễn ra một lần sau mỗi bản cập nhật.</string>
+    <string name="setup_compile_why_body">Sau khi cài mới hoặc cập nhật, ứng dụng không cài từ Google Play Store cần một bước “tối ưu hóa”. Monolith hoãn bước này đến lần đầu bạn đưa thiết bị vào chế độ chờ, để bạn dùng được ngay sau khi cài.\n\nTối ưu hóa giúp ứng dụng chạy hiệu quả, mượt và ổn định hơn. Việc này chỉ diễn ra một lần sau mỗi bản cập nhật.</string>
     <string name="preflight_checking">Đang kiểm tra %1$s…</string>
     <string name="preflight_is_on">%1$s đã bật</string>
     <string name="preflight_is_off">%1$s chưa bật</string>
@@ -537,7 +535,7 @@
     <string name="launcher_settings_ambient_info_weather">"Chỉ hiện thời tiết"</string>
     <string name="launcher_settings_ambient_info_none">"Ẩn cả hai"</string>
 <string name="setup_scan_heading">Quét để bắt đầu</string>
-<string name="setup_scan_body">Chúng tôi sẽ đăng nhập Nuvio cho bạn và đặt Tracegion làm màn hình chính của thiết bị.</string>
+<string name="setup_scan_body">Chúng tôi sẽ đăng nhập Nuvio cho bạn và đặt Monolith làm màn hình chính của thiết bị.</string>
 <string name="setup_failed_retry">Nhấn Thử lại trên điện thoại hoặc chọn ? để được trợ giúp.</string>
 <string name="setup_phone_late">Điện thoại không kết nối? Chọn ? để được trợ giúp.</string>
 <string name="setup_help_title">Cần trợ giúp?</string>
@@ -556,7 +554,7 @@
     <string name="side_menu_line_above_nutube">Đường kẻ trên nuTube</string>
     <string name="side_menu_line_above_nutube_desc">"Đường kẻ mảnh phía trên nuTube trong menu bên."</string>
     <string name="side_menu_logo">Logo</string>
-    <string name="side_menu_logo_desc">"Logo Tracegion ở đầu menu bên, theo màu đã chọn cho biểu tượng ứng dụng."</string>
+    <string name="side_menu_logo_desc">"Logo Monolith ở đầu menu bên, theo màu đã chọn cho biểu tượng ứng dụng."</string>
     <string name="launcher_settings_interface_size">Kích thước giao diện</string>
     <string name="launcher_settings_interface_size_desc">Độ lớn của mọi thứ trên Trang chủ. Nhỏ hơn thì màn hình chứa được nhiều hơn. Kích thước ô ứng dụng và áp phích bạn chọn vẫn được áp dụng.</string>
     <string name="launcher_settings_text_size">Cỡ chữ</string>

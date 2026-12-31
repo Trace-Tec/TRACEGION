@@ -653,7 +653,7 @@ private fun CollapsedSidebarPill(
     modifier: Modifier = Modifier,
     onExpand: () -> Unit
 ) {
-    val pillShape = RoundedCornerShape(NuvioRadii.tokens.full)
+    val pillShape = NuvioTheme.shapes.chip
     val colors = NuvioTheme.colors
     val bgElevated = colors.BackgroundElevated
     val bgCard = colors.BackgroundCard

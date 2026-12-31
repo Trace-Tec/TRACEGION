@@ -18,6 +18,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.AmbientModeSettings
+import com.nuvio.tv.domain.model.AmbientPictures
 
 @Composable
 internal fun AmbientModeSettingsCard(
@@ -35,7 +36,7 @@ internal fun AmbientModeSettingsCard(
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         granted = ok
         denied = !ok
-        if (ok) viewModel.setUsePhotos(true)
+        if (ok) viewModel.setPictures(AmbientPictures.PHOTOS)
     }
     LaunchedEffect(settings.usePhotos, granted) { if (settings.usePhotos && granted) viewModel.loadAlbums() }
     val selectedCatalogs = settings.catalogKeys.filter { key -> uiState.catalogs.any { it.key == key } }
@@ -69,10 +70,12 @@ internal fun AmbientModeSettingsCard(
                 subtitle = stringResource(
                     if (denied) R.string.picture_browser_denied else R.string.ambient_mode_source_subtitle
                 ),
-                value = sourceLabel(settings.usePhotos),
+                value = sourceLabel(settings.pictures),
                 onClick = { showSourceDialog = true }
             )
-            if (!settings.usePhotos) {
+            if (settings.pictures == AmbientPictures.MONOLITHS) {
+                // Nothing more to pick: every scene takes its turn.
+            } else if (!settings.usePhotos) {
                 SettingsActionRow(
                     title = stringResource(R.string.ambient_mode_catalogs),
                     subtitle = stringResource(R.string.ambient_mode_catalogs_subtitle),
@@ -135,13 +138,13 @@ internal fun AmbientModeSettingsCard(
         SettingsSingleChoiceDialog(
             title = stringResource(R.string.ambient_mode_source),
             subtitle = stringResource(R.string.ambient_mode_source_subtitle),
-            options = listOf(false, true).map { SettingsPickerOption(it, sourceLabel(it)) },
-            selectedValue = settings.usePhotos,
-            onOptionSelected = { usePhotos ->
+            options = AmbientPictures.entries.map { SettingsPickerOption(it, sourceLabel(it)) },
+            selectedValue = settings.pictures,
+            onOptionSelected = { pictures ->
                 showSourceDialog = false
                 denied = false
-                if (usePhotos && !granted) permissionLauncher.launch(imagePermission())
-                else viewModel.setUsePhotos(usePhotos)
+                if (pictures == AmbientPictures.PHOTOS && !granted) permissionLauncher.launch(imagePermission())
+                else viewModel.setPictures(pictures)
             },
             onDismiss = { showSourceDialog = false }
         )
@@ -190,5 +193,10 @@ private fun timeoutLabel(minutes: Int): String =
     pluralStringResource(R.plurals.ambient_mode_timeout_minutes, minutes, minutes)
 
 @Composable
-private fun sourceLabel(usePhotos: Boolean): String =
-    stringResource(if (usePhotos) R.string.ambient_mode_source_photos else R.string.ambient_mode_catalogs)
+private fun sourceLabel(pictures: AmbientPictures): String = stringResource(
+    when (pictures) {
+        AmbientPictures.MONOLITHS -> R.string.ambient_mode_source_monoliths
+        AmbientPictures.CATALOGS -> R.string.ambient_mode_catalogs
+        AmbientPictures.PHOTOS -> R.string.ambient_mode_source_photos
+    }
+)

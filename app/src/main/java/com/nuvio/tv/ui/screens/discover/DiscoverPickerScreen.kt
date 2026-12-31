@@ -127,7 +127,7 @@ fun DiscoverPickerScreen(
 
 @Composable
 private fun DiscoverGroupItem(label: String, selected: Boolean, onFocused: () -> Unit, modifier: Modifier = Modifier, across: Boolean = true) {
-    val shape = RoundedCornerShape(NuvioTheme.radii.full)
+    val shape = NuvioTheme.shapes.chip
     val secondary = NuvioTheme.colors.Secondary
     Card(
         onClick = onFocused,

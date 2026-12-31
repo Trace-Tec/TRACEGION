@@ -95,14 +95,14 @@ fun RefreshFilterChip(
         border = FilterChipDefaults.border(
             border = Border(
                 border = BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border),
-                shape = RoundedCornerShape(20.dp)
+                shape = com.nuvio.tv.ui.theme.softShape(20.dp)
             ),
             focusedBorder = Border(
                 border = skinControlRing(NuvioTheme.spacing.xxs),
-                shape = RoundedCornerShape(20.dp)
+                shape = com.nuvio.tv.ui.theme.softShape(20.dp)
             )
         ),
-        shape = FilterChipDefaults.shape(shape = RoundedCornerShape(20.dp))
+        shape = FilterChipDefaults.shape(shape = com.nuvio.tv.ui.theme.softShape(20.dp))
     ) {
         Icon(
             imageVector = Icons.Rounded.Refresh,

@@ -563,7 +563,7 @@ private fun MixCard(
 
 @Composable
 private fun MixBadge(text: String, active: Boolean, modifier: Modifier = Modifier, icon: ImageVector? = null) {
-    val shape = RoundedCornerShape(NuvioTheme.radii.full)
+    val shape = NuvioTheme.shapes.chip
     val tint = if (active) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextPrimary
     Row(
         modifier = modifier

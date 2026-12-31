@@ -109,7 +109,7 @@ private fun PromoIcon(icon: ImageVector) {
 /** The promo art's panel, for the windows over the setup's first screen. */
 internal val PROMO_PANEL = Brush.linearGradient(listOf(Color(0xFF432082), Color(0xFF1D1038), Color(0xFF122C3C))) // theme-check: ok: the promo art's colours
 internal val PROMO_EDGE = Color(0x40B39DFF) // theme-check: ok: the promo art's colours
-private val TILE_SHAPE = RoundedCornerShape(20.dp)
+private val TILE_SHAPE get() = com.nuvio.tv.ui.theme.softShape(20.dp)
 private val TILE_FILL = Color(0x14FFFFFF) // theme-check: ok: the promo art's cards
 private val TILE_EDGE = Color(0x1FFFFFFF) // theme-check: ok: the promo art's cards
 private val TILE_FOCUSED = Color(0x33B39DFF) // theme-check: ok: the promo art's cards

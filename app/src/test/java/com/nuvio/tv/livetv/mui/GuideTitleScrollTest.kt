@@ -82,7 +82,7 @@ class GuideTitleScrollTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             view = LocalView.current
-            NuvioTheme(appTheme = AppTheme.TRACEGION, launcherSkin = AppSkin.GLASS) {
+            NuvioTheme(appTheme = AppTheme.TRACEGION, launcherSkin = AppSkin.MONOLITH) {
                 MuiTheme {
                     Box(Modifier.fillMaxSize().pageBackground()) {
                         Column(Modifier.padding(20.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(20.dp)) {

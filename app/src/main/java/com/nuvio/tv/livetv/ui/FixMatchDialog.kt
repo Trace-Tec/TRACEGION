@@ -199,7 +199,7 @@ internal fun FixMatchDialog(
 private fun MatchCard(c: TitleMatchFixes.Candidate, current: Boolean, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val colors = NuvioTheme.colors
-    val shape = RoundedCornerShape(8.dp)
+    val shape = com.nuvio.tv.ui.theme.softShape(8.dp)
     Column(
         modifier
             .width(128.dp)
@@ -215,7 +215,7 @@ private fun MatchCard(c: TitleMatchFixes.Candidate, current: Boolean, modifier: 
                 modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(shape)
             ) else LiveText(c.name, size = LiveType.Body, maxLines = 4, modifier = Modifier.padding(8.dp).align(Alignment.Center))
             if (current) Box(
-                Modifier.align(Alignment.TopEnd).padding(6.dp).clip(RoundedCornerShape(5.dp))
+                Modifier.align(Alignment.TopEnd).padding(6.dp).clip(com.nuvio.tv.ui.theme.softShape(5.dp))
                     .background(colors.Secondary).padding(horizontal = 6.dp, vertical = 1.dp)
             ) { LiveText(stringResource(R.string.iptv_fix_match_current), size = LiveType.Small, color = colors.OnSecondary, weight = FontWeight.Bold) }
         }

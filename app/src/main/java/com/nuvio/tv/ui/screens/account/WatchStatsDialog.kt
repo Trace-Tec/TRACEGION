@@ -297,7 +297,7 @@ private fun WatchStatsReport(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .border(1.dp, if (focused) NuvioTheme.colors.FocusRing else Color.Transparent, RoundedCornerShape(8.dp))
+            .border(1.dp, if (focused) NuvioTheme.colors.FocusRing else Color.Transparent, com.nuvio.tv.ui.theme.softShape(8.dp))
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 val delta = when (event.key) {

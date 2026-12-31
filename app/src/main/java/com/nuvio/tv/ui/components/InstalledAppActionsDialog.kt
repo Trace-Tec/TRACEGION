@@ -140,7 +140,7 @@ private fun RenameDialog(app: InstalledApp, onSave: (String?) -> Unit, onDismiss
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(field)
-                .skinCard(RoundedCornerShape(10.dp), NuvioTheme.colors.BackgroundCard)
+                .skinCard(com.nuvio.tv.ui.theme.softShape(10.dp), NuvioTheme.colors.BackgroundCard)
                 .padding(14.dp)
                 .textBoxKeys()
         )

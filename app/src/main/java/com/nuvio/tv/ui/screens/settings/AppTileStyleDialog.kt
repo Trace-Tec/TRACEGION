@@ -118,10 +118,10 @@ private fun PreviewTile(app: InstalledApp, shape: AppTileShape, load: suspend (I
     val bitmap by produceState<Bitmap?>(null, app.packageName, app.iconKey, shape) { value = load(app, shape) }
     val height: Dp = 40.dp
     val (width, clip: Shape) = when (shape) {
-        AppTileShape.BANNER -> height * (16f / 9f) to RoundedCornerShape(8.dp) // theme-check: ok: the tile's own shape
+        AppTileShape.BANNER -> height * (16f / 9f) to com.nuvio.tv.ui.theme.softShape(8.dp) // theme-check: ok: the tile's own shape
         AppTileShape.PILL -> 104.dp to RoundedCornerShape(50)
         AppTileShape.CIRCLE -> height to CircleShape
-        AppTileShape.ROUNDED_SQUARE -> height to RoundedCornerShape(11.dp) // theme-check: ok: the tile's own shape
+        AppTileShape.ROUNDED_SQUARE -> height to com.nuvio.tv.ui.theme.softShape(11.dp) // theme-check: ok: the tile's own shape
         AppTileShape.SQUARE -> height to RectangleShape
     }
     Box(

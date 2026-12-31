@@ -588,12 +588,12 @@ fun ProfileSelectionScreen(
                 Box(
                     modifier = Modifier
                         .padding(bottom = 34.dp)
-                        .clip(RoundedCornerShape(999.dp))
+                        .clip(com.nuvio.tv.ui.theme.softShape(999.dp))
                         .background(Color.Black.copy(alpha = 0.78f))
                         .border(
                             width = NuvioTheme.spacing.hairline,
                             color = Color.White.copy(alpha = 0.14f),
-                            shape = RoundedCornerShape(999.dp)
+                            shape = com.nuvio.tv.ui.theme.softShape(999.dp)
                         )
                         .padding(horizontal = NuvioTheme.spacing.xl, vertical = 14.dp)
                 ) {

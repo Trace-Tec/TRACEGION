@@ -144,10 +144,10 @@
     <string name="preflight_ready_body">"Scan koden med din telefon, så klarer den resten."</string>
     <string name="preflight_ready_body_fire">"Scan koden med din telefon. Når tv\'et viser en anmodning om forbindelse og derefter Tillad fejlfinding, skal du trykke på Ned og så OK hver gang."</string>
     <string name="setup_flow_welcome_heading">"Lad os sætte det op"</string>
-    <string name="setup_home_body">"Android beder dig vælge en startskærmsapp. Vælg Tracegion og derefter Angiv som standard."</string>
+    <string name="setup_home_body">"Android beder dig vælge en startskærmsapp. Vælg Monolith og derefter Angiv som standard."</string>
     <string name="setup_home_title">"Gør Nuvio til din startskærmsapp"</string>
     <string name="setup_notifications_body">"Lader Nuvio vise tv\'ets notifikationer under klokken på Hjem."</string>
-    <string name="setup_notifications_hint">"Slå Tracegion til på listen, der åbnes, og tryk på Tilbage."</string>
+    <string name="setup_notifications_hint">"Slå Monolith til på listen, der åbnes, og tryk på Tilbage."</string>
     <string name="setup_notifications_title">"Vis tv\'ets notifikationer"</string>
     <string name="setup_override_blocked">"Android blokerer denne kontakt for apps, der ikke er installeret fra Play Butik, og dette tv har ingen menu til at tillade det."</string>
     <string name="setup_override_body">"Google TV åbner sin egen startskærm først. Overtagelse af Hjem-knappen lader Nuvio tage over."</string>
@@ -278,8 +278,6 @@
     <string name="launcher_settings_wake_recovery_desc">"Til tv, hvor startskærmen ikke reagerer på fjernbetjeningen efter standby, før du trykker på Hjem igen. Holder overtagelsen af Hjem-knappen kørende for at gendanne startskærmen efter hver opvågning og henter den app, du så, frem igen. Kræver, at overtagelsen er til."</string>
     <string name="launcher_settings_leave_keys_to_tv">"Lad tv\'et styre fjernbetjeningens knapper"</string>
     <string name="launcher_settings_leave_keys_to_tv_desc">"Til tv, hvor lydstyrken kun flytter sig ét trin, når den holdes inde. Hjem åbner stadig Nuvio, men uden for Nuvio holder knaptildeling, knapperne Apps og Indstillinger og dobbelttryk på Hjem op med at virke."</string>
-    <string name="launcher_settings_navigation_sounds">"Navigationslyde"</string>
-    <string name="launcher_settings_navigation_sounds_desc">"Et blødt klik, hver gang markeringen flytter sig. Lydløst, mens noget afspilles."</string>
     <string name="launcher_settings_section_now_playing">"Afspilles nu"</string>
     <string name="launcher_settings_now_playing_card">"Afspilles nu på Hjem"</string>
     <string name="launcher_settings_sports_scores">"Sportsresultater på Hjem"</string>
@@ -407,7 +405,7 @@
     <string name="button_mapper_previous">"Forrige"</string>
     <string name="button_mapper_stop">"Stop"</string>
     <string name="setup_compile_why">Hvorfor ser jeg dette?</string>
-    <string name="setup_compile_why_body">Efter en ny installation eller opdatering skal apps, der ikke er installeret fra Google Play, have et “optimeringstrin”. Tracegion udskyder det, til du første gang sætter din enhed på standby, så du kan komme i gang lige efter installationen.\n\nOptimeringen får appen til at køre mere effektivt, jævnt og stabilt. Det sker kun én gang efter hver opdatering.</string>
+    <string name="setup_compile_why_body">Efter en ny installation eller opdatering skal apps, der ikke er installeret fra Google Play, have et “optimeringstrin”. Monolith udskyder det, til du første gang sætter din enhed på standby, så du kan komme i gang lige efter installationen.\n\nOptimeringen får appen til at køre mere effektivt, jævnt og stabilt. Det sker kun én gang efter hver opdatering.</string>
     <string name="preflight_checking">Tjekker %1$s…</string>
     <string name="preflight_is_on">%1$s er slået til</string>
     <string name="preflight_is_off">%1$s er ikke slået til endnu</string>
@@ -540,7 +538,7 @@
     <string name="launcher_settings_ambient_info_weather">"Vis kun vejr"</string>
     <string name="launcher_settings_ambient_info_none">"Skjul begge"</string>
 <string name="setup_scan_heading">Scan for at komme i gang</string>
-<string name="setup_scan_body">Vi logger dig ind på Nuvio og gør Tracegion til enhedens startskærm.</string>
+<string name="setup_scan_body">Vi logger dig ind på Nuvio og gør Monolith til enhedens startskærm.</string>
 <string name="setup_failed_retry">Tryk på Prøv igen på telefonen, eller vælg ? for at få hjælp.</string>
 <string name="setup_phone_late">Opretter telefonen ikke forbindelse? Vælg ? for at få hjælp.</string>
 <string name="setup_help_title">Brug for hjælp?</string>
@@ -559,7 +557,7 @@
     <string name="side_menu_line_above_nutube">Linje over nuTube</string>
     <string name="side_menu_line_above_nutube_desc">"Den tynde linje over nuTube i sidemenuen."</string>
     <string name="side_menu_logo">Logo</string>
-    <string name="side_menu_logo_desc">"Tracegion-logoet øverst i sidemenuen, i den farve der er valgt til appikonet."</string>
+    <string name="side_menu_logo_desc">"Monolith-logoet øverst i sidemenuen, i den farve der er valgt til appikonet."</string>
     <string name="launcher_settings_interface_size">Størrelse på brugerflade</string>
     <string name="launcher_settings_interface_size_desc">Hvor stort alt på Hjem er. Mindre giver plads til mere på skærmen. Dine størrelser på appfelter og plakater gælder stadig.</string>
     <string name="launcher_settings_text_size">Tekststørrelse</string>

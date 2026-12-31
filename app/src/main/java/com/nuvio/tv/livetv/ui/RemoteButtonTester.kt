@@ -105,7 +105,7 @@ fun RemoteButtonTester(onClose: () -> Unit) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(4.dp))
+                            .clip(com.nuvio.tv.ui.theme.softShape(4.dp))
                             .background(if (e.highlight) NuvioTheme.colors.Secondary.copy(alpha = 0.25f) else Color.Transparent)
                             .padding(horizontal = 6.dp, vertical = 1.dp)
                     ) {

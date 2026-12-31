@@ -98,12 +98,12 @@ internal fun ModernDetailsCard(
     val description = p?.description?.takeIf { it.isNotBlank() } ?: about?.description?.takeIf { it.isNotBlank() }
     Column(
         modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp).widthIn(max = 330.dp)
-            .skinPanel(RoundedCornerShape(18.dp), fill = mui.Panel.copy(alpha = 0.92f), border = null, kind = SkinPanelKind.OVER_VIDEO).padding(16.dp),
+            .skinPanel(com.nuvio.tv.ui.theme.softShape(18.dp), fill = mui.Panel.copy(alpha = 0.92f), border = null, kind = SkinPanelKind.OVER_VIDEO).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(
-                Modifier.width(odp(70f)).height(odp(105f)).clip(RoundedCornerShape(10.dp)).background(mui.Raised),
+                Modifier.width(odp(70f)).height(odp(105f)).clip(com.nuvio.tv.ui.theme.softShape(10.dp)).background(mui.Raised),
                 contentAlignment = Alignment.Center
             ) {
                 val shown = poster

@@ -244,7 +244,7 @@ internal fun LogoSidePanel(
             }
             // The logo it has now.
             Box(
-                Modifier.clip(RoundedCornerShape(10.dp)).background(guideSurface()).padding(horizontal = 8.dp, vertical = 6.dp),
+                Modifier.clip(com.nuvio.tv.ui.theme.softShape(10.dp)).background(guideSurface()).padding(horizontal = 8.dp, vertical = 6.dp),
                 contentAlignment = Alignment.Center
             ) { ChannelLogo(channel.logo, backup = channel.logoBackup, size = 34.dp) }
         }
@@ -446,7 +446,7 @@ private fun LogoChoiceRow(choice: com.nuvio.tv.livetv.data.LogoChoice, inUse: Bo
     ) {
         // The logo as the guide shows it: on the guide's own dark background (loads as you scroll).
         Box(
-            Modifier.width(112.dp).height(60.dp).clip(RoundedCornerShape(8.dp)).background(guideSurface()),
+            Modifier.width(112.dp).height(60.dp).clip(com.nuvio.tv.ui.theme.softShape(8.dp)).background(guideSurface()),
             contentAlignment = Alignment.Center
         ) { ChannelLogo(choice.url, 40.dp) }
         Spacer(Modifier.width(12.dp))

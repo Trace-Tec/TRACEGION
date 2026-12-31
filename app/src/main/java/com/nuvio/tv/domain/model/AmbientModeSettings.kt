@@ -1,16 +1,27 @@
 package com.nuvio.tv.domain.model
 
+/** What the screensaver shows. */
+enum class AmbientPictures {
+    /** The app's own pictures: monoliths standing on far worlds. */
+    MONOLITHS,
+    /** Artwork from the catalogs. */
+    CATALOGS,
+    /** The device's own pictures. */
+    PHOTOS
+}
+
 data class AmbientModeSettings(
     val enabled: Boolean = true,
     val timeoutMinutes: Int = DEFAULT_TIMEOUT_MINUTES,
     val catalogKeys: List<String> = emptyList(),
     /** Keep the screensaver allowed while music plays in the background. Off by default. */
     val showDuringMusic: Boolean = false,
-    /** Show the device's own pictures instead of catalog artwork. */
-    val usePhotos: Boolean = false,
+    val pictures: AmbientPictures = AmbientPictures.MONOLITHS,
     /** The picture folder to show, or null for every picture on the device. */
     val photoAlbumId: String? = null
 ) {
+    val usePhotos: Boolean get() = pictures == AmbientPictures.PHOTOS
+
     companion object {
         const val DEFAULT_TIMEOUT_MINUTES = 5
         const val MAX_CATALOGS = 3

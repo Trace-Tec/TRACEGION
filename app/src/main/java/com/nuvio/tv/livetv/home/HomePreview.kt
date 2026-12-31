@@ -213,7 +213,7 @@ private fun PreviewStatus(playback: LiveTvPlaybackController) {
     val failed = state.error != null
     val loading = state.isBuffering && (!state.hasRenderedVideoFrame || state.reconnectAttempt > 0)
     if (!failed && !loading) return
-    Box(Modifier.fillMaxSize().background(Color.Black, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(Color.Black, com.nuvio.tv.ui.theme.softShape(12.dp)), contentAlignment = Alignment.Center) {
         if (failed) {
             Text(stringResource(R.string.home_live_error), Modifier.padding(20.dp), color = Color.White)
         } else {

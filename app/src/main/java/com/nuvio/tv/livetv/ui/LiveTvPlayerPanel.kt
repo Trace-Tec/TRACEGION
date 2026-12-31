@@ -171,7 +171,7 @@ internal fun guideInfoGlass(level: String): Color {
     return GuideColors.infoGlass(NuvioTheme.colors, level)
 }
 
-internal val GLASS_SHAPE = RoundedCornerShape(22.dp)
+internal val GLASS_SHAPE get() = com.nuvio.tv.ui.theme.softShape(22.dp)
 
 /** A glass panel: rounded, see-through, with a faint edge (the bar, the gear panel). */
 @Composable
@@ -332,7 +332,7 @@ internal fun RowHeader(lists: List<PanelRowTab>, selected: PanelRowTab, pillsFoc
                     item(key = t.id) {
                         val isSel = t.id == selected.id
                         val focused = isSel && pillsFocused
-                        val shape = RoundedCornerShape(12.dp)
+                        val shape = com.nuvio.tv.ui.theme.softShape(12.dp)
                         val cell = liveCellColors(focused, if (isSel) colors.Secondary.copy(alpha = 0.28f) else LiveLook.Tint.copy(alpha = 0.08f))
                         val fg = if (focused) focusedTextColor(true) else if (isSel) colors.TextPrimary else colors.TextSecondary
                         Row(
@@ -372,7 +372,7 @@ internal fun RowHeader(lists: List<PanelRowTab>, selected: PanelRowTab, pillsFoc
         keys.forEach { (k, what) ->
             LiveText(
                 k, size = LiveType.Tiny, weight = FontWeight.Bold, color = colors.TextSecondary,
-                modifier = Modifier.clip(RoundedCornerShape(4.dp)).border(1.dp, LiveLook.Tint.copy(alpha = 0.22f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp)
+                modifier = Modifier.clip(com.nuvio.tv.ui.theme.softShape(4.dp)).border(1.dp, LiveLook.Tint.copy(alpha = 0.22f), com.nuvio.tv.ui.theme.softShape(4.dp)).padding(horizontal = 4.dp)
             )
             Spacer(Modifier.width(4.dp))
             LiveText(what, size = LiveType.Tiny, color = colors.TextTertiary)
@@ -393,7 +393,7 @@ internal fun SkipCommercialsPopup(visible: Boolean, highlighted: Boolean, modifi
         enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInHorizontally { it / 3 },
         exit = androidx.compose.animation.fadeOut()
     ) {
-        val shape = RoundedCornerShape(12.dp)
+        val shape = com.nuvio.tv.ui.theme.softShape(12.dp)
         val foreground = if (highlighted) LiveLook.HighlightInk else LiveLook.OnImage
         Row(
             modifier = Modifier

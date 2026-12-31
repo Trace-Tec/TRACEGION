@@ -110,7 +110,7 @@ fun LoadReportDialog(onDismiss: () -> Unit) {
                     .border(
                         if (listFocused) 2.dp else 1.dp,
                         if (listFocused) NuvioTheme.colors.FocusRing else Color.Transparent,
-                        RoundedCornerShape(8.dp)
+                        com.nuvio.tv.ui.theme.softShape(8.dp)
                     )
                     .padding(6.dp)
                     .focusRequester(listFocus)

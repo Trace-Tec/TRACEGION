@@ -2132,6 +2132,10 @@ shared helpers: `docs/HELPERS.md`.
 - `RememberImageRevalidationKey.kt`: rememberImageRevalidationKey()
 - `StaleWhileRevalidateCacheStrategy.kt`: StaleWhileRevalidateCacheStrategy, BoundedArtworkRevalidation, cachedResponseCanRevalidate(), StaleRevalidationResult, classifyRevalidationResponse()
 
+## tv/core/launcher
+
+- `SpaceSounds.kt`: SpaceSounds
+
 ## tv/core/logging
 
 - `LogDiagnostics.kt`: rawForLog(), urlForLog(), bodySnippetForLog(), diagnosticSummary()
@@ -2765,7 +2769,7 @@ shared helpers: `docs/HELPERS.md`.
 ## tv/domain/model
 
 - `Addon.kt`: Addon, enabledAddons(), CatalogDescriptor, CatalogExtra, AddonResource, AddonBehaviorHints, StremioAddonsConfig
-- `AmbientModeSettings.kt`: AmbientModeSettings
+- `AmbientModeSettings.kt`: AmbientPictures, AmbientModeSettings
 - `AppFont.kt`: AppFont
 - `AppIconOption.kt`: AppIconOption
 - `AppTheme.kt`: AppTheme
@@ -3423,6 +3427,8 @@ shared helpers: `docs/HELPERS.md`.
 - `MDBListRatingsRow.kt`: MDBListRatingsRow()
 - `MemberBrandWordmark.kt`: MemberBadgeGradientAngleDegrees, MemberBadgeGradientWidthMultiplier, MemberBadgeSweepHalfDurationMs, MemberBadgeStyle, badgeStyle(), MemberBrandWordmark(), rememberMemberBadgeGradientBrush()
 - `MonochromePosterPlaceholder.kt`: MonochromePosterPlaceholder()
+- `MonolithScene.kt`: MonolithScene
+- `MonolithSurfaces.kt`: SLAB_SIDE, skinPlate(), skinPlateOnFocus(), drawPlate(), monolithSlab(), drawSpace(), skinWord()
 - `NuvioDialog.kt`: NuvioDialog()
 - `NuvioScrollDefaults.kt`: NuvioScrollDefaults
 - `P2pConsentDialog.kt`: P2pConsentDialog()
@@ -3513,6 +3519,7 @@ shared helpers: `docs/HELPERS.md`.
 - `AmbientSlideLoader.kt`: AmbientSlideLoader
 - `AmbientSlideshow.kt`: AmbientSlideshow()
 - `AmbientWatching.kt`: AmbientWatching, AmbientWatchingWindow()
+- `MonolithScenes.kt`: MonolithScenes
 
 ## tv/ui/screens/calendar
 
@@ -4021,6 +4028,7 @@ shared helpers: `docs/HELPERS.md`.
 - `CustomThemePalette.kt`: toColorPalette()
 - `FocusRingStyle.kt`: NuvioFocusRingStyle, accentBrush(), createThemeBrush(), createFocusRingStyle()
 - `LayoutMediaTokens.kt`: NuvioLayoutTokens, NuvioMediaTokens, NuvioLayout, NuvioMedia
+- `MonolithPaint.kt`: MonolithPaint, SpaceBrush, softCorner(), softShape()
 - `MotionFocusTokens.kt`: NuvioMotionDurations, NuvioMotionEasings, NuvioMotionTokens, NuvioFocusTokens, NuvioMotion, NuvioFocus
 - `PrimitiveTokens.kt`: NuvioPrimitives
 - `ShapeTokens.kt`: NuvioRadiusTokens, NuvioShapeTokens, NuvioRadii, NuvioShapes
@@ -4030,7 +4038,7 @@ shared helpers: `docs/HELPERS.md`.
 - `SupporterThemeColors.kt`: SupporterThemeColors
 - `Theme.kt`: NuvioExtendedColors, LocalNuvioColors, LocalAppColors, AppColors(), LocalNuvioExtendedColors, LocalNuvioTextStyles, LocalAppTheme, LocalThemePalette, LocalSettingsUiStyle, LocalNuvioFocusRingStyle, +4
 - `ThemeColors.kt`: ThemeColorPalette, ThemeColors
-- `Type.kt`: DMSansFamily, InterFamily, OpenSansFamily, RobotoFlexFamily, withHeadings(), getFontFamily(), NuvioTextStyleTokens, buildNuvioTypography(), NuvioTypography, buildNuvioTextStyles(), +1
+- `Type.kt`: DMSansFamily, InterFamily, OpenSansFamily, MontserratFamily, RobotoFlexFamily, withHeadings(), getFontFamily(), NuvioTextStyleTokens, buildNuvioTypography(), NuvioTypography, +2
 
 ## tv/ui/util
 

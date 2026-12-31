@@ -138,7 +138,7 @@ fun NuvioMenuRow(
         enabled = enabled,
         interactionSource = rememberFocusFromStart(),
         // TV buttons take no touch: a finger on the phone goes through mobileTap.
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth().skinPlateOnFocus(skinControlShape())
             .onSizeChanged { width = with(density) { it.width.toDp() } }
             .then(if (enabled) Modifier.mobileTap(onClick = onClick, onLongPress = onLongClick) else Modifier),
         shape = ButtonDefaults.shape(skinControlShape()),

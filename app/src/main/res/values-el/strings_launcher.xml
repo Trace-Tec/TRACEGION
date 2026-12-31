@@ -147,10 +147,10 @@
     <string name="preflight_ready_body">"Σαρώστε τον κωδικό με το κινητό και θα κάνει τα υπόλοιπα."</string>
     <string name="preflight_ready_body_fire">"Σαρώστε τον κωδικό με το κινητό. Όταν η τηλεόραση δείξει αίτημα σύνδεσης και μετά άδεια εντοπισμού σφαλμάτων, πατήστε Κάτω και μετά OK σε καθένα."</string>
     <string name="setup_flow_welcome_heading">"Ας το ρυθμίσουμε"</string>
-    <string name="setup_home_body">"Το Android θα σας ζητήσει να επιλέξετε εφαρμογή αρχικής οθόνης. Επιλέξτε Tracegion και μετά Ορισμός ως προεπιλογής."</string>
+    <string name="setup_home_body">"Το Android θα σας ζητήσει να επιλέξετε εφαρμογή αρχικής οθόνης. Επιλέξτε Monolith και μετά Ορισμός ως προεπιλογής."</string>
     <string name="setup_home_title">"Κάντε το Nuvio εφαρμογή αρχικής"</string>
     <string name="setup_notifications_body">"Επιτρέπει στο Nuvio να δείχνει τις ειδοποιήσεις της τηλεόρασης στο καμπανάκι της Αρχικής."</string>
-    <string name="setup_notifications_hint">"Στη λίστα που ανοίγει, ενεργοποιήστε το Tracegion και πατήστε Πίσω."</string>
+    <string name="setup_notifications_hint">"Στη λίστα που ανοίγει, ενεργοποιήστε το Monolith και πατήστε Πίσω."</string>
     <string name="setup_notifications_title">"Εμφάνιση ειδοποιήσεων της τηλεόρασης"</string>
     <string name="setup_override_blocked">"Το Android μπλοκάρει αυτόν τον διακόπτη για εφαρμογές εκτός Play Store και αυτή η τηλεόραση δεν έχει μενού για να το επιτρέψετε."</string>
     <string name="setup_override_body">"Το Google TV ανοίγει πρώτα τη δική του αρχική οθόνη. Η παράκαμψη του κουμπιού Home αφήνει το Nuvio να πάρει τη θέση της."</string>
@@ -281,8 +281,6 @@
     <string name="launcher_settings_wake_recovery_desc">"Για τηλεοράσεις όπου η Αρχική δεν ανταποκρίνεται στο τηλεχειριστήριο μετά την αναμονή μέχρι να πατηθεί ξανά το Home. Κρατά ενεργή την παράκαμψη του κουμπιού Home, επαναφέρει την Αρχική σε κάθε αφύπνιση και ανοίγει ξανά την εφαρμογή που βλέπατε. Χρειάζεται ενεργή παράκαμψη."</string>
     <string name="launcher_settings_leave_keys_to_tv">"Τα κουμπιά του τηλεχειριστηρίου στην τηλεόραση"</string>
     <string name="launcher_settings_leave_keys_to_tv_desc">"Για τηλεοράσεις όπου το παρατεταμένο πάτημα αλλάζει την ένταση ένα βήμα. Το Home ανοίγει ακόμα το Nuvio, αλλά εκτός Nuvio σταματούν η αντιστοίχιση κουμπιών, τα κουμπιά Εφαρμογών και Ρυθμίσεων και το διπλό πάτημα του Home."</string>
-    <string name="launcher_settings_navigation_sounds">"Ήχοι πλοήγησης"</string>
-    <string name="launcher_settings_navigation_sounds_desc">"Ένα απαλό κλικ σε κάθε μετακίνηση της επιλογής. Αθόρυβο όσο παίζει κάτι."</string>
     <string name="launcher_settings_section_now_playing">"Παίζει τώρα"</string>
     <string name="launcher_settings_now_playing_card">"Παίζει τώρα στην Αρχική"</string>
     <string name="launcher_settings_sports_scores">"Αθλητικά σκορ στην Αρχική"</string>
@@ -407,7 +405,7 @@
     </plurals>
     <string name="button_mapper_previous">"Προηγούμενο"</string>
     <string name="setup_compile_why">Γιατί το βλέπω αυτό;</string>
-    <string name="setup_compile_why_body">Μετά από νέα εγκατάσταση ή ενημέρωση, οι εφαρμογές εκτός Google Play Store χρειάζονται ένα βήμα «βελτιστοποίησης». Το Tracegion το αναβάλλει έως την πρώτη φορά που θα βάλετε τη συσκευή σε αναμονή, ώστε να ξεκινήσετε αμέσως μετά την εγκατάσταση.\n\nΗ βελτιστοποίηση κάνει την εφαρμογή πιο αποδοτική, ομαλή και αξιόπιστη. Γίνεται μόνο μία φορά μετά από κάθε ενημέρωση.</string>
+    <string name="setup_compile_why_body">Μετά από νέα εγκατάσταση ή ενημέρωση, οι εφαρμογές εκτός Google Play Store χρειάζονται ένα βήμα «βελτιστοποίησης». Το Monolith το αναβάλλει έως την πρώτη φορά που θα βάλετε τη συσκευή σε αναμονή, ώστε να ξεκινήσετε αμέσως μετά την εγκατάσταση.\n\nΗ βελτιστοποίηση κάνει την εφαρμογή πιο αποδοτική, ομαλή και αξιόπιστη. Γίνεται μόνο μία φορά μετά από κάθε ενημέρωση.</string>
     <string name="preflight_checking">Έλεγχος: %1$s…</string>
     <string name="preflight_is_on">%1$s: ενεργό</string>
     <string name="preflight_is_off">%1$s: όχι ενεργό ακόμη</string>
@@ -540,7 +538,7 @@
     <string name="launcher_settings_ambient_info_weather">"Εμφάνιση μόνο καιρού"</string>
     <string name="launcher_settings_ambient_info_none">"Απόκρυψη και των δύο"</string>
 <string name="setup_scan_heading">Σαρώστε για να ξεκινήσετε</string>
-<string name="setup_scan_body">Θα σας συνδέσουμε στο Nuvio και θα κάνουμε το Tracegion αρχική οθόνη της συσκευής σας.</string>
+<string name="setup_scan_body">Θα σας συνδέσουμε στο Nuvio και θα κάνουμε το Monolith αρχική οθόνη της συσκευής σας.</string>
 <string name="setup_failed_retry">Πατήστε Δοκιμή ξανά στο τηλέφωνό σας ή επιλέξτε ? για βοήθεια.</string>
 <string name="setup_phone_late">Το τηλέφωνο δεν συνδέεται; Επιλέξτε ? για βοήθεια.</string>
 <string name="setup_help_title">Χρειάζεστε βοήθεια;</string>
@@ -559,7 +557,7 @@
     <string name="side_menu_line_above_nutube">Γραμμή πάνω από το nuTube</string>
     <string name="side_menu_line_above_nutube_desc">"Η λεπτή γραμμή πάνω από το nuTube στο πλευρικό μενού."</string>
     <string name="side_menu_logo">Λογότυπο</string>
-    <string name="side_menu_logo_desc">"Το λογότυπο του Tracegion στην κορυφή του πλευρικού μενού, στο χρώμα που επιλέχθηκε για το εικονίδιο της εφαρμογής."</string>
+    <string name="side_menu_logo_desc">"Το λογότυπο του Monolith στην κορυφή του πλευρικού μενού, στο χρώμα που επιλέχθηκε για το εικονίδιο της εφαρμογής."</string>
     <string name="launcher_settings_interface_size">Μέγεθος περιβάλλοντος</string>
     <string name="launcher_settings_interface_size_desc">Πόσο μεγάλα είναι όλα στην Αρχική. Με μικρότερο χωράνε περισσότερα στην οθόνη. Τα μεγέθη που ορίσατε για πλακίδια εφαρμογών και αφίσες ισχύουν.</string>
     <string name="launcher_settings_text_size">Μέγεθος κειμένου</string>

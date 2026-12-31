@@ -147,10 +147,10 @@
     <string name="preflight_ready_body">"用手机扫描二维码，剩下的由手机完成。"</string>
     <string name="preflight_ready_body_fire">"用手机扫描二维码。当电视先后显示连接请求和“允许调试”时，每次都按下键，再按 OK。"</string>
     <string name="setup_flow_welcome_heading">"开始设置"</string>
-    <string name="setup_home_body">"Android 会让你选择主屏幕应用。选择 Tracegion，然后设为默认。"</string>
+    <string name="setup_home_body">"Android 会让你选择主屏幕应用。选择 Monolith，然后设为默认。"</string>
     <string name="setup_home_title">"将 Nuvio 设为主屏幕应用"</string>
     <string name="setup_notifications_body">"让 Nuvio 在首页的铃铛下显示电视的通知。"</string>
-    <string name="setup_notifications_hint">"在打开的列表中打开 Tracegion，然后按返回。"</string>
+    <string name="setup_notifications_hint">"在打开的列表中打开 Monolith，然后按返回。"</string>
     <string name="setup_notifications_title">"显示电视的通知"</string>
     <string name="setup_override_blocked">"Android 会对非 Play 商店安装的应用禁用此开关，而此电视没有允许它的菜单。"</string>
     <string name="setup_override_body">"Google TV 会先打开自己的主屏幕。主页键接管可让 Nuvio 取而代之。"</string>
@@ -281,8 +281,6 @@
     <string name="launcher_settings_wake_recovery_desc">"适用于待机后主屏幕不响应遥控器、需再次按主页键的电视。保持主页键接管运行，以便每次唤醒后恢复主屏幕，并重新打开你正在观看的应用。需要开启接管。"</string>
     <string name="launcher_settings_leave_keys_to_tv">"将遥控器按键交给电视处理"</string>
     <string name="launcher_settings_leave_keys_to_tv_desc">"适用于按住音量键只调节一格的电视。主页键仍会打开 Nuvio，但在 Nuvio 之外，按键映射、应用键和设置键以及双击主页键将不起作用。"</string>
-    <string name="launcher_settings_navigation_sounds">"导航音效"</string>
-    <string name="launcher_settings_navigation_sounds_desc">"每次高亮移动时发出轻柔的咔嗒声。播放内容时静音。"</string>
     <string name="launcher_settings_section_now_playing">"正在播放"</string>
     <string name="launcher_settings_now_playing_card">"在首页显示正在播放"</string>
     <string name="launcher_settings_sports_scores">"在首页显示体育比分"</string>
@@ -404,7 +402,7 @@
     </plurals>
     <string name="button_mapper_previous">"上一个"</string>
     <string name="setup_compile_why">为什么会看到这个？</string>
-    <string name="setup_compile_why_body">全新安装或更新后，非 Google Play 商店安装的应用需要进行一次“优化”。Tracegion 会推迟到你首次让设备待机时执行，这样安装后即可直接使用。\n\n优化可让应用运行更高效、更流畅、更稳定。每次更新后只进行一次。</string>
+    <string name="setup_compile_why_body">全新安装或更新后，非 Google Play 商店安装的应用需要进行一次“优化”。Monolith 会推迟到你首次让设备待机时执行，这样安装后即可直接使用。\n\n优化可让应用运行更高效、更流畅、更稳定。每次更新后只进行一次。</string>
     <string name="preflight_checking">正在检查%1$s…</string>
     <string name="preflight_is_on">%1$s已启用</string>
     <string name="preflight_is_off">%1$s尚未启用</string>
@@ -537,7 +535,7 @@
     <string name="launcher_settings_ambient_info_weather">"仅显示天气"</string>
     <string name="launcher_settings_ambient_info_none">"两者都隐藏"</string>
 <string name="setup_scan_heading">扫码开始使用</string>
-<string name="setup_scan_body">我们会帮你登录 Nuvio，并将 Tracegion 设为设备的主屏幕。</string>
+<string name="setup_scan_body">我们会帮你登录 Nuvio，并将 Monolith 设为设备的主屏幕。</string>
 <string name="setup_failed_retry">在手机上按“重试”，或选择 ? 获取帮助。</string>
 <string name="setup_phone_late">手机连不上？选择 ? 获取帮助。</string>
 <string name="setup_help_title">需要帮助？</string>
@@ -556,7 +554,7 @@
     <string name="side_menu_line_above_nutube">nuTube 上方的分隔线</string>
     <string name="side_menu_line_above_nutube_desc">"侧边菜单中 nuTube 上方的细线。"</string>
     <string name="side_menu_logo">徽标</string>
-    <string name="side_menu_logo_desc">"侧边菜单顶部的 Tracegion 徽标，颜色与所选应用图标一致。"</string>
+    <string name="side_menu_logo_desc">"侧边菜单顶部的 Monolith 徽标，颜色与所选应用图标一致。"</string>
     <string name="launcher_settings_interface_size">界面大小</string>
     <string name="launcher_settings_interface_size_desc">首页上所有内容的大小。越小，屏幕能显示的越多。您设置的应用磁贴和海报大小仍然有效。</string>
     <string name="launcher_settings_text_size">文字大小</string>

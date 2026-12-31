@@ -25,6 +25,9 @@ val OpenSansFamily = variableFontFamily(R.font.opensans_variable)
  * lighter than medium: this cut is hairline thin below that. Latin letters only (131 KB); other scripts fall back to the
  * system's font. OFL 1.1, from m3-home.
  */
+/** Monolith's headings (SIL Open Font License, assets/licenses/montserrat_OFL.txt). */
+internal val MontserratFamily = variableFontFamily(R.font.montserrat_variable, lightest = FontWeight.Medium)
+
 internal val RobotoFlexFamily = variableFontFamily(R.font.roboto_flex_m3, lightest = FontWeight.Medium)
 
 /** These styles with [family] on the large titles and headings; running text keeps its own. */

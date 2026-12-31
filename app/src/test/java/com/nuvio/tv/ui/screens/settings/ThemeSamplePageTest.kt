@@ -39,6 +39,8 @@ class ThemeSamplePageTest {
 
     @Test fun `nothing is cut off in Classic`() = check(AppSkin.CLASSIC)
 
+    @Test fun `nothing is cut off in Monolith`() = check(AppSkin.MONOLITH)
+
     @Test fun `nothing is cut off in Glass`() = check(AppSkin.GLASS)
 
     @Test fun `nothing is cut off in Material`() = check(AppSkin.MATERIAL)

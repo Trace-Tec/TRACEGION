@@ -380,7 +380,7 @@ internal fun MuiGamePage(
             showPreview = keepWindow,
             preview = {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth().height(if (upright) 230.dp else 186.dp)) {
-                    MuiFocusBox((if (upright) Modifier.fillMaxWidth() else Modifier.width(330.dp)).fillMaxHeight(), shape = RoundedCornerShape(18.dp), scale = 1f, requester = previewReq,
+                    MuiFocusBox((if (upright) Modifier.fillMaxWidth() else Modifier.width(330.dp)).fillMaxHeight(), shape = com.nuvio.tv.ui.theme.softShape(18.dp), scale = 1f, requester = previewReq,
                         onClick = { matches.firstOrNull { it.channel.key == playingKey }?.let(onWatch) }) { _ ->
                         MuiSportsVideo(vm, Modifier.fillMaxSize())
                         val channel = vm.windowChannel(playingKey) ?: matches.firstOrNull { it.channel.key == playingKey }?.channel
@@ -656,7 +656,7 @@ private fun GameHeader(
     if (ev.state == GameState.PRE && !hideScores && !compact) {
         val pre = remember(ev.id, table, x) { com.nuvio.tv.livetv.sports.preGameTeams(ev, sides, table, x) }
         if (pre.values.any { !it.isEmpty } || x?.meetings?.isNotEmpty() == true) {
-            Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(18.dp)).sportsGradient(c1, c2)) {
+            Box(Modifier.fillMaxWidth().height(150.dp).clip(com.nuvio.tv.ui.theme.softShape(18.dp)).sportsGradient(c1, c2)) {
                 Row(Modifier.fillMaxSize().padding(horizontal = 26.dp), verticalAlignment = Alignment.CenterVertically) {
                     PreTeam(sides[0], pre[sides[0].team.id], Modifier.weight(1f))
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -679,7 +679,7 @@ private fun GameHeader(
             return
         }
     }
-    Box(Modifier.fillMaxWidth().height(if (compact) 186.dp else 130.dp).clip(RoundedCornerShape(22.dp)).sportsGradient(c1, c2)) {
+    Box(Modifier.fillMaxWidth().height(if (compact) 186.dp else 130.dp).clip(com.nuvio.tv.ui.theme.softShape(22.dp)).sportsGradient(c1, c2)) {
         Row(Modifier.fillMaxSize().padding(horizontal = if (compact) 18.dp else 32.dp), verticalAlignment = Alignment.CenterVertically) {
             MuiTeamLogo(sides[0].team, if (compact) 64.dp else 80.dp)
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -725,7 +725,7 @@ private fun PreTeam(side: Side, t: com.nuvio.tv.livetv.sports.PreGameTeam?, modi
                     Spacer(Modifier.height(3.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                         f.forEach { r ->
-                            Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(
+                            Box(Modifier.size(12.dp).clip(com.nuvio.tv.ui.theme.softShape(3.dp)).background(
                                 when (r) { 'W' -> Color(0xFF2E9E5B); 'L' -> Color(0xFFC0392B); else -> Color(0xFF5A5F6E) }
                             ))
                         }
@@ -783,7 +783,7 @@ internal fun SectionHead(text: String, modifier: Modifier = Modifier) {
 /** A block of reading (Overview, Form, Info…): focusable so Up and Down move through a long page. */
 @Composable
 internal fun ReadBlock(content: @Composable () -> Unit) {
-    MuiFocusBox(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), scale = 1f, ring = false, fill = Mui.Raised) { _ ->
+    MuiFocusBox(Modifier.fillMaxWidth(), shape = com.nuvio.tv.ui.theme.softShape(16.dp), scale = 1f, ring = false, fill = Mui.Raised) { _ ->
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) { content() }
     }
 }
@@ -791,13 +791,13 @@ internal fun ReadBlock(content: @Composable () -> Unit) {
 @Composable
 private fun Tag(text: String) {
     MuiText(text, size = 11, strong = true, color = Mui.Text,
-        modifier = Modifier.clip(RoundedCornerShape(5.dp)).background(Mui.Track).padding(horizontal = 7.dp, vertical = 3.dp))
+        modifier = Modifier.clip(com.nuvio.tv.ui.theme.softShape(5.dp)).background(Mui.Track).padding(horizontal = 7.dp, vertical = 3.dp))
 }
 
 /** 4K / FHD / HD / SD and 50fps: solid when the stream was measured, dashed when only guessed from the name. */
 @Composable
 private fun QualityTag(text: String, measured: Boolean) {
-    val shape = RoundedCornerShape(5.dp)
+    val shape = com.nuvio.tv.ui.theme.softShape(5.dp)
     val (fill, ink) = when (text) {
         "4K" -> Mui.accent to Mui.onAccent
         "FHD" -> Color(0xFFE6E9F0) to Color(0xFF141821)
@@ -836,15 +836,15 @@ private fun PlayRow(
     badges: @Composable () -> Unit = {},
     onClick: () -> Unit,
 ) {
-    MuiFocusBox(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), row = true, requester = requester, onClick = onClick) { focused ->
+    MuiFocusBox(Modifier.fillMaxWidth(), shape = com.nuvio.tv.ui.theme.softShape(14.dp), row = true, requester = requester, onClick = onClick) { focused ->
         Box(Modifier.fillMaxWidth()) {
             Row(
-                Modifier.fillMaxWidth().skinCard(RoundedCornerShape(14.dp), if (focused) Color.Transparent else Mui.Raised.faded(0.55f))
+                Modifier.fillMaxWidth().skinCard(com.nuvio.tv.ui.theme.softShape(14.dp), if (focused) Color.Transparent else Mui.Raised.faded(0.55f))
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (playTile) {
-                    Box(Modifier.size(width = 72.dp, height = 40.dp).clip(RoundedCornerShape(8.dp)).background(Mui.Track), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(width = 72.dp, height = 40.dp).clip(com.nuvio.tv.ui.theme.softShape(8.dp)).background(Mui.Track), contentAlignment = Alignment.Center) {
                         Icon(Icons.Filled.PlayArrow, null, tint = Mui.Text, modifier = Modifier.size(20.dp))
                     }
                 } else MuiLogo(logo, 42.dp, name = logoName ?: title)
@@ -1099,7 +1099,7 @@ private fun LazyListScope.replaysTab(
     // Only for people who don't have Nuvio Live Sports, and only when there's nothing else to watch.
     if (suggestNuvio && !looking && replays.isEmpty()) item(key = "rp:nuvio") {
         Column(
-            Modifier.fillMaxWidth().skinCard(RoundedCornerShape(18.dp), Mui.Raised).padding(horizontal = 18.dp, vertical = 16.dp),
+            Modifier.fillMaxWidth().skinCard(com.nuvio.tv.ui.theme.softShape(18.dp), Mui.Raised).padding(horizontal = 18.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             MuiText(stringResource(R.string.msp_no_replays), size = 15, color = Color(0xFFD6DBE4), maxLines = 3)
@@ -1256,8 +1256,8 @@ private fun LazyListScope.overviewTab(
                     val total = (ln ?: 0.0) + (rn ?: 0.0)
                     Row(Modifier.fillMaxWidth().padding(top = 3.dp).height(5.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                         val lw = if (total > 0) ((ln ?: 0.0) / total).toFloat().coerceIn(0.03f, 0.97f) else 0.5f
-                        Box(Modifier.weight(lw).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(lc))
-                        Box(Modifier.weight(1f - lw).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(rc))
+                        Box(Modifier.weight(lw).fillMaxHeight().clip(com.nuvio.tv.ui.theme.softShape(3.dp)).background(lc))
+                        Box(Modifier.weight(1f - lw).fillMaxHeight().clip(com.nuvio.tv.ui.theme.softShape(3.dp)).background(rc))
                     }
                 }
             }
@@ -1315,9 +1315,9 @@ private fun EventLine(clock: String, badge: String?, goal: Boolean, card: Color?
         MuiText(clock, size = 15, color = Color(0xFFC9CCD6), modifier = Modifier.width(62.dp))
         Box(Modifier.width(64.dp), contentAlignment = Alignment.CenterStart) {
             when {
-                card != null -> Box(Modifier.padding(start = 4.dp).size(width = 13.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(card))
+                card != null -> Box(Modifier.padding(start = 4.dp).size(width = 13.dp, height = 18.dp).clip(com.nuvio.tv.ui.theme.softShape(2.dp)).background(card))
                 badge != null -> MuiText(badge, size = 11, strong = true, color = if (goal) Mui.onAccent else Mui.Text,
-                    modifier = Modifier.clip(RoundedCornerShape(5.dp)).background(if (goal) Mui.accent else Mui.Track).padding(horizontal = 6.dp, vertical = 2.dp))
+                    modifier = Modifier.clip(com.nuvio.tv.ui.theme.softShape(5.dp)).background(if (goal) Mui.accent else Mui.Track).padding(horizontal = 6.dp, vertical = 2.dp))
             }
         }
         MuiText(text, size = 16, strong = goal, maxLines = 2, modifier = Modifier.weight(1f))
@@ -1359,7 +1359,7 @@ private fun LazyListScope.formTab(x: GameExtras?, sides: List<Side>, cut: TableC
                     MuiText(team, size = 17, strong = true, modifier = Modifier.width(170.dp))
                     results.takeLast(5).forEach { r ->
                         Box(
-                            Modifier.padding(end = 6.dp).size(30.dp).clip(RoundedCornerShape(7.dp)).background(
+                            Modifier.padding(end = 6.dp).size(30.dp).clip(com.nuvio.tv.ui.theme.softShape(7.dp)).background(
                                 when (r.uppercase(Locale.ROOT)) { "W" -> Color(0xFF2E9E5B); "L" -> Color(0xFFC0392B); else -> Color(0xFF5A5F6E) }
                             ),
                             contentAlignment = Alignment.Center,
@@ -1408,9 +1408,9 @@ private fun LazyListScope.tableTab(st: Standings?, cut: TableCut?, x: GameExtras
             g.rows.subList(from, to).forEach { r ->
                 item(key = "tb:r:${g.name}:${r.id}") {
                     val mine = r.id in cut.mine
-                    MuiFocusBox(Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp), row = true) { focused ->
+                    MuiFocusBox(Modifier.fillMaxWidth(), shape = com.nuvio.tv.ui.theme.softShape(10.dp), row = true) { focused ->
                         Row(
-                            Modifier.fillMaxWidth().height(42.dp).clip(RoundedCornerShape(10.dp))
+                            Modifier.fillMaxWidth().height(42.dp).clip(com.nuvio.tv.ui.theme.softShape(10.dp))
                                 .background(if (focused) Color.Transparent else if (mine) Mui.accent.copy(alpha = 0.16f) else Color.Transparent)
                                 .drawBehind { r.zone?.let { drawRect(Color(it.color), size = Size(4.dp.toPx(), size.height)) } }
                                 .padding(horizontal = 14.dp),
@@ -1448,7 +1448,7 @@ private fun LazyListScope.tableTab(st: Standings?, cut: TableCut?, x: GameExtras
             t.forEach { r ->
                 r.group?.let { SectionHead(it, Modifier.padding(top = 8.dp, bottom = 2.dp)) }
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(if (r.mine) Mui.accent.copy(alpha = 0.16f) else Color.Transparent).padding(vertical = 5.dp),
+                    Modifier.fillMaxWidth().clip(com.nuvio.tv.ui.theme.softShape(8.dp)).background(if (r.mine) Mui.accent.copy(alpha = 0.16f) else Color.Transparent).padding(vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     MuiText(r.pos, size = 15, color = Mui.Dim, modifier = Modifier.width(36.dp))

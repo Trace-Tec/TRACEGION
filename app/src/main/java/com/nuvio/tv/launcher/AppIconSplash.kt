@@ -17,7 +17,7 @@ import org.json.JSONObject
  * The start-up animation in each app icon colour. There is one animation (raw/splash), drawn in the
  * Original colours; the other icon colours only change its logo gradients, listed in
  * raw/splash_palettes.json and swapped in while it plays. (Nuvio Launcher also has the word
- * LAUNCHER in it, white or in those colours; Tracegion's animation is its name alone, so colouredLauncher does nothing.)
+ * LAUNCHER in it, white or in those colours; Monolith's animation is its name alone, so colouredLauncher does nothing.)
  */
 object AppIconSplash {
     const val PREFS = "livetv_app_icon"

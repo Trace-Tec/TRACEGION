@@ -103,7 +103,7 @@ internal fun Modifier.teamLight(): Modifier {
 /** The glass panel one of the guide's lists stands on around its content. The lists reach the screen's bottom: they end a little higher, so the panel's lower edge shows. */
 @Composable
 internal fun Modifier.guidePanel(): Modifier =
-    (if (NuvioTheme.skin.panel != null && !NuvioTheme.colors.blackSurfaces) padding(bottom = PANEL_OUT * 2) else this).skinPanelAround(RoundedCornerShape(20.dp), PaddingValues(start = PANEL_OUT, end = PANEL_OUT, bottom = PANEL_OUT))
+    (if (NuvioTheme.skin.panel != null && !NuvioTheme.colors.blackSurfaces) padding(bottom = PANEL_OUT * 2) else this).skinPanelAround(com.nuvio.tv.ui.theme.softShape(20.dp), PaddingValues(start = PANEL_OUT, end = PANEL_OUT, bottom = PANEL_OUT))
 
 /** The empty edge between the group list and the guide: wider where both stand on a panel. */
 internal val guideGroupsGap @Composable get() = if (NuvioTheme.skin.panel != null) PANEL_OUT * 3 else 10.dp

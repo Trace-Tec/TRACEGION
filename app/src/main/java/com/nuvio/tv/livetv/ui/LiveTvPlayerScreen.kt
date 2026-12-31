@@ -1345,7 +1345,7 @@ fun LiveTvPlayerScreen(
                 it,
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(com.nuvio.tv.ui.theme.softShape(10.dp))
                     .background(LiveLook.Shade.copy(alpha = 0.6f))
                     .padding(horizontal = 18.dp, vertical = 10.dp),
                 size = LiveType.Title
@@ -1417,7 +1417,7 @@ fun LiveTvPlayerScreen(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(top = 24.dp, end = 32.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(com.nuvio.tv.ui.theme.softShape(16.dp))
                         .background(LiveLook.Shade.copy(alpha = 0.55f))
                         .padding(horizontal = 14.dp, vertical = 6.dp),
                     size = LiveType.Body
@@ -1796,7 +1796,7 @@ fun LiveTvPlayerScreen(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(28.dp)
-                    .skinPanel(RoundedCornerShape(10.dp), fill = LiveLook.Shade.copy(alpha = 0.7f), border = null, kind = SkinPanelKind.OVER_VIDEO)
+                    .skinPanel(com.nuvio.tv.ui.theme.softShape(10.dp), fill = LiveLook.Shade.copy(alpha = 0.7f), border = null, kind = SkinPanelKind.OVER_VIDEO)
                     .padding(horizontal = 22.dp, vertical = 10.dp),
                 size = LiveType.Display,
                 weight = FontWeight.Bold
@@ -1816,7 +1816,7 @@ fun LiveTvPlayerScreen(
                     .align(Alignment.BottomEnd)
                     .padding(end = 48.dp, bottom = 48.dp)
                     .widthIn(max = 420.dp)
-                    .glass(glassColor(settings.panelBackground), RoundedCornerShape(16.dp))
+                    .glass(glassColor(settings.panelBackground), com.nuvio.tv.ui.theme.softShape(16.dp))
                     .mobileTap(onClick = { if (!viewModel.playNextRecording()) onBack() })
                     .padding(horizontal = 22.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -1834,7 +1834,7 @@ fun LiveTvPlayerScreen(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = 28.dp)
-                    .skinPanel(RoundedCornerShape(10.dp), fill = LiveLook.Shade.copy(alpha = 0.7f), border = null, kind = SkinPanelKind.OVER_VIDEO)
+                    .skinPanel(com.nuvio.tv.ui.theme.softShape(10.dp), fill = LiveLook.Shade.copy(alpha = 0.7f), border = null, kind = SkinPanelKind.OVER_VIDEO)
                     .padding(horizontal = 18.dp, vertical = 8.dp)
             )
         }
@@ -1945,7 +1945,7 @@ fun LiveTvPlayerScreen(
                 stringResource(R.string.iptv_player_rec),
                 modifier = Modifier
                     .padding(top = 24.dp, end = 28.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(com.nuvio.tv.ui.theme.softShape(8.dp))
                     .background(LiveLook.Shade.copy(alpha = 0.6f))
                     .padding(horizontal = 10.dp, vertical = 4.dp),
                 color = LIVE_RED,

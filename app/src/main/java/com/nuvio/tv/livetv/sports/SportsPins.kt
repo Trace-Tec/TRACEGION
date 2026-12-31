@@ -116,7 +116,7 @@ private fun PinStrip(ev: SportsEvent) {
     val league = SportsCatalog.league(ev.leagueId) ?: return
     val sides = ev.ordered(league.sport)
     if (sides.size != 2) return
-    val shape = RoundedCornerShape(6.dp)
+    val shape = com.nuvio.tv.ui.theme.softShape(6.dp)
     Column(
         Modifier
             .width(138.dp)

@@ -208,6 +208,7 @@ internal fun settingsSearchCatalogue(
     group(SettingsCategory.APPEARANCE) {
         row(R.string.appearance_settings_style, R.string.appearance_settings_style_subtitle)
         row(R.string.appearance_launcher_theme, R.string.appearance_launcher_theme_subtitle)
+        row(R.string.sound_effects, R.string.sound_effects_desc)
         row(R.string.appearance_settings_theme, R.string.appearance_settings_theme_subtitle)
         row(R.string.appearance_amoled_mode, R.string.appearance_amoled_mode_subtitle)
         row(R.string.appearance_app_icon_and_banner, R.string.appearance_app_icon_and_banner_subtitle)
@@ -236,7 +237,6 @@ internal fun settingsSearchCatalogue(
         row(R.string.launcher_settings_sports_scores, R.string.launcher_settings_sports_scores_desc)
         row(R.string.launcher_settings_playing_dots, R.string.launcher_settings_playing_dots_desc)
         row(R.string.launcher_settings_playing_in_menu, R.string.launcher_settings_playing_in_menu_desc)
-        row(R.string.launcher_settings_navigation_sounds, R.string.launcher_settings_navigation_sounds_desc)
     }
     group(SettingsCategory.INTEGRATION, label = string(R.string.settings_tracking_title)) {
         row(R.string.trakt_name, R.string.tracking_accounts_subtitle)

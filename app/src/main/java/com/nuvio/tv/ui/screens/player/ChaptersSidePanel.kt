@@ -195,7 +195,7 @@ private fun ChapterItem(
                         modifier = Modifier
                             .weight(1f)
                             .height(4.dp)
-                            .clip(RoundedCornerShape(2.dp))
+                            .clip(com.nuvio.tv.ui.theme.softShape(2.dp))
                             .background(Color.White.copy(alpha = 0.2f))
                     ) {
                         Box(

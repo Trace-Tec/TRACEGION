@@ -84,7 +84,7 @@ internal fun LiveHeroTitle(hero: LiveHero, modifier: Modifier = Modifier) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (hero.live) {
                         Row(
-                            Modifier.clip(RoundedCornerShape(6.dp)).background(colors.BackgroundElevated)
+                            Modifier.clip(com.nuvio.tv.ui.theme.softShape(6.dp)).background(colors.BackgroundElevated)
                                 .padding(horizontal = 9.dp, vertical = 3.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -97,7 +97,7 @@ internal fun LiveHeroTitle(hero: LiveHero, modifier: Modifier = Modifier) {
                             it.uppercase(),
                             style = type.labelMedium.copy(fontWeight = FontWeight.Bold),
                             color = colors.TextPrimary,
-                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(colors.BackgroundElevated)
+                            modifier = Modifier.clip(com.nuvio.tv.ui.theme.softShape(6.dp)).background(colors.BackgroundElevated)
                                 .padding(horizontal = 9.dp, vertical = 3.dp)
                         )
                     }
@@ -109,7 +109,7 @@ internal fun LiveHeroTitle(hero: LiveHero, modifier: Modifier = Modifier) {
             }
 
             hero.progress?.let { p ->
-                Box(Modifier.width(260.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(colors.TextPrimary.copy(alpha = 0.18f))) {
+                Box(Modifier.width(260.dp).height(4.dp).clip(com.nuvio.tv.ui.theme.softShape(2.dp)).background(colors.TextPrimary.copy(alpha = 0.18f))) {
                     Box(Modifier.fillMaxWidth(p.coerceIn(0f, 1f)).fillMaxHeight().background(colors.Secondary))
                 }
             }
@@ -149,7 +149,7 @@ private fun WatchOnChannel(name: String) {
     val colors = NuvioTheme.colors
     Text(
         name, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.border(1.dp, colors.TextPrimary.copy(alpha = 0.22f), RoundedCornerShape(6.dp))
+        modifier = Modifier.border(1.dp, colors.TextPrimary.copy(alpha = 0.22f), com.nuvio.tv.ui.theme.softShape(6.dp))
             .padding(horizontal = 9.dp, vertical = 3.dp)
     )
 }

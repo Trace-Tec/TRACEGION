@@ -23,7 +23,7 @@ internal object LauncherDeviceBackup {
     suspend fun export(context: Context): JSONObject {
         val state = ButtonMappingDataStore(context).currentState()
         return JSONObject()
-            .put("navigationSounds", NavigationSounds.enabled(context).value)
+            .put("soundEffects", NavigationSounds.enabled(context).value)
             .put("buttons", JSONObject()
                 .put("on", state.masterEnabled)
                 .put("homeOn", state.homeCustomizationEnabled)
@@ -53,7 +53,7 @@ internal object LauncherDeviceBackup {
     }
 
     private fun parse(data: JSONObject): Saved {
-        val sounds = if (data.has("navigationSounds")) data.getBoolean("navigationSounds") else null
+        val sounds = if (data.has("soundEffects")) data.getBoolean("soundEffects") else null // Not "navigationSounds": the old click's switch
         if (!data.has("buttons")) return Saved(sounds, true, true, 0, 0, null)
         val buttons = data.getJSONObject("buttons")
         val list = buttons.getJSONArray("list")

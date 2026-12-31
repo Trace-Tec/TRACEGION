@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.theme
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Immutable
@@ -42,7 +44,11 @@ data class NuvioShapeTokens(
 )
 
 object NuvioRadii {
-    val tokens = NuvioRadiusTokens(
+    /** Monolith is on: square cut, with only the edge taken off. Set by [NuvioTheme]. */
+    var square by androidx.compose.runtime.mutableStateOf(true)
+        internal set
+
+    val soft = NuvioRadiusTokens(
         none = 0.dp,
         xxs = 2.dp,
         xs = 4.dp,
@@ -54,25 +60,45 @@ object NuvioRadii {
         panel = 28.dp,
         full = 999.dp
     )
+
+    internal val cut = NuvioRadiusTokens(
+        none = 0.dp,
+        xxs = 1.dp,
+        xs = 2.dp,
+        sm = 3.dp,
+        md = 5.dp,
+        lg = 5.dp,
+        xl = 6.dp,
+        xxl = 6.dp,
+        panel = 6.dp,
+        full = 999.dp // What is really round stays round
+    )
+
+    val tokens: NuvioRadiusTokens get() = if (square) cut else soft
 }
 
 object NuvioShapes {
-    val tokens = NuvioShapeTokens(
-        posterCard = RoundedCornerShape(NuvioRadii.tokens.md),
-        backdropCard = RoundedCornerShape(NuvioRadii.tokens.xl),
-        collectionCard = RoundedCornerShape(NuvioRadii.tokens.xl),
-        button = RoundedCornerShape(NuvioRadii.tokens.md),
-        iconButton = RoundedCornerShape(NuvioRadii.tokens.md),
-        chip = RoundedCornerShape(NuvioRadii.tokens.full),
-        badge = RoundedCornerShape(NuvioRadii.tokens.xs),
-        dialog = RoundedCornerShape(NuvioRadii.tokens.xl),
-        sidePanel = RoundedCornerShape(NuvioRadii.tokens.xxl),
-        sidebar = RoundedCornerShape(30.dp),
-        navItem = RoundedCornerShape(NuvioRadii.tokens.full),
-        progress = RoundedCornerShape(NuvioRadii.tokens.xxs),
-        slider = RoundedCornerShape(NuvioRadii.tokens.full),
-        field = RoundedCornerShape(NuvioRadii.tokens.md),
-        menu = RoundedCornerShape(NuvioRadii.tokens.lg),
+    private fun of(r: NuvioRadiusTokens, pill: androidx.compose.ui.unit.Dp, sidebar: androidx.compose.ui.unit.Dp) = NuvioShapeTokens(
+        posterCard = RoundedCornerShape(r.md),
+        backdropCard = RoundedCornerShape(r.xl),
+        collectionCard = RoundedCornerShape(r.xl),
+        button = RoundedCornerShape(r.md),
+        iconButton = RoundedCornerShape(r.md),
+        chip = RoundedCornerShape(pill),
+        badge = RoundedCornerShape(r.xs),
+        dialog = RoundedCornerShape(r.xl),
+        sidePanel = RoundedCornerShape(r.xxl),
+        sidebar = RoundedCornerShape(sidebar),
+        navItem = RoundedCornerShape(pill),
+        progress = RoundedCornerShape(r.xxs),
+        slider = RoundedCornerShape(pill),
+        field = RoundedCornerShape(r.md),
+        menu = RoundedCornerShape(r.lg),
         circle = CircleShape
     )
+
+    private val soft = of(NuvioRadii.soft, NuvioRadii.soft.full, 30.dp)
+    private val cut = of(NuvioRadii.cut, 4.dp, 6.dp)
+
+    val tokens: NuvioShapeTokens get() = if (NuvioRadii.square) cut else soft
 }

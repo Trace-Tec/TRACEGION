@@ -273,7 +273,7 @@ private fun SidebarNavigationItem(
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val colors = NuvioTheme.colors
-    val shape = RoundedCornerShape(NuvioRadii.tokens.full)
+    val shape = NuvioTheme.shapes.chip
     val palette = NuvioTheme.palette
     val accentColor = palette.secondary
     val backgroundColorTarget = skinNavFill(isFocused, when {

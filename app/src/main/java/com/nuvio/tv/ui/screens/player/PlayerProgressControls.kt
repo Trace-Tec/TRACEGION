@@ -214,7 +214,7 @@ internal fun ReportControlButton(
                 color = Color.White,
                 maxLines = 1,
                 modifier = Modifier
-                    .background(Color.Black.copy(alpha = 0.78f), RoundedCornerShape(5.dp))
+                    .background(Color.Black.copy(alpha = 0.78f), com.nuvio.tv.ui.theme.softShape(5.dp))
                     .padding(horizontal = 8.dp, vertical = 3.dp)
             )
         }
@@ -561,7 +561,7 @@ private fun ProgressBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(if (isFocused) NuvioTheme.spacing.md else NuvioTheme.spacing.sm)
-                .clip(RoundedCornerShape(3.dp))
+                .clip(com.nuvio.tv.ui.theme.softShape(3.dp))
                 .background(
                     if (isFocused) Color.White.copy(alpha = 0.45f)
                     else Color.White.copy(alpha = 0.3f)

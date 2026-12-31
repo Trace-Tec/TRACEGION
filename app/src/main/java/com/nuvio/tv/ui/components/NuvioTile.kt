@@ -70,7 +70,7 @@ fun nuvioPosterLift(style: PosterCardStyle): Float =
 
 /** The colour a highlighted tile glows in, or null in a theme without the glow and on a slow box. */
 @Composable
-private fun nuvioTileGlow(): Color? = NuvioTheme.colors.FocusRing.takeIf { NuvioTheme.skin.glow && !PerformanceMode.active.value }
+private fun nuvioTileGlow(): Color? = NuvioTheme.colors.FocusRing.takeIf { NuvioTheme.skin.glow }
 
 /** The theme's glow round a highlighted card that draws its own border; none in a theme without it. */
 @Composable

@@ -121,7 +121,7 @@ fun SourceStatusFilterChip(
         border = FilterChipDefaults.border(
             border = Border(
                 border = BorderStroke(NuvioTheme.spacing.hairline, if (isError) NuvioTheme.colors.Error.copy(alpha = 0.7f) else NuvioTheme.colors.Border),
-                shape = RoundedCornerShape(20.dp)
+                shape = com.nuvio.tv.ui.theme.softShape(20.dp)
             ),
             focusedBorder = Border(
                 border = if (isError) {
@@ -129,11 +129,11 @@ fun SourceStatusFilterChip(
                 } else {
                     skinControlRing(NuvioTheme.spacing.xxs)
                 },
-                shape = RoundedCornerShape(20.dp)
+                shape = com.nuvio.tv.ui.theme.softShape(20.dp)
             ),
             selectedBorder = Border(
                 border = BorderStroke(NuvioTheme.spacing.hairline, if (isError) NuvioTheme.colors.Error.copy(alpha = 0.75f) else NuvioTheme.colors.Primary),
-                shape = RoundedCornerShape(20.dp)
+                shape = com.nuvio.tv.ui.theme.softShape(20.dp)
             ),
             focusedSelectedBorder = Border(
                 border = if (isError) {
@@ -141,10 +141,10 @@ fun SourceStatusFilterChip(
                 } else {
                     skinControlRing(NuvioTheme.spacing.xxs)
                 },
-                shape = RoundedCornerShape(20.dp)
+                shape = com.nuvio.tv.ui.theme.softShape(20.dp)
             )
         ),
-        shape = FilterChipDefaults.shape(shape = RoundedCornerShape(20.dp))
+        shape = FilterChipDefaults.shape(shape = com.nuvio.tv.ui.theme.softShape(20.dp))
     ) {
         Text(
             text = name,

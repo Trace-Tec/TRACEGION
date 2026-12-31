@@ -621,14 +621,14 @@ private fun AddProfileCard(
                         modifier = Modifier
                             .width(if (compact) 22.dp else 26.dp)
                             .height(3.dp)
-                            .clip(RoundedCornerShape(999.dp))
+                            .clip(com.nuvio.tv.ui.theme.softShape(999.dp))
                             .background(plusColor)
                     )
                     Box(
                         modifier = Modifier
                             .width(3.dp)
                             .height(if (compact) 22.dp else 26.dp)
-                            .clip(RoundedCornerShape(999.dp))
+                            .clip(com.nuvio.tv.ui.theme.softShape(999.dp))
                             .background(plusColor)
                     )
                 }

@@ -151,7 +151,7 @@ internal fun ModernPlayBar(
 
     val fade = ModernPrefs.fullBar != "panel"
     val glass = glassColor(background)
-    val barShape = RoundedCornerShape(20.dp)
+    val barShape = com.nuvio.tv.ui.theme.softShape(20.dp)
     val posterW = 72.dp
     val posterH = 108.dp
     // The poster's bottom lines up with the bottom of the description line (or the title line when there is none):
@@ -194,7 +194,7 @@ internal fun ModernPlayBar(
                     if (posterShown) Spacer(Modifier.width(posterW + 14.dp))
                     if (showChannel && !channel.logo.isNullOrBlank()) {
                         Box(
-                            Modifier.size(width = 44.dp, height = 32.dp).background(Color.White.copy(alpha = 0.10f), RoundedCornerShape(7.dp)),
+                            Modifier.size(width = 44.dp, height = 32.dp).background(Color.White.copy(alpha = 0.10f), com.nuvio.tv.ui.theme.softShape(7.dp)),
                             contentAlignment = Alignment.Center
                         ) { ChannelLogo(channel.logo, backup = channel.logoBackup, size = 26.dp) }
                         Spacer(Modifier.width(12.dp))
@@ -315,7 +315,7 @@ internal fun ModernPlayBar(
             }
             // ---- the poster, standing above the bar's top-left corner
             if (posterShown) {
-                val shape = RoundedCornerShape(10.dp)
+                val shape = com.nuvio.tv.ui.theme.softShape(10.dp)
                 Box(
                     Modifier.padding(start = if (fade) 40.dp else 18.dp).offset(y = -posterRise)
                         .size(posterW, posterH)
@@ -383,7 +383,7 @@ private fun qualityTag(res: String): String {
 private fun ModernChip(text: String) {
     LiveText(
         text, size = 10.sp, weight = FontWeight.Bold, color = NuvioTheme.colors.TextPrimary,
-        modifier = Modifier.background(Color.White.copy(alpha = 0.12f), RoundedCornerShape(5.dp)).padding(horizontal = 6.dp, vertical = 1.dp)
+        modifier = Modifier.background(Color.White.copy(alpha = 0.12f), com.nuvio.tv.ui.theme.softShape(5.dp)).padding(horizontal = 6.dp, vertical = 1.dp)
     )
 }
 
@@ -431,11 +431,11 @@ private fun ModernSeekLine(
         ) {
             val w = maxWidth
             val thin = 5.dp
-            Box(Modifier.align(Alignment.CenterStart).fillMaxWidth().height(thin).background(Color.White.copy(alpha = 0.16f), RoundedCornerShape(3.dp)))
+            Box(Modifier.align(Alignment.CenterStart).fillMaxWidth().height(thin).background(Color.White.copy(alpha = 0.16f), com.nuvio.tv.ui.theme.softShape(3.dp)))
             t.recordedUntilMs?.let { r ->
-                Box(Modifier.align(Alignment.CenterStart).width(w * frac(r)).height(thin).background(Color.White.copy(alpha = 0.30f), RoundedCornerShape(3.dp)))
+                Box(Modifier.align(Alignment.CenterStart).width(w * frac(r)).height(thin).background(Color.White.copy(alpha = 0.30f), com.nuvio.tv.ui.theme.softShape(3.dp)))
             }
-            Box(Modifier.align(Alignment.CenterStart).width(w * frac(t.positionMs)).height(thin).background(colors.TextPrimary.copy(alpha = 0.85f), RoundedCornerShape(3.dp)))
+            Box(Modifier.align(Alignment.CenterStart).width(w * frac(t.positionMs)).height(thin).background(colors.TextPrimary.copy(alpha = 0.85f), com.nuvio.tv.ui.theme.softShape(3.dp)))
             t.breaks.forEach { (from, to) ->
                 val x = w * frac(from)
                 Box(Modifier.align(Alignment.CenterStart).offset(x = x).width((w * frac(to) - x).coerceAtLeast(2.dp)).height(thin).background(colors.Secondary.copy(alpha = 0.9f)))
@@ -480,8 +480,8 @@ private fun ModernSeekLine(
                 ) {
                     Column(
                         Modifier.width(cardW)
-                            .background(solidCardColor.copy(alpha = 0.96f), RoundedCornerShape(12.dp))
-                            .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(12.dp))
+                            .background(solidCardColor.copy(alpha = 0.96f), com.nuvio.tv.ui.theme.softShape(12.dp))
+                            .border(1.dp, Color.White.copy(alpha = 0.10f), com.nuvio.tv.ui.theme.softShape(12.dp))
                             .padding(6.dp),
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
@@ -490,7 +490,7 @@ private fun ModernSeekLine(
                                 bitmap = androidx.compose.runtime.remember(picture) { picture.asImageBitmap() },
                                 contentDescription = null,
                                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                                modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp))
+                                modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(com.nuvio.tv.ui.theme.softShape(8.dp))
                             )
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 3.dp)) {
@@ -534,7 +534,7 @@ internal fun shortDuration(ms: Long): String {
 internal fun ModernPausedChip(modifier: Modifier = Modifier) {
     val colors = NuvioTheme.colors
     Row(
-        modifier.background(glassColor("darker"), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
+        modifier.background(glassColor("darker"), com.nuvio.tv.ui.theme.softShape(14.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
@@ -570,7 +570,7 @@ private fun ModernRowHeader(lists: List<PanelRowTab>, selected: PanelRowTab, pil
                 val t = lists[i]
                 val isSel = t.id == selected.id
                 val focused = isSel && pillsFocused
-                val shape = RoundedCornerShape(12.dp)
+                val shape = com.nuvio.tv.ui.theme.softShape(12.dp)
                 MobilePressable(onPick?.let { p -> { p(t.id) } }) { LiveText(
                     t.title, size = 11.sp, weight = FontWeight.SemiBold,
                     color = if (isSel) colors.OnSecondary else colors.TextSecondary, marquee = focused,
@@ -587,7 +587,7 @@ private fun ModernRowHeader(lists: List<PanelRowTab>, selected: PanelRowTab, pil
 @Composable
 private fun QuickTile(focused: Boolean, playing: Boolean, width: Dp, onTap: (() -> Unit)? = null, content: @Composable () -> Unit) {
     val colors = NuvioTheme.colors
-    val shape = RoundedCornerShape(12.dp)
+    val shape = com.nuvio.tv.ui.theme.softShape(12.dp)
     Column(
         Modifier.width(width).height(50.dp)
             .then(if (onTap == null) Modifier else Modifier.mobileTap(onClick = onTap).spokenTap(androidx.compose.ui.semantics.Role.Button, onTap = onTap))

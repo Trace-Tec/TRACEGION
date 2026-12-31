@@ -799,7 +799,7 @@ private fun VideoSlot(modifier: Modifier, onBounds: (Rect?) -> Unit) {
     DisposableEffect(Unit) { onDispose { onBounds(null) } }
     Box(
         modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(com.nuvio.tv.ui.theme.softShape(14.dp))
             .background(NuvioPrimitives.black)
             .onGloballyPositioned { onBounds(it.boundsInRoot()) }
     )

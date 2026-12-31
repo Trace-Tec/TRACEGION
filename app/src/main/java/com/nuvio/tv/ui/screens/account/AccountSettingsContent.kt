@@ -186,7 +186,7 @@ private fun SyncOverviewCard(overview: SyncOverview) {
                     .fillMaxWidth()
                     .background(
                         color = NuvioTheme.colors.BackgroundElevated,
-                        shape = RoundedCornerShape(6.dp)
+                        shape = com.nuvio.tv.ui.theme.softShape(6.dp)
                     )
                     .padding(horizontal = NuvioTheme.spacing.sm, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -224,7 +224,7 @@ private fun SyncOverviewCard(overview: SyncOverview) {
 private fun ProfileSyncRow(profile: ProfileSyncStats) {
     val color = runCatching { Color(android.graphics.Color.parseColor(profile.avatarColorHex)) }
         .getOrDefault(NuvioPrimitives.blue500)
-    val rowShape = RoundedCornerShape(6.dp)
+    val rowShape = com.nuvio.tv.ui.theme.softShape(6.dp)
     var isFocused by remember { mutableStateOf(false) }
 
     Row(

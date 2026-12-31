@@ -398,7 +398,7 @@ private fun RowScope.MonthCell(
         animationSpec = NuvioMotion.focusTween(),
         label = "calendarCellScale"
     )
-    val shape = remember { RoundedCornerShape(10.dp) }
+    val shape = remember { com.nuvio.tv.ui.theme.softShape(10.dp) }
     val selectedColor = NuvioTheme.focusRing.solidColor
     val containerColor = when {
         focused -> NuvioTheme.colors.FocusBackground
@@ -496,7 +496,7 @@ private fun ArtworkStack(
     val density = LocalDensity.current
     val widthPx = with(density) { ArtworkWidth.roundToPx() }
     val heightPx = with(density) { ArtworkHeight.roundToPx() }
-    val artworkShape = remember { RoundedCornerShape(3.dp) }
+    val artworkShape = remember { com.nuvio.tv.ui.theme.softShape(3.dp) }
     val outline = NuvioTheme.colors.Background
     Row(modifier = modifier, verticalAlignment = Alignment.Bottom) {
         Box(modifier = Modifier.width(ArtworkWidth + ArtworkStep * (artwork.size - 1)).height(ArtworkHeight)) {

@@ -682,7 +682,7 @@ internal fun MuiLiveTvScreen(
                     .absoluteOffset { IntOffset((r.left - rootPos.x).roundToInt(), (r.top - rootPos.y).roundToInt()) }
                     .size(with(sd) { r.width.toDp() }, with(sd) { r.height.toDp() })
                     .mobileTap(onClick = ::enterFullscreen) // Phone: the video itself opens full screen
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(com.nuvio.tv.ui.theme.softShape(14.dp))
                 else -> Modifier.size(1.dp)
             }
             // Not made before it has a place: opened straight into full screen, the video layer could stay as small as
@@ -817,7 +817,7 @@ internal fun MuiLiveTvScreen(
         // A channel number being typed on the remote.
         if (numberBuffer.isNotEmpty()) {
             Box(Modifier.fillMaxSize().padding(top = 70.dp), contentAlignment = Alignment.TopCenter) {
-                Box(Modifier.skinCard(RoundedCornerShape(16.dp), Mui.Card).padding(horizontal = 26.dp, vertical = 12.dp)) {
+                Box(Modifier.skinCard(com.nuvio.tv.ui.theme.softShape(16.dp), Mui.Card).padding(horizontal = 26.dp, vertical = 12.dp)) {
                     MuiText(numberBuffer, size = 34, weight = FontWeight.Bold)
                 }
             }
@@ -1579,7 +1579,7 @@ private fun ChannelRow(
 internal fun MuiQualityBadge(text: String, emphasised: Boolean, modifier: Modifier = Modifier) {
     val c = if (emphasised) Mui.Text else Mui.Dim
     Box(
-        modifier.border(1.dp, c.copy(alpha = 0.7f), RoundedCornerShape(5.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
+        modifier.border(1.dp, c.copy(alpha = 0.7f), com.nuvio.tv.ui.theme.softShape(5.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
         contentAlignment = Alignment.Center,
     ) { MuiText(text, size = 12, weight = FontWeight.Bold, color = c) }
 }
@@ -1597,11 +1597,11 @@ private fun PreviewInfo(
 ) {
     Column(Modifier.fillMaxSize().padding(12.dp)) {
         // The video sits here (the screen draws it into this box).
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(com.nuvio.tv.ui.theme.softShape(14.dp)).background(Color.Black)
             .onGloballyPositioned { onRect(it.boundsInWindow()) }) {
             if (playing != null) MuiLiveTag(Modifier.align(Alignment.TopStart).padding(10.dp), dot = true, solid = true)
             if (playing != null && quality != null) {
-                Box(Modifier.align(Alignment.BottomEnd).padding(10.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xCC000000))
+                Box(Modifier.align(Alignment.BottomEnd).padding(10.dp).clip(com.nuvio.tv.ui.theme.softShape(6.dp)).background(Color(0xCC000000))
                     .padding(horizontal = 9.dp, vertical = 3.dp)) { MuiText(quality, size = 14, weight = FontWeight.SemiBold) }
             }
         }

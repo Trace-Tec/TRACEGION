@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.livetv.mui
 
+import com.nuvio.tv.ui.components.skinPlate
 import com.nuvio.tv.ui.components.PageHighlight
 import com.nuvio.tv.ui.components.outsideOutline
 import com.nuvio.tv.ui.components.LocalNuvioDensity
@@ -769,7 +770,7 @@ private const val TILE_LIFTED = 2f
 @Composable
 internal fun MuiFocusBox(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(14.dp),
+    shape: Shape = com.nuvio.tv.ui.theme.softShape(14.dp),
     scale: Float = 1.04f,
     ring: Boolean = true,
     requester: FocusRequester? = null,
@@ -805,6 +806,7 @@ internal fun MuiFocusBox(
             scaleY = lifted
         }
     }
+    val breath = com.nuvio.tv.ui.components.rememberBreath(focused && card && Mui.glow)
     val scope = rememberCoroutineScope()
     val press = remember { PressState() }
     val rep = remember { MuiKeyRepeat() }
@@ -825,7 +827,7 @@ internal fun MuiFocusBox(
                     focused = it.isFocused
                     if (it.isFocused) MuiFocusMemory.last = own
                     if (it.isFocused) PageHighlight.on = own else if (PageHighlight.on === own) PageHighlight.on = null
-                    if (it.isFocused) MuiSound.take()?.let { fx -> view.playSoundEffect(fx) }
+                    if (it.isFocused) MuiSound.take()?.takeUnless { com.nuvio.tv.core.launcher.NavigationSounds.enabled(view.context).value }?.let { fx -> view.playSoundEffect(fx) }
                     focusChange(it.isFocused)
                 }
             }
@@ -835,7 +837,7 @@ internal fun MuiFocusBox(
                 }
             }
             .drawWithContent {
-                if (focused && card && Mui.glow && drag?.value != true) drawFocusGlow(ringColor) { by -> outsideOutline(shape, size, layoutDirection, this, by) }
+                if (focused && card && Mui.glow && drag?.value != true) drawFocusGlow(ringColor, breath.value) { by -> outsideOutline(shape, size, layoutDirection, this, by) }
                 drawContent()
                 // The ring sits ON the outside edge of the box: its inner edge is the box edge and its corners are
                 // concentric with the box's own (never inset into the pill, never a different radius). In the accent colour. Raised above neighbours by the zIndex above.
@@ -908,7 +910,7 @@ internal fun muiButtonText(focused: Boolean, selected: Boolean = false): Color =
 @Composable
 internal fun Modifier.muiButton(focused: Boolean, selected: Boolean, off: Color): Modifier {
     val shape = com.nuvio.tv.ui.components.skinControlShape()
-    return clip(shape).background(muiButtonFill(focused, selected, off))
+    return skinPlate(focused, shape).clip(shape).background(muiButtonFill(focused, selected, off))
         .then(if (focused || Mui.ButtonRim == Color.Transparent) Modifier else Modifier.border(1.dp, if (selected && Mui.outlinedTabs) Mui.Ring else Mui.ButtonRim, shape))
 }
 
@@ -1104,7 +1106,7 @@ internal fun MuiLiveTag(modifier: Modifier = Modifier, text: String = "LIVE", do
         return
     }
     Row(
-        modifier.clip(RoundedCornerShape(6.dp)).background(if (solid) Color(0xCC000000) else Mui.LiveBg).padding(horizontal = 9.dp, vertical = 3.dp),
+        modifier.clip(com.nuvio.tv.ui.theme.softShape(6.dp)).background(if (solid) Color(0xCC000000) else Mui.LiveBg).padding(horizontal = 9.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (dot) {
@@ -1118,7 +1120,7 @@ internal fun MuiLiveTag(modifier: Modifier = Modifier, text: String = "LIVE", do
 /** The small grey NEXT chip. */
 @Composable
 internal fun MuiNextTag(modifier: Modifier = Modifier) {
-    Box(modifier.clip(RoundedCornerShape(6.dp)).background(Mui.Raised).padding(horizontal = 9.dp, vertical = 3.dp)) {
+    Box(modifier.clip(com.nuvio.tv.ui.theme.softShape(6.dp)).background(Mui.Raised).padding(horizontal = 9.dp, vertical = 3.dp)) {
         MuiText(stringResource(R.string.sportsui_next).uppercase(), size = 13, weight = FontWeight.Bold, color = Mui.Dim)
     }
 }

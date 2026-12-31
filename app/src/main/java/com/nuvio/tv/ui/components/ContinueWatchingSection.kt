@@ -886,7 +886,7 @@ fun ContinueWatchingCard(
                             .then(
                                 if (isPosterStyle) {
                                     Modifier
-                                        .clip(RoundedCornerShape(NuvioTheme.radii.full))
+                                        .clip(NuvioTheme.shapes.chip)
                                         .background(NuvioTheme.colors.Background.copy(alpha = 0.7f))
                                         .padding(NuvioTheme.spacing.xxs)
                                 } else {
@@ -897,14 +897,14 @@ fun ContinueWatchingCard(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(NuvioTheme.radii.full))
+                                .clip(NuvioTheme.shapes.chip)
                                 .height(3.dp)
                                 .background(Color.Black.copy(alpha = 0.3f))
                         ) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth(progressFraction)
-                                    .clip(RoundedCornerShape(NuvioTheme.radii.full))
+                                    .clip(NuvioTheme.shapes.chip)
                                     .height(3.dp)
                                     .background(NuvioTheme.colors.Secondary)
                             )
@@ -1090,14 +1090,14 @@ private fun WideCardContent(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(NuvioTheme.radii.full))
+                        .clip(NuvioTheme.shapes.chip)
                         .height(3.dp)
                         .background(Color.Black.copy(alpha = 0.3f))
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(progressFraction)
-                            .clip(RoundedCornerShape(NuvioTheme.radii.full))
+                            .clip(NuvioTheme.shapes.chip)
                             .height(3.dp)
                             .background(NuvioTheme.colors.Secondary)
                     )

@@ -117,7 +117,6 @@ internal fun DefaultLauncherSettingsContent(initialFocusRequester: FocusRequeste
         iconPackState.installedIconPacks.firstOrNull { it.packageName == selected }?.name ?: selected
     }
 
-    val navigationSounds by remember { com.nuvio.tv.core.launcher.NavigationSounds.enabled(context) }.collectAsState()
     val nowPlayingCard by remember { LauncherNowPlayingSettings.cardOnHome(context) }.collectAsState()
     val resumeAfterVideo by remember { LauncherNowPlayingSettings.resumeAfterVideo(context) }.collectAsState()
     val cardControls by remember { NowPlayingControls.shown(context) }.collectAsState()
@@ -330,13 +329,6 @@ internal fun DefaultLauncherSettingsContent(initialFocusRequester: FocusRequeste
         }
 
         Section("troubleshooting", R.string.launcher_settings_troubleshooting, R.string.launcher_settings_troubleshooting_desc, Icons.Default.Build) {
-            PageToggle(
-                label = stringResource(R.string.launcher_settings_navigation_sounds),
-                icon = Icons.Default.VolumeUp,
-                description = stringResource(R.string.launcher_settings_navigation_sounds_desc),
-                checked = navigationSounds,
-                onToggle = { com.nuvio.tv.core.launcher.NavigationSounds.setEnabled(context, !navigationSounds) }
-            )
             if (!roleIgnored) PageRow(
                 label = stringResource(R.string.launcher_settings_home_choice),
                 icon = Icons.Default.Home,

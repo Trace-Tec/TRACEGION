@@ -189,7 +189,7 @@ internal fun ManageVodGroupsPanel(
                     .padding(24.dp)
                     .width(500.dp)
                     .fillMaxHeight()
-                    .skinPanel(RoundedCornerShape(22.dp), border = null)
+                    .skinPanel(com.nuvio.tv.ui.theme.softShape(22.dp), border = null)
                     .padding(20.dp)
                     .focusRequester(keys)
                     .spokenCursor(when (val s = spot) {
@@ -288,7 +288,7 @@ internal fun ManageVodGroupsPanel(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(com.nuvio.tv.ui.theme.softShape(10.dp))
                                     .background(if (on) LiveLook.Tint.copy(alpha = 0.06f) else Color.Transparent)
                                     .spokenSwitch(p.on)
                                     .clickable(role = Role.Switch) { press(PanelSpot.Part(i)) }
@@ -310,7 +310,7 @@ internal fun ManageVodGroupsPanel(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(com.nuvio.tv.ui.theme.softShape(10.dp))
                                     .background(if (on) LiveLook.Tint.copy(alpha = 0.06f) else Color.Transparent)
                                     .padding(horizontal = 8.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -330,7 +330,7 @@ internal fun ManageVodGroupsPanel(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(com.nuvio.tv.ui.theme.softShape(10.dp))
                                 .background(if (onLine) LiveLook.Tint.copy(alpha = 0.06f) else Color.Transparent)
                                 .padding(horizontal = 8.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -458,7 +458,7 @@ private fun IconSquare(icon: androidx.compose.ui.graphics.vector.ImageVector, la
     Box(
         modifier = Modifier
             .size(34.dp)
-            .nuvioRowLook(focused, RoundedCornerShape(8.dp), LiveLook.Tint.copy(alpha = 0.08f))
+            .nuvioRowLook(focused, com.nuvio.tv.ui.theme.softShape(8.dp), LiveLook.Tint.copy(alpha = 0.08f))
             .clickable(role = Role.Button, enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {

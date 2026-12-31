@@ -341,7 +341,7 @@ fun SportsScoreTag(channelKey: String?) {
     if (sides.size != 2) return
     Spacer(Modifier.width(6.dp))
     Row(
-        Modifier.clip(RoundedCornerShape(6.dp)).background(SportsLook.Card).border(1.dp, NuvioColors.TextPrimary.copy(alpha = 0.14f), RoundedCornerShape(6.dp)),
+        Modifier.clip(com.nuvio.tv.ui.theme.softShape(6.dp)).background(SportsLook.Card).border(1.dp, NuvioColors.TextPrimary.copy(alpha = 0.14f), com.nuvio.tv.ui.theme.softShape(6.dp)),
         verticalAlignment = Alignment.CenterVertically
     ) {
         sides.forEachIndexed { i, s ->

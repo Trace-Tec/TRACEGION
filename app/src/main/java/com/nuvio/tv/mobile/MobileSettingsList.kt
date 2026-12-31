@@ -82,7 +82,7 @@ fun MobileSettingsList(entries: List<MobileSettingsEntry>, state: LazyListState 
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
-                    Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(NuvioTheme.colors.Secondary.copy(alpha = 0.16f)),
+                    Modifier.size(44.dp).clip(com.nuvio.tv.ui.theme.softShape(12.dp)).background(NuvioTheme.colors.Secondary.copy(alpha = 0.16f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     val painter = entry.icon?.let { rememberVectorPainter(it) }
@@ -111,13 +111,13 @@ private fun MobileSettingsSingleRow(title: String, icon: ImageVector, onClick: (
     Row(
         Modifier
             .fillMaxWidth()
-            .skinCard(RoundedCornerShape(20.dp), NuvioTheme.colors.BackgroundCard)
+            .skinCard(com.nuvio.tv.ui.theme.softShape(20.dp), NuvioTheme.colors.BackgroundCard)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(NuvioTheme.colors.Secondary.copy(alpha = 0.16f)),
+            Modifier.size(44.dp).clip(com.nuvio.tv.ui.theme.softShape(12.dp)).background(NuvioTheme.colors.Secondary.copy(alpha = 0.16f)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(icon, contentDescription = null, tint = NuvioTheme.colors.Secondary, modifier = Modifier.size(24.dp))
@@ -152,7 +152,7 @@ fun MobileSettingsBackTitle(title: String, content: @Composable () -> Unit) {
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.padding(end = NuvioTheme.spacing.sm).size(48.dp).clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button, onClick = back),
+            Modifier.padding(end = NuvioTheme.spacing.sm).size(48.dp).clip(com.nuvio.tv.ui.theme.softShape(24.dp)).clickable(role = Role.Button, onClick = back),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_back), tint = NuvioTheme.colors.TextPrimary)
@@ -182,7 +182,7 @@ fun MobileSettingsHeader(title: String, onBack: () -> Unit) {
         Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button, onClick = onBack), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(48.dp).clip(com.nuvio.tv.ui.theme.softShape(24.dp)).clickable(role = Role.Button, onClick = onBack), contentAlignment = Alignment.Center) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_back), tint = NuvioTheme.colors.TextPrimary)
         }
         Text(title, color = NuvioTheme.colors.TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.spokenHeading().padding(start = 8.dp))

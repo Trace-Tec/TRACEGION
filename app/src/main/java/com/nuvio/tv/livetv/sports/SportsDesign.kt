@@ -115,8 +115,8 @@ internal object SportsLook {
     val Live = Color(0xFFE53935)
     val Flash = Color(0xFFFFD54A)
     val Ink get() = ModernLook.Background
-    val Shape get() = RoundedCornerShape(18.dp)
-    val SmallShape get() = RoundedCornerShape(14.dp)
+    val Shape get() = com.nuvio.tv.ui.theme.softShape(18.dp)
+    val SmallShape get() = com.nuvio.tv.ui.theme.softShape(14.dp)
     // Named colours for text and badges (docs/THEME.md).
     val Soft = NuvioColors.TextSecondary
     val Gold = NuvioColors.Rating
@@ -278,7 +278,7 @@ internal fun TeamLogo(team: TeamInfo?, size: Dp) {
 internal fun SportsBadge(text: String, background: Color, color: Color, modifier: Modifier = Modifier) {
     LiveText(
         text,
-        modifier = modifier.clip(RoundedCornerShape(5.dp)).background(background).padding(horizontal = 6.dp, vertical = 1.5.dp),
+        modifier = modifier.clip(com.nuvio.tv.ui.theme.softShape(5.dp)).background(background).padding(horizontal = 6.dp, vertical = 1.5.dp),
         color = color, size = SportsType.Tiny, weight = FontWeight.Black
     )
 }
@@ -289,7 +289,7 @@ internal fun SportsBadge(text: String, background: Color, color: Color, modifier
  */
 @Composable
 internal fun PlayingBadge(color: Color = NuvioTheme.colors.Secondary, text: String? = null, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(5.dp)
+    val shape = com.nuvio.tv.ui.theme.softShape(5.dp)
     val label = text ?: stringResource(R.string.iptv_sports_playing_badge)
     LiveText(
         label,
@@ -311,7 +311,7 @@ internal fun ScoreLabel(eventId: String, score: String, dim: Boolean, size: Text
             flash = false
         }
     }
-    val shape = RoundedCornerShape(6.dp)
+    val shape = com.nuvio.tv.ui.theme.softShape(6.dp)
     androidx.compose.material3.Text(
         text = score,
         style = SportsLook.ScoreStyle,
@@ -415,7 +415,7 @@ internal fun StateBadge(ev: SportsEvent, playing: Boolean, use24h: Boolean) {
 /** A thin red bar: how far through the game is. */
 @Composable
 internal fun GameProgress(fraction: Float, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(NuvioColors.TextPrimary.copy(alpha = 0.14f))) {
+    Box(modifier.fillMaxWidth().height(3.dp).clip(com.nuvio.tv.ui.theme.softShape(2.dp)).background(NuvioColors.TextPrimary.copy(alpha = 0.14f))) {
         Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().background(SportsLook.Live))
     }
 }
@@ -635,7 +635,7 @@ internal fun EventBand(ev: SportsEvent, league: League?, sport: Sport, modifier:
     ) {
         if (sport != Sport.WRESTLING) {
             Box(
-                Modifier.size(if (big) 44.dp else 30.dp).clip(RoundedCornerShape(9.dp)).background(NuvioPrimitives.black.copy(alpha = 0.25f)),
+                Modifier.size(if (big) 44.dp else 30.dp).clip(com.nuvio.tv.ui.theme.softShape(9.dp)).background(NuvioPrimitives.black.copy(alpha = 0.25f)),
                 contentAlignment = Alignment.Center
             ) { LiveText(sport.icon, size = if (big) SportsType.Headline else SportsType.Title) }
             Spacer(Modifier.width(10.dp))
@@ -737,7 +737,7 @@ internal fun UpcomingRow(
         channel?.let {
             LiveText(
                 it,
-                modifier = Modifier.widthIn(max = 120.dp).background(NuvioColors.TextPrimary.copy(alpha = 0.08f), RoundedCornerShape(7.dp)).padding(horizontal = 8.dp, vertical = 3.dp),
+                modifier = Modifier.widthIn(max = 120.dp).background(NuvioColors.TextPrimary.copy(alpha = 0.08f), com.nuvio.tv.ui.theme.softShape(7.dp)).padding(horizontal = 8.dp, vertical = 3.dp),
                 color = NuvioColors.TextPrimary, size = SportsType.Tiny, weight = FontWeight.Black
             )
         }
@@ -1054,7 +1054,7 @@ internal fun SportsChannelRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                Modifier.size(width = 50.dp, height = 34.dp).clip(RoundedCornerShape(6.dp))
+                Modifier.size(width = 50.dp, height = 34.dp).clip(com.nuvio.tv.ui.theme.softShape(6.dp))
                     .background(NuvioColors.TextPrimary.copy(alpha = 0.08f)),
                 contentAlignment = Alignment.Center
             ) { ChannelLogo(m.channel.logo, backup = m.channel.logoBackup, size = 26.dp) }
@@ -1072,7 +1072,7 @@ internal fun SportsChannelRow(
                             Spacer(Modifier.width(7.dp))
                             LiveText(
                                 sportsText(R.string.sportsui_maybe),
-                                modifier = Modifier.border(1.dp, NuvioColors.TextPrimary.copy(alpha = 0.35f), RoundedCornerShape(9.dp))
+                                modifier = Modifier.border(1.dp, NuvioColors.TextPrimary.copy(alpha = 0.35f), com.nuvio.tv.ui.theme.softShape(9.dp))
                                     .padding(horizontal = 7.dp, vertical = 1.dp),
                                 color = SportsLook.Soft, size = SportsType.Tiny, weight = FontWeight.Black
                             )
@@ -1151,7 +1151,7 @@ private val PROBLEMS = setOf(
  */
 @Composable
 internal fun QualityBadge(text: String, measured: Boolean, accent: Color) {
-    val shape = RoundedCornerShape(5.dp)
+    val shape = com.nuvio.tv.ui.theme.softShape(5.dp)
     // fill: the solid badge's colour; ink: its text; line: the dashed outline and text when guessed.
     val (fill, ink, line) = when (text) {
         "4K" -> Triple(accent, NuvioTheme.colors.OnSecondary, accent)

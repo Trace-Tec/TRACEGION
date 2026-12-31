@@ -62,7 +62,7 @@ internal fun Modifier.muiPickerPanel(radius: Dp = 20.dp): Modifier {
 /** The remote's highlight, drawn by hand: the lists keep their own cursor, so nothing here takes system focus. */
 @Composable
 private fun Modifier.pickerCursor(on: Boolean, tint: Boolean): Modifier {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = com.nuvio.tv.ui.theme.softShape(12.dp)
     return this.skinCard(shape, if (on) Mui.Focus else if (tint) Mui.Raised else Color.Transparent)
         .then(if (on) Modifier.border(2.dp, Mui.Ring, shape) else Modifier)
 }
@@ -204,7 +204,7 @@ internal fun MuiPickerStream(logo: String?, name: String, sub: String, tag: Stri
         if (tag != null) {
             MuiText(
                 tag, size = 10, strong = true, color = if (tagAccent) Mui.onAccent else Mui.Text,
-                modifier = Modifier.clip(RoundedCornerShape(5.dp))
+                modifier = Modifier.clip(com.nuvio.tv.ui.theme.softShape(5.dp))
                     .background(if (tagAccent) Mui.accent else Color.White.copy(alpha = 0.14f))
                     .padding(horizontal = 6.dp, vertical = 2.dp),
             )

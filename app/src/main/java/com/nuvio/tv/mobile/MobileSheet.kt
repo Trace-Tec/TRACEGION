@@ -62,7 +62,7 @@ internal fun MobileSheet(onDismiss: () -> Unit, content: @Composable ColumnScope
         ) {
             Box(
                 Modifier.align(Alignment.CenterHorizontally).padding(vertical = NuvioTheme.spacing.md).size(width = 36.dp, height = 4.dp)
-                    .background(NuvioTheme.colors.TextTertiary, RoundedCornerShape(NuvioTheme.radii.full))
+                    .background(NuvioTheme.colors.TextTertiary, NuvioTheme.shapes.chip)
             )
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 content { then -> scope.launch { state.hide() }.invokeOnCompletion { onDismiss(); then() } }

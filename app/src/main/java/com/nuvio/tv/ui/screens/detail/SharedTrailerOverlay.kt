@@ -314,14 +314,14 @@ fun TrailerSeekOverlay(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp))
+                    .clip(com.nuvio.tv.ui.theme.softShape(3.dp))
                     .background(Color.White.copy(alpha = 0.3f))
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
                         .fillMaxWidth(animatedProgress)
-                        .clip(RoundedCornerShape(3.dp))
+                        .clip(com.nuvio.tv.ui.theme.softShape(3.dp))
                         .background(NuvioTheme.colors.Secondary)
                 )
             }

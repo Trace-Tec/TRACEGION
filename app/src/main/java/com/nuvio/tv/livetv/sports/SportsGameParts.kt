@@ -170,7 +170,7 @@ private fun StripCard(ev: SportsEvent, open: Boolean, hideScores: Boolean, use24
     val league = SportsCatalog.league(ev.leagueId)
     val sport = league?.sport ?: Sport.OTHER
     val sides = ev.ordered(sport)
-    val shape = RoundedCornerShape(10.dp)
+    val shape = com.nuvio.tv.ui.theme.softShape(10.dp)
     val showScore = ev.hasScore && !hideScores && ev.state != GameState.PRE
     Column(
         modifier
@@ -304,7 +304,7 @@ internal fun GameChannelsDialog(
                             Spacer(Modifier.width(6.dp))
                             LiveText(
                                 androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_addon_tag), color = SportsLook.Dim, size = SportsType.Tiny, weight = FontWeight.Bold,
-                                modifier = Modifier.border(1.dp, SportsLook.Border, RoundedCornerShape(3.dp)).padding(horizontal = 4.dp)
+                                modifier = Modifier.border(1.dp, SportsLook.Border, com.nuvio.tv.ui.theme.softShape(3.dp)).padding(horizontal = 4.dp)
                             )
                         }
                         Spacer(Modifier.weight(1f))

@@ -118,10 +118,10 @@ to change a line, change the KDoc.
 - `LaunchAnimationGpu.kt`
   - `LaunchAnimationGpu`
 - `LaunchAnimationPlayer.kt`
-  - `LaunchAnimationPlayer`: Draws the whole launch splash (background, Lottie wordmark, loading spinner and fade-out) on its own thread and surface, so it stays smooth while the main th...
+  - `LaunchAnimationPlayer`: Draws the whole loading screen ([MonolithScene]) and its fade-out on its own thread and surface, so it stays smooth while the main thread composes Home.
 - `LauncherLogo.kt`
   - `LAUNCHER_LOGO_WIDTH_FRACTION`: Width of the logo as a share of the start-up animation's width (for a box cropped like the animation).
-  - `LauncherLogo()`: The Tracegion logo: the start-up animation's last frame, in [option]'s colours, sized by its height or width.
+  - `LauncherLogo()`: The Monolith logo: the start-up animation's last frame, in [option]'s colours, sized by its height or width.
   - `launcherLogoPng()`: [LauncherLogo] in the chosen icon colour as a PNG, for the pages a phone opens.
 - `LauncherSetupState.kt`
   - `LauncherSetupState`
@@ -164,6 +164,16 @@ to change a line, change the KDoc.
   - `menuReturn()`: On a page's full-size container: closing the side menu puts the highlight back on what it was on when the menu opened.
 - `MonochromePosterPlaceholder.kt`
   - `MonochromePosterPlaceholder()`
+- `MonolithScene.kt`
+  - `MonolithScene`: The loading screen's picture: a steel monolith standing on a far world.
+- `MonolithSurfaces.kt`
+  - `SLAB_SIDE`: The narrow side of the slab, which stands out of the menu's own width.
+  - `skinPlate()`: A highlighted control as a plate of polished steel: its light fill gets the steel's reflections, a bright edge, and a glow that pulses.
+  - `skinPlateOnFocus()`: [skinPlate] for a control that keeps its highlight to itself: goes on the control's own modifier.
+  - `drawPlate()`: The page you are on in the closed side menu: the same plate, standing still.
+  - `monolithSlab()`: The side menu as a slab of brushed steel standing on the page: its lit edge, and its narrow side to the right.
+  - `drawSpace()`: Space across [area], filling it whatever its shape.
+  - `skinWord()`: A page's name, in polished steel where the theme is Monolith.
 - `NuvioButtons.kt`
   - `NuvioActionButton()`: A button with a name.
   - `NuvioRoundButton()`: A round button with only an icon, as tall as a page's tabs.
@@ -534,6 +544,11 @@ to change a line, change the KDoc.
   - `NuvioMediaTokens`
   - `NuvioLayout`
   - `NuvioMedia`
+- `MonolithPaint.kt`
+  - `MonolithPaint`: What the Monolith theme is painted with: polished steel, and space behind the pages (docs/THEMES.md, "Monolith").
+  - `SpaceBrush`: What a page in space is painted with.
+  - `softCorner()`: A corner typed into a page, [corner] in the older themes: Monolith cuts everything square, with only the edge taken off.
+  - `softShape()`: [RoundedCornerShape] with [softCorner]: use it for every corner typed into a page.
 - `MotionFocusTokens.kt`
   - `NuvioMotionDurations`
   - `NuvioMotionEasings`
@@ -634,7 +649,8 @@ to change a line, change the KDoc.
   - `DMSansFamily`
   - `InterFamily`
   - `OpenSansFamily`
-  - `RobotoFlexFamily`: Headings of the Material theme: Roboto Flex at its normal width and the weight a heading asks for, but never lighter than medium: this cut is hairline thin b...
+  - `MontserratFamily`: Monolith's headings (SIL Open Font License, assets/licenses/montserrat_OFL.txt).
+  - `RobotoFlexFamily`
   - `withHeadings()`: These styles with [family] on the large titles and headings; running text keeps its own.
   - `getFontFamily()`
   - `NuvioTextStyleTokens`

@@ -770,7 +770,7 @@ private fun ConfiguredLeagueLogo(url: String, boxSize: Dp, makeWhite: Boolean, f
 /** A league as the design's round badge: its colour, the logo (or its short name) and the name under it. */
 @Composable
 private fun LeagueBubble(league: League?, label: String, size: Dp, modifier: Modifier = Modifier, icon: ImageVector? = null, onLong: (() -> Unit)? = null, onClick: () -> Unit) {
-    MuiFocusBox(modifier, shape = RoundedCornerShape(22.dp), scale = 1f, ring = false, fill = Mui.Raised, onClick = onClick, onLong = onLong) { focused ->
+    MuiFocusBox(modifier, shape = com.nuvio.tv.ui.theme.softShape(22.dp), scale = 1f, ring = false, fill = Mui.Raised, onClick = onClick, onLong = onLong) { focused ->
       Box {
         Column(
             Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
@@ -916,9 +916,9 @@ private fun LeagueHeader(league: League, onTable: ((String) -> Unit)?) {
 private fun LeagueTile(l: League, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val base = officialLeagueColor(l)
     val logo = rememberLeagueLogo(l)
-    MuiFocusBox(modifier.size(width = 182.dp, height = 74.dp), shape = RoundedCornerShape(18.dp), scale = 1f, card = true, onClick = onClick) { _ -> // theme-check: ok: a league's badge, not a poster
+    MuiFocusBox(modifier.size(width = 182.dp, height = 74.dp), shape = com.nuvio.tv.ui.theme.softShape(18.dp), scale = 1f, card = true, onClick = onClick) { _ -> // theme-check: ok: a league's badge, not a poster
         Box(
-            Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp))
+            Modifier.fillMaxSize().clip(com.nuvio.tv.ui.theme.softShape(18.dp))
                 .leagueCircleGradient(l),
             contentAlignment = Alignment.Center,
         ) {
@@ -1846,7 +1846,7 @@ internal fun MuiMatchCard(
         Row(Modifier.padding(top = 4.dp).height(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (day != null) MuiText(day, size = 13, color = Mui.Dim, maxLines = 1)
             if (tag != null) MuiText(tag, size = 12, weight = FontWeight.SemiBold, color = Mui.Text, maxLines = 1,
-                modifier = Modifier.weight(1f, fill = false).clip(RoundedCornerShape(5.dp)).background(Mui.Raised).padding(horizontal = 6.dp, vertical = 1.dp))
+                modifier = Modifier.weight(1f, fill = false).clip(com.nuvio.tv.ui.theme.softShape(5.dp)).background(Mui.Raised).padding(horizontal = 6.dp, vertical = 1.dp))
             if (tag != null && moreChannels > 0) MuiText("+$moreChannels", size = 13, color = Mui.Dim, maxLines = 1)
         }
     }
@@ -1880,7 +1880,7 @@ internal fun EventHero(art: EventArt?) {
     val showPoster = poster != null && posterOk && poster != back
     if (!showBack && !showPoster) return
     val ctx = LocalContext.current
-    Box(Modifier.fillMaxWidth().height(176.dp).skinCard(RoundedCornerShape(22.dp), Mui.Raised)) {
+    Box(Modifier.fillMaxWidth().height(176.dp).skinCard(com.nuvio.tv.ui.theme.softShape(22.dp), Mui.Raised)) {
         if (showBack && back != null) {
             AsyncImage(
                 model = remember(back) { artRequest(ctx, back, 1000, 400) },
@@ -1897,7 +1897,7 @@ internal fun EventHero(art: EventArt?) {
                 contentDescription = null,
                 contentScale = if (showBack) ContentScale.Crop else ContentScale.Fit,
                 modifier = if (showBack) {
-                    Modifier.align(Alignment.CenterStart).padding(12.dp).fillMaxHeight().aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp))
+                    Modifier.align(Alignment.CenterStart).padding(12.dp).fillMaxHeight().aspectRatio(2f / 3f).clip(com.nuvio.tv.ui.theme.softShape(12.dp))
                 } else {
                     Modifier.align(Alignment.Center).fillMaxHeight().padding(8.dp)
                 },
@@ -1911,7 +1911,7 @@ internal fun EventHero(art: EventArt?) {
 
 @Composable
 private fun StatusChip(text: String, color: Color) {
-    Box(Modifier.clip(RoundedCornerShape(6.dp)).background(color.copy(alpha = 0.18f)).padding(horizontal = 9.dp, vertical = 2.dp)) {
+    Box(Modifier.clip(com.nuvio.tv.ui.theme.softShape(6.dp)).background(color.copy(alpha = 0.18f)).padding(horizontal = 9.dp, vertical = 2.dp)) {
         MuiText(text, size = 14, weight = FontWeight.Bold, color = color)
     }
 }
@@ -1919,9 +1919,9 @@ private fun StatusChip(text: String, color: Color) {
 /** One channel (or replay) that shows the game: logo tile, name, one line of detail, and a round play button. */
 @Composable
 internal fun ChannelPlayRow(m: ChannelMatch, tag: String?, tagColor: Color, requester: FocusRequester?, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    MuiFocusBox(Modifier.fillMaxWidth().then(modifier), shape = RoundedCornerShape(20.dp), row = true, requester = requester, onClick = onClick) { focused ->
+    MuiFocusBox(Modifier.fillMaxWidth().then(modifier), shape = com.nuvio.tv.ui.theme.softShape(20.dp), row = true, requester = requester, onClick = onClick) { focused ->
         Row(
-            Modifier.fillMaxWidth().skinCard(RoundedCornerShape(20.dp), if (focused) Color.Transparent else Mui.Raised.faded(0.6f)).padding(horizontal = 14.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().skinCard(com.nuvio.tv.ui.theme.softShape(20.dp), if (focused) Color.Transparent else Mui.Raised.faded(0.6f)).padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             MuiLogo(m.channel.logo, 46.dp, name = m.channel.name)

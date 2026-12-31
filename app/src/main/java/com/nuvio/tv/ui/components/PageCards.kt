@@ -92,7 +92,7 @@ internal fun pageCardWidth(home: Int): Int = LocalPageCards.current?.width ?: ho
 
 /** The card corners for the page on screen: its own, or Home's; [elsewhere] outside those pages. */
 @Composable
-internal fun pageCorner(elsewhere: Dp): Dp = LocalPageCards.current?.radius?.dp ?: elsewhere
+internal fun pageCorner(elsewhere: Dp): Dp = com.nuvio.tv.ui.theme.softCorner(LocalPageCards.current?.radius?.dp ?: elsewhere)
 
 @Composable
 internal fun pageCardShape(elsewhere: Dp): RoundedCornerShape = RoundedCornerShape(pageCorner(elsewhere))

@@ -276,6 +276,13 @@ fun ThemeSettingsContent(
                     value = uiState.myThemes.size.takeIf { it > 0 }?.toString(),
                     onClick = { showMyThemes = true }
                 )
+                val sounds by remember { com.nuvio.tv.core.launcher.NavigationSounds.enabled(context) }.collectAsStateWithLifecycle()
+                SettingsToggleRow(
+                    title = stringResource(R.string.sound_effects),
+                    subtitle = stringResource(R.string.sound_effects_desc),
+                    checked = sounds,
+                    onToggle = { com.nuvio.tv.core.launcher.NavigationSounds.setEnabled(context, !sounds) }
+                )
             }
 
             val phone = com.nuvio.tv.mobile.rememberIsMobileView() // A phone has one settings style, so only the theme

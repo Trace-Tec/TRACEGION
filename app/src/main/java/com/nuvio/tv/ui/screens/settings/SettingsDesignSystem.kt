@@ -115,13 +115,13 @@ import com.nuvio.tv.ui.components.NuvioRowCard
 import com.nuvio.tv.ui.components.skinShape
 
 internal val SettingsContainerRadius = NuvioComponents.tokens.settings.containerRadius
-internal val SettingsPillRadius = NuvioRadii.tokens.full
+internal val SettingsPillRadius get() = if (NuvioRadii.square) 4.dp else NuvioRadii.soft.full
 internal val SettingsSecondaryCardRadius = NuvioComponents.tokens.settings.secondaryCardRadius
 internal val SettingsRailItemHeight = NuvioComponents.tokens.settings.railItemHeight
 
-internal val SettingsZenRowShape = RoundedCornerShape(NuvioRadii.tokens.md)
-internal val SettingsHorizonRowShape = RoundedCornerShape(10.dp) // theme-check: ok: Horizon's own corner
-internal val SettingsHorizonGroupShape = RoundedCornerShape(NuvioRadii.tokens.xl)
+internal val SettingsZenRowShape get() = RoundedCornerShape(NuvioRadii.tokens.md)
+internal val SettingsHorizonRowShape get() = com.nuvio.tv.ui.theme.softShape(10.dp) // theme-check: ok: Horizon's own corner
+internal val SettingsHorizonGroupShape get() = RoundedCornerShape(NuvioRadii.tokens.xl)
 
 @Composable
 @androidx.compose.runtime.ReadOnlyComposable

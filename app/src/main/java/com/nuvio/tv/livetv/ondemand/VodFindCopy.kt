@@ -142,7 +142,7 @@ internal fun FindInOnDemandButton(title: FindCopyTitle, hasCopy: Boolean, onDema
     if (offered && (onDemandShown || (waited && !hasCopy))) {
         var focused by remember { mutableStateOf(false) }
         // The same shape as "Resume from" beside it.
-        val pill = RoundedCornerShape(20.dp)
+        val pill = com.nuvio.tv.ui.theme.softShape(20.dp)
         Box(
             Modifier.height(36.dp).clip(pill).background(NuvioTheme.colors.BackgroundCard)
                 .border(
@@ -225,7 +225,7 @@ private fun CopyRow(item: VodItem, current: Boolean, modifier: Modifier, onClick
     LiveFocusRow(modifier = modifier.fillMaxWidth(), onClick = onClick, verticalPadding = 6.dp) { f ->
         AsyncImage(
             model = item.icon, contentDescription = null, contentScale = ContentScale.Crop,
-            modifier = Modifier.size(width = 34.dp, height = 50.dp).clip(RoundedCornerShape(4.dp)).background(NuvioTheme.colors.BackgroundCard)
+            modifier = Modifier.size(width = 34.dp, height = 50.dp).clip(com.nuvio.tv.ui.theme.softShape(4.dp)).background(NuvioTheme.colors.BackgroundCard)
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

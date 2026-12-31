@@ -133,7 +133,7 @@ class GuidePicturesTest {
         every { vm.titleFixes } returns mockk<TitleMatchFixes> { every { fixes } returns MutableStateFlow(emptyMap()) }
         compose.setContent {
             view = LocalView.current
-            NuvioTheme(appTheme = AppTheme.TRACEGION, launcherSkin = AppSkin.GLASS) {
+            NuvioTheme(appTheme = AppTheme.TRACEGION, launcherSkin = AppSkin.MONOLITH) {
                 MuiTheme {
                     MuiScale {
                         Box(Modifier.fillMaxSize().pageBackground().padding(start = 24.dp, end = 24.dp, top = 79.dp)) {

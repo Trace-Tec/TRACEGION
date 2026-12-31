@@ -1,4 +1,4 @@
-name: Build Tracegion
+name: Build Monolith
 
 # Run by hand from the Actions tab. Gives one APK that installs on any Android TV device.
 on:

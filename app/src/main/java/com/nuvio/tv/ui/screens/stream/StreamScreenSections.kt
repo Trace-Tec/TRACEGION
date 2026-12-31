@@ -357,9 +357,9 @@ internal fun RightStreamSection(
                         modifier = Modifier
                             .padding(bottom = NuvioTheme.spacing.sm)
                             .height(36.dp)
-                            .clip(RoundedCornerShape(20.dp))
+                            .clip(com.nuvio.tv.ui.theme.softShape(20.dp))
                             .background(NuvioTheme.colors.BackgroundCard)
-                            .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, RoundedCornerShape(20.dp))
+                            .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, com.nuvio.tv.ui.theme.softShape(20.dp))
                             .padding(horizontal = NuvioTheme.spacing.lg),
                         contentAlignment = Alignment.Center
                     ) {

@@ -468,7 +468,7 @@ internal fun LiveFocusRow(
     val colors = liveCellColors(focused, if (selected) NuvioTheme.colors.Secondary else Color.Transparent)
     Row(
         modifier = modifier
-            .liveCellLook(colors, RoundedCornerShape(8.dp))
+            .liveCellLook(colors, com.nuvio.tv.ui.theme.softShape(8.dp))
             .onFocusChanged {
                 focused = it.isFocused
                 if (it.isFocused) onFocused?.invoke()
@@ -602,7 +602,7 @@ internal val LIVE_RED = NuvioPrimitives.red500
 internal fun LiveTag(text: String, background: Color, color: Color, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(5.dp))
+            .clip(com.nuvio.tv.ui.theme.softShape(5.dp))
             .background(background)
             .padding(horizontal = 6.dp, vertical = 1.dp)
     ) {

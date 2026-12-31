@@ -259,7 +259,7 @@ private fun LiveTableView(t: LiveTable, leagueId: String) {
     Spacer(Modifier.height(2.dp))
     t.rows.forEach { r ->
         Row(
-            Modifier.fillMaxWidth().height(32.dp).clip(RoundedCornerShape(6.dp))
+            Modifier.fillMaxWidth().height(32.dp).clip(com.nuvio.tv.ui.theme.softShape(6.dp))
                 .background(if (r.mine) NuvioColors.TextPrimary.copy(alpha = 0.12f) else Color.Transparent),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -390,7 +390,7 @@ private fun MomentRow(m: GameMoment, team: TeamInfo?) {
         return
     }
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+        Modifier.fillMaxWidth().clip(com.nuvio.tv.ui.theme.softShape(8.dp))
             .background(if (m.kind == MomentKind.GOAL) Color.White.copy(alpha = 0.05f) else Color.Transparent)
             .padding(horizontal = 6.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -400,8 +400,8 @@ private fun MomentRow(m: GameMoment, team: TeamInfo?) {
             when (m.kind) {
                 MomentKind.GOAL -> SportsBadge(stringResource(R.string.iptv_sports_badge_goal), Color(0xFFE8EEFC), Color(0xFF16243F))
                 MomentKind.SUB -> SportsBadge(stringResource(R.string.iptv_sports_badge_sub), Color(0xFF2A3448), Color(0xFFC9D0DC))
-                MomentKind.YELLOW -> Box(Modifier.padding(start = 12.dp).size(width = 13.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFFF2C230)))
-                MomentKind.RED -> Box(Modifier.padding(start = 12.dp).size(width = 13.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFFE5483C)))
+                MomentKind.YELLOW -> Box(Modifier.padding(start = 12.dp).size(width = 13.dp, height = 18.dp).clip(com.nuvio.tv.ui.theme.softShape(2.dp)).background(Color(0xFFF2C230)))
+                MomentKind.RED -> Box(Modifier.padding(start = 12.dp).size(width = 13.dp, height = 18.dp).clip(com.nuvio.tv.ui.theme.softShape(2.dp)).background(Color(0xFFE5483C)))
                 MomentKind.INJURY -> SportsBadge(stringResource(R.string.iptv_sports_badge_inj), Color(0xFF4A2A2E), Color(0xFFF0B8B8))
                 MomentKind.TACTIC -> SportsBadge(stringResource(R.string.iptv_sports_badge_tac), Color(0xFF2A3448), Color(0xFFC9D0DC))
                 MomentKind.BREAK -> Unit
@@ -462,7 +462,7 @@ private fun minuteOf(clock: String): Double? {
 private fun IncidentRow(i: MatchIncident, team: TeamInfo?) {
     val scored = i.kind == MatchIncidentKind.SCORE
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+        Modifier.fillMaxWidth().clip(com.nuvio.tv.ui.theme.softShape(8.dp))
             .background(if (scored) SportsLook.Score.copy(alpha = 0.10f) else Color.Transparent)
             .padding(horizontal = 6.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -474,9 +474,9 @@ private fun IncidentRow(i: MatchIncident, team: TeamInfo?) {
                 MatchIncidentKind.SUBSTITUTION -> SportsBadge(sportsText(R.string.sportsui_badge_sub), SportsLook.QuietBadge, SportsLook.QuietBadgeInk)
                 MatchIncidentKind.INJURY -> SportsBadge(sportsText(R.string.sportsui_badge_inj), SportsLook.InjuryBadge, SportsLook.InjuryBadgeInk)
                 MatchIncidentKind.TACTICAL_CHANGE -> SportsBadge(sportsText(R.string.sportsui_badge_tac), SportsLook.QuietBadge, SportsLook.QuietBadgeInk)
-                MatchIncidentKind.YELLOW_CARD -> Box(Modifier.padding(start = 12.dp).size(width = 13.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(SportsLook.YellowCard))
-                MatchIncidentKind.RED_CARD -> Box(Modifier.padding(start = 12.dp).size(width = 13.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(SportsLook.RedCard))
-                MatchIncidentKind.CARD -> Box(Modifier.padding(start = 12.dp).size(width = 13.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(SportsLook.OtherCard))
+                MatchIncidentKind.YELLOW_CARD -> Box(Modifier.padding(start = 12.dp).size(width = 13.dp, height = 18.dp).clip(com.nuvio.tv.ui.theme.softShape(2.dp)).background(SportsLook.YellowCard))
+                MatchIncidentKind.RED_CARD -> Box(Modifier.padding(start = 12.dp).size(width = 13.dp, height = 18.dp).clip(com.nuvio.tv.ui.theme.softShape(2.dp)).background(SportsLook.RedCard))
+                MatchIncidentKind.CARD -> Box(Modifier.padding(start = 12.dp).size(width = 13.dp, height = 18.dp).clip(com.nuvio.tv.ui.theme.softShape(2.dp)).background(SportsLook.OtherCard))
             }
         }
         if (team != null) { TeamLogo(team, 20.dp); Spacer(Modifier.width(8.dp)) }

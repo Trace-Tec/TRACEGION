@@ -102,7 +102,7 @@ fun NuvioTabSurface(
         onClick = onClick,
         onLongClick = onLongClick,
         enabled = enabled,
-        modifier = modifier.selectedTabFocus(selected).knownToMenu()
+        modifier = modifier.selectedTabFocus(selected).knownToMenu().skinPlateOnFocus(skinControlShape())
             .onSizeChanged { width = with(density) { it.width.toDp() } }
             .mobileTap(onClick = onClick, onLongPress = onLongClick) // A finger tap in the mobile view
             .semantics {

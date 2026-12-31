@@ -111,7 +111,7 @@ private val PickerWidth = 330.dp
 
 /** The Modern Interface's panel width (the board's 440, at the design's 1280 width). */
 private val MODERN_PICKER_WIDTH = 440.dp
-private val RowShape = RoundedCornerShape(8.dp)
+private val RowShape get() = com.nuvio.tv.ui.theme.softShape(8.dp)
 
 /** True when [key] is one of the remote keys the pickers handle themselves. */
 private fun isPickerKey(key: Key): Boolean =

@@ -4,12 +4,6 @@ import android.graphics.PixelFormat
 import android.view.SurfaceView
 import androidx.annotation.DrawableRes
 import androidx.annotation.RawRes
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.EaseInOut
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -29,32 +23,19 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.lerp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.airbnb.lottie.LottieComposition
-import com.airbnb.lottie.LottieCompositionFactory
-import com.airbnb.lottie.LottieDrawable
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.theme.NuvioTheme
-import com.nuvio.tv.ui.theme.accentBrush
-import kotlin.math.roundToInt
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -64,13 +45,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 private val IconSize = 288.dp
-private val OpeningSize = 220.dp
-private val WordmarkSize = 352.dp
-private val SpinnerOffset = 96.dp
 private const val OPENING_HOLD_MS = 350L
-// The opening zoom keeps upstream's 0.5 s (0.42 of its 72-frame animation). Ours runs 132 frames: the
-// word LAUNCHER drops out from under NUVIO in the extra second.
-private const val WORDMARK_REVEAL = 0.42f * 72f / 132f
 
 internal class LaunchAnimationState(
     @param:RawRes val resource: Int,
@@ -86,8 +61,8 @@ internal class LaunchAnimationState(
 
 /**
  * The launch splash. Once its surface shows the first frame, [LaunchAnimationPlayer] draws everything,
- * including the loading spinner and the fade-out when [fadingOut] turns true. The Compose icon and
- * spinner below are only visible before that, or if the animation fails to load.
+ * including the fade-out when [fadingOut] turns true. The Compose icon below is only visible before that, or if the
+ * animation fails to load.
  */
 @Composable
 internal fun LaunchAnimation(state: LaunchAnimationState, fadingOut: Boolean, modifier: Modifier = Modifier) {
@@ -115,23 +90,12 @@ internal fun LaunchAnimation(state: LaunchAnimationState, fadingOut: Boolean, mo
 private fun SurfaceLaunchAnimation(state: LaunchAnimationState, fadingOut: Boolean, modifier: Modifier) {
     val context = LocalContext.current
     val background = colorResource(R.color.splash_background)
-    val density = LocalDensity.current
-    val spinnerSize = NuvioTheme.spacing.xxxl
-    val spinnerBrush = NuvioTheme.palette.accentBrush()
     var surfaceShowing by remember { mutableStateOf(false) }
     var surfaceFailed by remember { mutableStateOf(false) }
     val player = remember(state) {
-        val spinnerPx = with(density) { spinnerSize.toPx() }
         LaunchAnimationPlayer(
             context = context,
-            resource = state.resource,
-            option = state.option,
-            colouredLauncher = state.colouredLauncher,
             background = background.toArgb(),
-            sizePx = with(density) { WordmarkSize.roundToPx() },
-            openingScale = OpeningSize / WordmarkSize,
-            revealFraction = WORDMARK_REVEAL,
-            spinner = LaunchAnimationPlayer.Spinner(spinnerPx, with(density) { SpinnerOffset.toPx() }),
             onFirstFrame = { surfaceShowing = true }
         )
     }
@@ -142,10 +106,6 @@ private fun SurfaceLaunchAnimation(state: LaunchAnimationState, fadingOut: Boole
             LaunchAnimationGpu.markSurfaceFinished(context.applicationContext)
         }
     }
-    LaunchedEffect(player, spinnerBrush) {
-        player.setSpinnerBrush(spinnerBrush, with(density) { spinnerSize.toPx() })
-    }
-
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(state, lifecycle) {
         lifecycle.currentStateFlow.first { it == Lifecycle.State.RESUMED }
@@ -158,6 +118,7 @@ private fun SurfaceLaunchAnimation(state: LaunchAnimationState, fadingOut: Boole
         opening.join()
         if (duration != null) {
             val finished = CompletableDeferred<Unit>()
+            com.nuvio.tv.core.launcher.NavigationSounds.onStart(context)
             player.play(duration) { finished.complete(Unit) }
             finished.await()
         } else {
@@ -197,98 +158,46 @@ private fun SurfaceLaunchAnimation(state: LaunchAnimationState, fadingOut: Boole
                 modifier = Modifier.fillMaxSize()
             )
         }
-        AnimatedVisibility(
-            visible = surfaceFailed && !state.playing,
-            modifier = Modifier.offset(y = SpinnerOffset),
-            enter = fadeIn(tween(delayMillis = 400))
-        ) {
-            LoadingIndicator(modifier = Modifier.size(spinnerSize))
-        }
+        if (surfaceFailed && !state.playing) LoadingIndicator(modifier = Modifier.offset(y = 176.dp).size(NuvioTheme.spacing.xxxl))
     }
 }
 
+/** The same picture drawn in the window, where a surface of its own isn't to be trusted. */
 @Composable
 private fun WindowLaunchAnimation(state: LaunchAnimationState, modifier: Modifier) {
     val context = LocalContext.current
-    val density = LocalDensity.current
-    val sizePx = with(density) { WordmarkSize.roundToPx() }
-    val loaded = remember(state) { CompletableDeferred<LottieComposition?>() }
-    var composition by remember(state) { mutableStateOf<LottieComposition?>(null) }
-    LaunchedEffect(state) {
-        val result = withContext(Dispatchers.IO) {
-            runCatching { LottieCompositionFactory.fromRawResSync(context.applicationContext, state.resource, null).value }
-                .getOrNull()
-        }
-        composition = result
-        loaded.complete(result)
+    val scene by produceState<Result<MonolithScene>?>(null, state) {
+        value = withContext(Dispatchers.IO) { runCatching { MonolithScene(context) } }
     }
-    val drawable = remember(composition, sizePx) {
-        composition?.let { loadedComposition ->
-            LottieDrawable().apply {
-                setComposition(loadedComposition)
-                setBounds(0, 0, sizePx, sizePx)
-            }
-        }
-    }
-    val progress = remember(state) { Animatable(0f) }
-    val started by remember(state) { derivedStateOf { progress.value > 0f } }
+    val at = remember(state) { androidx.compose.runtime.mutableFloatStateOf(-1f) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(state, lifecycle) {
         lifecycle.currentStateFlow.first { it == Lifecycle.State.RESUMED }
-        val opening = launch {
-            withFrameNanos { }
-            delay(OPENING_HOLD_MS)
-        }
         withTimeoutOrNull(500) { state.windowEntered.await() }
-        val loadedComposition = loaded.await()
-        opening.join()
-        if (loadedComposition != null) {
-            progress.animateTo(1f, tween(loadedComposition.duration.roundToInt(), easing = LinearEasing))
+        delay(OPENING_HOLD_MS)
+        if (androidx.compose.runtime.snapshotFlow { scene }.first { it != null }?.isSuccess == true) {
+            com.nuvio.tv.core.launcher.NavigationSounds.onStart(context)
+            val start = withFrameNanos { it }
+            while (true) {
+                at.floatValue = withFrameNanos { (it - start) / 1_000_000f }
+                if (at.floatValue >= MonolithScene.INTRO_MS) state.playing = false
+            }
         }
         state.playing = false
     }
-
     Box(
-        modifier = modifier.fillMaxSize().background(colorResource(R.color.splash_background)),
+        modifier = modifier.fillMaxSize().background(colorResource(R.color.splash_background)).drawBehind {
+            val ms = at.floatValue
+            if (ms >= 0f) drawIntoCanvas { canvas -> scene?.getOrNull()?.draw(canvas.nativeCanvas, ms, size.width, size.height) }
+        },
         contentAlignment = Alignment.Center
     ) {
-        val lottie = drawable
-        if (lottie == null || !started) {
+        if (remember(state) { derivedStateOf { at.floatValue < 0f } }.value) {
             Image(
                 painter = painterResource(state.icon),
                 contentDescription = stringResource(R.string.cd_nuvio_logo),
                 modifier = Modifier.size(IconSize)
             )
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(WordmarkSize)
-                    .graphicsLayer {
-                        val reveal = (progress.value / WORDMARK_REVEAL).coerceIn(0f, 1f)
-                        val scale = lerp(OpeningSize / WordmarkSize, 1f, EaseInOut.transform(reveal))
-                        scaleX = scale
-                        scaleY = scale
-                    }
-                    .drawBehind {
-                        drawIntoCanvas { canvas ->
-                            lottie.progress = progress.value
-                            lottie.draw(canvas.nativeCanvas)
-                        }
-                    }
-            )
-        }
-        AnimatedVisibility(
-            visible = !state.playing,
-            modifier = Modifier.offset(y = SpinnerOffset),
-            enter = fadeIn(tween(delayMillis = 400))
-        ) {
-            LoadingIndicator(modifier = Modifier.size(NuvioTheme.spacing.xxxl))
         }
     }
-}
-
-private fun LaunchAnimationPlayer.setSpinnerBrush(brush: Brush, sizePx: Float) = when (brush) {
-    is ShaderBrush -> setSpinnerPaint(brush.createShader(Size(sizePx, sizePx)), 0)
-    is SolidColor -> setSpinnerPaint(null, brush.value.toArgb())
-    else -> setSpinnerPaint(null, Color.White.toArgb()) // theme-check: ok: fallback paint for an unknown brush type
 }

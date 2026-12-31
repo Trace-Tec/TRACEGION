@@ -45,7 +45,7 @@ fun NuvioPageTop(
                     Text(
                         text = title,
                         style = (if (upright) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge)
-                            .copy(textDirection = title.contentTextDirection()),
+                            .copy(textDirection = title.contentTextDirection()).skinWord(),
                         color = NuvioTheme.colors.TextPrimary,
                         maxLines = if (upright) 2 else 1,
                         overflow = TextOverflow.Ellipsis,

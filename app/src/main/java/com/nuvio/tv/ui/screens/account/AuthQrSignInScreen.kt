@@ -474,7 +474,7 @@ internal fun AuthEmailLoginForm(
                 disabledContainerColor = Color.White.copy(alpha = 0.12f),
                 disabledContentColor = AuthTextPrimary.copy(alpha = 0.58f)
             ),
-            shape = ButtonDefaults.shape(RoundedCornerShape(16.dp))
+            shape = ButtonDefaults.shape(com.nuvio.tv.ui.theme.softShape(16.dp))
         ) {
             Box(
                 modifier = Modifier
@@ -521,7 +521,7 @@ private fun AuthPaneButton(text: String, onClick: () -> Unit, modifier: Modifier
         border = ButtonDefaults.border(
             border = androidx.tv.material3.Border(
                 border = androidx.compose.foundation.BorderStroke(1.dp, AuthSecondaryButtonBorder),
-                shape = RoundedCornerShape(16.dp)
+                shape = com.nuvio.tv.ui.theme.softShape(16.dp)
             )
         )
     ) { Text(text) }
@@ -538,7 +538,7 @@ private fun AuthQrCodeBlock(
             contentDescription = stringResource(R.string.cd_qr_login),
             modifier = Modifier
                 .size(206.dp)
-                .background(Color.White, RoundedCornerShape(8.dp))
+                .background(Color.White, com.nuvio.tv.ui.theme.softShape(8.dp))
                 .padding(8.dp),
             contentScale = ContentScale.Fit
         )
@@ -546,8 +546,8 @@ private fun AuthQrCodeBlock(
         Box(
             modifier = Modifier
                 .size(206.dp)
-                .background(AuthSecondaryButtonBackground, RoundedCornerShape(8.dp))
-                .border(1.dp, AuthSecondaryButtonBorder, RoundedCornerShape(8.dp)),
+                .background(AuthSecondaryButtonBackground, com.nuvio.tv.ui.theme.softShape(8.dp))
+                .border(1.dp, AuthSecondaryButtonBorder, com.nuvio.tv.ui.theme.softShape(8.dp)),
             contentAlignment = Alignment.Center
         ) {
             Text(

@@ -195,7 +195,7 @@ internal fun modernRowColors(focused: Boolean, selected: Boolean): LiveCellColor
 @Composable
 internal fun ModernLiveTag(modifier: Modifier = Modifier) {
     Box(
-        modifier.clip(RoundedCornerShape(5.dp)).background(ModernLook.LiveRed)
+        modifier.clip(com.nuvio.tv.ui.theme.softShape(5.dp)).background(ModernLook.LiveRed)
             .padding(horizontal = 5.dp, vertical = 1.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -346,7 +346,7 @@ internal fun ModernMatchCard(
     if (sides.size != 2) return
     val left = bandColor(teamColor(sides[0].team))
     val right = bandColor(teamColor(sides[1].team))
-    val shape = RoundedCornerShape(18.dp)
+    val shape = com.nuvio.tv.ui.theme.softShape(18.dp)
     val accent = NuvioTheme.colors.Secondary
     Box(
         modifier

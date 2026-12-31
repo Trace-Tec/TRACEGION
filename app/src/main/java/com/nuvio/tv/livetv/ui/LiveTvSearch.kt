@@ -471,7 +471,7 @@ private fun LiveSearchCard(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(6.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(com.nuvio.tv.ui.theme.softShape(4.dp))
                     .background(if (live || playing) NuvioTheme.colors.Error else LiveLook.Shade.copy(alpha = 0.75f))
                     .padding(horizontal = 5.dp, vertical = 1.dp),
                 color = LiveLook.OnImage,

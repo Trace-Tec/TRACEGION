@@ -611,10 +611,10 @@ Light edge of a small control at rest (`skinControlBorder`). 4 in 4 files.
 
 ## Side menu
 
-Highlighted entry (`skinNavFill`, `skinNavContent`). 35 in 13 files.
+Highlighted entry (`skinNavFill`, `skinNavContent`). 36 in 13 files.
 
 - `./`
-  - `MainSidebarLegacy.kt` ×3
+  - `MainSidebarLegacy.kt` ×4
   - `ModernSidebarBlurPanel.kt` ×3
 - `ui/components/`
   - `NuvioPlayerParts.kt` ×2
@@ -684,11 +684,11 @@ What a whole page is painted with (`NuvioTheme.colors.Page`, `muiScreenBackgroun
 
 ## Read directly
 
-Other values of the theme (`NuvioTheme.skin`). 180 in 82 files.
+Other values of the theme (`NuvioTheme.skin`). 186 in 83 files.
 
 - `./`
   - `MainActivity.kt`
-  - `MainSidebarLegacy.kt` ×6
+  - `MainSidebarLegacy.kt` ×9
   - `MainSidebarModern.kt`
   - `ModernSidebarBlurPanel.kt` ×2
 - `livetv/mui/`
@@ -709,6 +709,7 @@ Other values of the theme (`NuvioTheme.skin`). 180 in 82 files.
   - `HeroMetaBadges.kt` ×4
   - `InstalledAppCard.kt` ×3
   - `LightweightCard.kt`
+  - `MonolithSurfaces.kt` ×3
   - `NuvioButtons.kt` ×2
   - `NuvioDialog.kt` ×2
   - `NuvioDropDown.kt` ×10

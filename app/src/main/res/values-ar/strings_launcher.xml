@@ -152,10 +152,10 @@
     <string name="preflight_ready_body">"امسح الرمز بهاتفك وسيتولى الباقي."</string>
     <string name="preflight_ready_body_fire">"امسح الرمز بهاتفك. عندما يعرض التلفزيون طلب اتصال ثم السماح بتصحيح الأخطاء، اضغط أسفل ثم OK في كل منهما."</string>
     <string name="setup_flow_welcome_heading">"لنبدأ الإعداد"</string>
-    <string name="setup_home_body">"سيطلب منك Android اختيار تطبيق الشاشة الرئيسية. اختر Tracegion ثم التعيين كافتراضي."</string>
+    <string name="setup_home_body">"سيطلب منك Android اختيار تطبيق الشاشة الرئيسية. اختر Monolith ثم التعيين كافتراضي."</string>
     <string name="setup_home_title">"اجعل Nuvio تطبيق الشاشة الرئيسية"</string>
     <string name="setup_notifications_body">"يتيح لـ Nuvio عرض إشعارات تلفزيونك تحت الجرس في الشاشة الرئيسية."</string>
-    <string name="setup_notifications_hint">"في القائمة التي تُفتح، شغّل Tracegion ثم اضغط رجوع."</string>
+    <string name="setup_notifications_hint">"في القائمة التي تُفتح، شغّل Monolith ثم اضغط رجوع."</string>
     <string name="setup_notifications_title">"عرض إشعارات تلفزيونك"</string>
     <string name="setup_override_blocked">"يمنع Android هذا المفتاح للتطبيقات غير المثبّتة من متجر Play، ولا توجد في هذا التلفزيون قائمة للسماح به."</string>
     <string name="setup_override_body">"يفتح Google TV شاشته الرئيسية أولًا. تجاوز زر Home يتيح لـ Nuvio أن يحل محلها."</string>
@@ -286,8 +286,6 @@
     <string name="launcher_settings_wake_recovery_desc">"لأجهزة التلفزيون التي لا تستجيب فيها الرئيسية لجهاز التحكم بعد الاستعداد حتى يُضغط Home مجددًا. يُبقي تجاوز زر Home عاملًا لإعادة الرئيسية بعد كل تنبيه، ويعيد التطبيق الذي كنت تشاهده. يتطلب تشغيل التجاوز."</string>
     <string name="launcher_settings_leave_keys_to_tv">"ترك أزرار جهاز التحكم للتلفزيون"</string>
     <string name="launcher_settings_leave_keys_to_tv_desc">"للأجهزة التي يغيّر فيها الضغط المطوّل الصوت درجة واحدة فقط. يظل Home يفتح Nuvio، لكن خارج Nuvio يتوقف مخصّص الأزرار وزرا التطبيقات والإعدادات والضغطتان على Home."</string>
-    <string name="launcher_settings_navigation_sounds">"أصوات التنقل"</string>
-    <string name="launcher_settings_navigation_sounds_desc">"نقرة خفيفة كلما تحرك التحديد. صامتة أثناء تشغيل أي شيء."</string>
     <string name="launcher_settings_section_now_playing">"قيد التشغيل الآن"</string>
     <string name="launcher_settings_now_playing_card">"قيد التشغيل الآن في الرئيسية"</string>
     <string name="launcher_settings_sports_scores">"نتائج الرياضة في الرئيسية"</string>
@@ -419,7 +417,7 @@
         <item quantity="other">"%1$d ساعة"</item>
     </plurals>
     <string name="setup_compile_why">لماذا أرى هذا؟</string>
-    <string name="setup_compile_why_body">بعد تثبيت جديد أو تحديث، تحتاج التطبيقات غير المثبتة من Google Play Store إلى خطوة «تحسين». يؤجلها Tracegion حتى أول مرة تضع فيها جهازك في وضع الاستعداد، لتبدأ مباشرة بعد التثبيت.\n\nيجعل التحسين التطبيق أكثر كفاءة وسلاسة وموثوقية. يحدث هذا مرة واحدة بعد كل تحديث.</string>
+    <string name="setup_compile_why_body">بعد تثبيت جديد أو تحديث، تحتاج التطبيقات غير المثبتة من Google Play Store إلى خطوة «تحسين». يؤجلها Monolith حتى أول مرة تضع فيها جهازك في وضع الاستعداد، لتبدأ مباشرة بعد التثبيت.\n\nيجعل التحسين التطبيق أكثر كفاءة وسلاسة وموثوقية. يحدث هذا مرة واحدة بعد كل تحديث.</string>
     <string name="preflight_checking">جارٍ التحقق من %1$s…</string>
     <string name="preflight_is_on">%1$s مفعّل</string>
     <string name="preflight_is_off">%1$s غير مفعّل بعد</string>
@@ -552,7 +550,7 @@
     <string name="launcher_settings_ambient_info_weather">"عرض الطقس فقط"</string>
     <string name="launcher_settings_ambient_info_none">"إخفاء كليهما"</string>
 <string name="setup_scan_heading">امسح الرمز للبدء</string>
-<string name="setup_scan_body">سنسجّل دخولك إلى Nuvio ونجعل Tracegion الشاشة الرئيسية لجهازك.</string>
+<string name="setup_scan_body">سنسجّل دخولك إلى Nuvio ونجعل Monolith الشاشة الرئيسية لجهازك.</string>
 <string name="setup_failed_retry">اضغط على «إعادة المحاولة» في هاتفك، أو اختر ? للمساعدة.</string>
 <string name="setup_phone_late">الهاتف لا يتصل؟ اختر ? للمساعدة.</string>
 <string name="setup_help_title">هل تحتاج إلى مساعدة؟</string>
@@ -571,7 +569,7 @@
     <string name="side_menu_line_above_nutube">خط فوق nuTube</string>
     <string name="side_menu_line_above_nutube_desc">"الخط الرفيع فوق nuTube في القائمة الجانبية."</string>
     <string name="side_menu_logo">الشعار</string>
-    <string name="side_menu_logo_desc">"شعار Tracegion أعلى القائمة الجانبية، باللون المختار لأيقونة التطبيق."</string>
+    <string name="side_menu_logo_desc">"شعار Monolith أعلى القائمة الجانبية، باللون المختار لأيقونة التطبيق."</string>
     <string name="launcher_settings_interface_size">حجم الواجهة</string>
     <string name="launcher_settings_interface_size_desc">حجم كل ما في الرئيسية. الحجم الأصغر يتيح عرض المزيد على الشاشة. تظل أحجام مربعات التطبيقات والملصقات التي اخترتها سارية.</string>
     <string name="launcher_settings_text_size">حجم النص</string>

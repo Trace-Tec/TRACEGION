@@ -619,7 +619,7 @@ private fun OverlayModeContent(
                         .align(Alignment.TopEnd)
                         .padding(top = 24.dp, end = 24.dp)
                         .width(cardW)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(com.nuvio.tv.ui.theme.softShape(12.dp))
                         .background(LiveLook.Shade.copy(alpha = 0.55f))
                         .padding(16.dp)
                 ) {
@@ -638,7 +638,7 @@ private fun OverlayModeContent(
                         .align(Alignment.TopEnd)
                         .padding(top = 24.dp, end = 24.dp)
                         .width(cardW)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(com.nuvio.tv.ui.theme.softShape(12.dp))
                         .background(LiveLook.Shade.copy(alpha = 0.55f))
                         .padding(16.dp)
                 ) {
@@ -926,7 +926,7 @@ private fun ChannelsPanel(
                 val isFocused = i == index
                 val colors = liveCellColors(focused = isFocused && focused, idle = if (isFocused) LiveLook.Tint.copy(alpha = 0.08f) else Color.Transparent)
                 val accent = NuvioTheme.colors.Secondary
-                val shape = RoundedCornerShape(8.dp)
+                val shape = com.nuvio.tv.ui.theme.softShape(8.dp)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1017,7 +1017,7 @@ private fun GroupsPanel(
     Column(modifier = Modifier.overlayPanel(250.dp, PanelDark).padding(top = 20.dp)) {
         LazyColumn(state = state, modifier = Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp)) {
             itemsIndexed(rows, key = { _, row -> if (row.group >= 0) groups[row.group].id else "header:${row.source}" }) { at, row ->
-                val shape = RoundedCornerShape(8.dp)
+                val shape = com.nuvio.tv.ui.theme.softShape(8.dp)
                 if (row.group < 0) {
                     val src = row.source.orEmpty()
                     val focused = headingAt == src
@@ -1116,7 +1116,7 @@ private fun SchedulePreview(channel: LiveChannel, list: List<EpgProgram>, now: L
                     LiveText(
                         stringResource(R.string.iptv_player_live),
                         modifier = Modifier
-                            .border(1.dp, color.copy(alpha = 0.7f), RoundedCornerShape(4.dp))
+                            .border(1.dp, color.copy(alpha = 0.7f), com.nuvio.tv.ui.theme.softShape(4.dp))
                             .padding(horizontal = 5.dp, vertical = 1.dp),
                         color = color,
                         size = osp(10f),
@@ -1175,7 +1175,7 @@ private fun SchedulePanel(
                             idle = if (isFocused) LiveLook.Tint.copy(alpha = 0.08f) else Color.Transparent,
                             idleText = if (past) NuvioTheme.colors.TextTertiary else NuvioTheme.colors.TextPrimary
                         )
-                        val shape = RoundedCornerShape(8.dp)
+                        val shape = com.nuvio.tv.ui.theme.softShape(8.dp)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1201,7 +1201,7 @@ private fun SchedulePanel(
                                 LiveText(
                                     stringResource(R.string.iptv_player_live),
                                     modifier = Modifier
-                                        .border(1.dp, colors.text.copy(alpha = 0.7f), RoundedCornerShape(4.dp))
+                                        .border(1.dp, colors.text.copy(alpha = 0.7f), com.nuvio.tv.ui.theme.softShape(4.dp))
                                         .padding(horizontal = 5.dp, vertical = 1.dp),
                                     color = colors.text,
                                     size = osp(10f),
@@ -1225,7 +1225,7 @@ private fun DatesPanel(days: List<Long>, index: Int, focused: Boolean, today: Lo
             itemsIndexed(days) { i, day ->
                 val isSelected = i == index
                 val colors = liveCellColors(focused = isSelected && focused, idle = if (isSelected) LiveLook.Tint.copy(alpha = 0.10f) else Color.Transparent)
-                val shape = RoundedCornerShape(8.dp)
+                val shape = com.nuvio.tv.ui.theme.softShape(8.dp)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1254,7 +1254,7 @@ private fun DatesPanel(days: List<Long>, index: Int, focused: Boolean, today: Lo
 @Composable
 private fun Modifier.overlayPanel(width: androidx.compose.ui.unit.Dp, classic: Color): Modifier =
     this.padding(start = 20.dp, top = 20.dp, bottom = 20.dp).width(width).fillMaxHeight().mobileTapWithin()
-        .skinPanel(RoundedCornerShape(18.dp), fill = com.nuvio.tv.livetv.mui.Mui.Panel.copy(alpha = 0.92f), border = null, kind = SkinPanelKind.OVER_VIDEO)
+        .skinPanel(com.nuvio.tv.ui.theme.softShape(18.dp), fill = com.nuvio.tv.livetv.mui.Mui.Panel.copy(alpha = 0.92f), border = null, kind = SkinPanelKind.OVER_VIDEO)
 
 /**
  * Modern Interface: the channel card. "Playlist › Group" and the count on top, then each channel
@@ -1307,7 +1307,7 @@ private fun ModernChannelsPanel(
                     isFocused -> Color.White.copy(alpha = 0.06f)
                     else -> Color.Transparent
                 })
-                val shape = RoundedCornerShape(12.dp)
+                val shape = com.nuvio.tv.ui.theme.softShape(12.dp)
                 Row(
                     modifier = Modifier.fillMaxWidth().height(orow(64f)).padding(vertical = 2.dp)
                         .liveCellLook(colors, shape).overlayTap(Part.CHANNEL, i)

@@ -111,8 +111,8 @@ internal fun GuideGearPanel(
                     if (e.type == KeyEventType.KeyDown) focusManager.moveFocus(dir)
                     true
                 }
-                .background(NuvioTheme.colors.BackgroundElevated, RoundedCornerShape(20.dp))
-                .glass(glassColor("darker"), RoundedCornerShape(20.dp))
+                .background(NuvioTheme.colors.BackgroundElevated, com.nuvio.tv.ui.theme.softShape(20.dp))
+                .glass(glassColor("darker"), com.nuvio.tv.ui.theme.softShape(20.dp))
                 .padding(12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)) {

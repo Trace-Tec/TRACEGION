@@ -108,6 +108,10 @@ fun NuvioTheme(
 ) {
     val palette = remember(appTheme, customThemeColors) { ThemeColors.getColorPalette(appTheme, customThemeColors) }
     val light = PerformanceMode.active.collectAsState().value
+    // Before anything below reads a corner.
+    val square = launcherSkin == AppSkin.MONOLITH
+    if (NuvioRadii.square != square) NuvioRadii.square = square
+    if (square) MonolithPaint.load(androidx.compose.ui.platform.LocalContext.current)
     val launcherColors = remember(palette, amoledMode, amoledSurfacesMode, launcherSkin, light) {
         SkinColors(palette, amoledMode, amoledSurfacesMode, NuvioSkins.of(launcherSkin, palette, light))
     }

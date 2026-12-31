@@ -51,16 +51,16 @@ data class SkinPageColors(val card: Color, val raised: Color, val focus: Color, 
 @Immutable
 data class SkinParts(
     /** Buttons and tabs; [NuvioRadiusTokens.full]: round ends. */
-    val controlCorner: Dp = NuvioRadii.tokens.full,
+    val controlCorner: Dp = NuvioRadii.soft.full,
     /** Rows of a list. */
-    val rowCorner: Dp = NuvioRadii.tokens.md,
-    val fieldCorner: Dp = NuvioRadii.tokens.md,
+    val rowCorner: Dp = NuvioRadii.soft.md,
+    val fieldCorner: Dp = NuvioRadii.soft.md,
     /** Buttons and cards over artwork (Home's top bar). */
     val overlayCorner: Dp = 10.dp,
     /** The small outlined marks beside a title (its age rating, "Ended"). */
     val badgeCorner: Dp = 6.dp,
     /** Dialogs and menus. */
-    val dialogCorner: Dp = NuvioRadii.tokens.xl,
+    val dialogCorner: Dp = NuvioRadii.soft.xl,
     /** The ring round a highlighted tile. */
     val tileRing: Dp = NuvioComponents.tokens.posterCard.focusedBorderWidth,
     /** How much a highlighted tile and a highlighted button grow, at most; 1: not at all. */
@@ -90,7 +90,7 @@ class NuvioSkin(
     /** How dark the page gets behind the quick access panel. */
     val drawerScrim: Float = 0.65f,
     /** Corners of the quick access panel. */
-    val drawerCorner: Dp = NuvioRadii.tokens.xl,
+    val drawerCorner: Dp = NuvioRadii.soft.xl,
     /** The highlighted entry of a menu, and the page you are on in the side menu. Null: Classic's colours. */
     val navFocus: SkinNavEntry? = null,
     val navSelected: SkinNavEntry? = null,
@@ -120,14 +120,16 @@ class NuvioSkin(
     val pageLight: SkinPageLight? = null,
     /** The font of titles and headings; null: the one picked in Settings. */
     val headings: FontFamily? = null,
+    /** Steel and space: a highlighted button is a polished plate, the side menu a slab, and pages stand in space (MonolithSurfaces.kt). */
+    val monolith: Boolean = false,
     val parts: SkinParts = SkinParts()
 ) {
     /** What a page is painted with. */
-    fun page(background: Color): Brush = pageLight?.brush(background) ?: SolidColor(background)
+    fun page(background: Color): Brush = if (monolith && background != Color.Black) SpaceBrush else pageLight?.brush(background) ?: SolidColor(background)
 }
 
 /** A font a theme can put on its headings, by name: the ones in the app. */
-enum class SkinFont(val family: FontFamily) { ROBOTO_FLEX(RobotoFlexFamily) }
+enum class SkinFont(val family: FontFamily) { ROBOTO_FLEX(RobotoFlexFamily), MONTSERRAT(MontserratFamily) }
 
 /** The colours a theme puts in place of the colour theme's; null keeps its own. */
 @Immutable
@@ -178,7 +180,7 @@ data class SkinSpec(
     val softRows: Boolean = false,
     val panel: SkinPanelSpec? = null,
     val drawerScrim: Float = 0.65f,
-    val drawerCorner: Dp = NuvioRadii.tokens.xl,
+    val drawerCorner: Dp = NuvioRadii.soft.xl,
     val navFocus: SkinNavSpec? = null,
     val navSelected: SkinNavSpec? = null,
     val sideMenuPill: Boolean = false,
@@ -195,6 +197,7 @@ data class SkinSpec(
     val litPages: Boolean = false,
     val pageLight: SkinPageLight? = null,
     val headings: SkinFont? = null,
+    val monolith: Boolean = false,
     val parts: SkinParts = SkinParts()
 )
 
@@ -203,6 +206,8 @@ data class SkinSpec(
  * the panels, no glow, nothing blurred, so the graphics chip has far less to draw in every frame.
  */
 internal fun SkinSpec.light(): SkinSpec {
+    // Steel and space are still: a gradient or one picture, no dearer than a flat colour. Only the blur and the sheen go.
+    if (monolith) return copy(panel = panel?.copy(sheen = null, frost = false), litPages = false, pageLight = null)
     fun SkinPaint.flat() = SkinPaint(stops.last().second)
     return copy(
         panel = panel?.run {
@@ -218,6 +223,7 @@ internal fun SkinSpec.light(): SkinSpec {
 object NuvioSkins {
     /** Every theme's values. */
     fun spec(id: AppSkin): SkinSpec = when (id) {
+        AppSkin.MONOLITH -> MONOLITH
         AppSkin.CLASSIC -> CLASSIC
         AppSkin.GLASS -> GLASS
         AppSkin.MATERIAL -> MATERIAL
@@ -276,6 +282,7 @@ object NuvioSkins {
             litPages = spec.litPages,
             pageLight = spec.pageLight?.let { light -> on?.let { light.copy(light = it.surface(light.light)) } ?: light },
             headings = spec.headings?.family,
+            monolith = spec.monolith,
             parts = spec.parts
         )
     }
@@ -369,7 +376,7 @@ private val GLASS = run {
             frost = true
         ),
         drawerScrim = 0.18f,
-        drawerCorner = NuvioRadii.tokens.panel,
+        drawerCorner = NuvioRadii.soft.panel,
         navFocus = SkinNavSpec(fill = fixed(0xFAFFFFFF), content = fixed(0xFF101114)),
         navSelected = SkinNavSpec(fill = fixed(0x3DFFFFFF), content = SkinTone.Fixed(Color.White)),
         sideMenuPill = true,
@@ -383,7 +390,46 @@ private val GLASS = run {
         pages = SkinPagesSpec(card = card, raised = raised, focus = highlight, line = line, track = fixed(0x66B4BCCB)),
         // Nearly black, with blue light in two corners, so there is something for the glass to show.
         pageLight = SkinPageLight(Color(0xFF26305E), listOf(0f to 0.80f, 0.38f to 0.22f, 0.68f to 0.06f, 1f to 0.55f)),
-        parts = SkinParts(overlayCorner = NuvioRadii.tokens.full, dialogCorner = 28.dp, tileRing = 3.dp, tileLift = 1.08f)
+        parts = SkinParts(overlayCorner = NuvioRadii.soft.full, dialogCorner = 28.dp, tileRing = 3.dp, tileLift = 1.08f)
+    )
+}
+
+/**
+ * Monolith: Glass's colours in steel and space. Everything is square cut with the edge just taken off, panels are clear
+ * with bright edges, and what is highlighted is a plate of polished steel that glows. All of it but the blur stays in
+ * Performance Mode ([SkinSpec.light]).
+ */
+private val MONOLITH = GLASS.run {
+    val violet = SkinTone.Hue(.80f, .72f, turn = 75f)
+    copy(
+        panel = SkinPanelSpec(
+            fill = fade(0xEB1A2136, 0xF50A0D18),
+            fillOverFrost = fade(0xA3141B2E, 0xC7080B15),
+            fillResting = fade(0xB81A2136, 0xC90A0D18),
+            fillInPage = fade(0x8C161D31, 0xA60A0D17),
+            rim = SkinPaint(
+                listOf(
+                    0f to fixed(0xD9FFFFFF), 0.22f to SkinTone.Clear(SkinTone.Accent, 0.60f), 0.5f to fixed(0x2EFFFFFF),
+                    0.8f to SkinTone.Clear(violet, 0.60f), 1f to fixed(0x8CFFFFFF)
+                ), diagonal = true
+            ),
+            sheen = panel?.sheen,
+            frost = true
+        ),
+        drawerCorner = 6.dp,
+        navFocus = SkinNavSpec(fill = fixed(0xFFF2F7FF), content = fixed(0xFF0A0E1A)),
+        navSelected = SkinNavSpec(fill = SkinTone.Clear(SkinTone.Accent, 0.20f), content = SkinTone.Fixed(Color.White)),
+        overlayButton = fixed(0xA6161D31),
+        overlayEdge = fixed(0x4DFFFFFF),
+        controlRim = fixed(0x33FFFFFF),
+        pageLight = SkinPageLight(Color(0xFF1B2348), listOf(0f to 0.60f, 0.38f to 0.16f, 0.68f to 0.05f, 1f to 0.40f)),
+        headings = SkinFont.MONTSERRAT,
+        monolith = true,
+        // Nothing grows but the pictures: a plate is seen by its shine.
+        parts = SkinParts(
+            controlCorner = 4.dp, rowCorner = 5.dp, fieldCorner = 4.dp, overlayCorner = 4.dp, badgeCorner = 2.dp,
+            dialogCorner = 6.dp, tileRing = 2.5.dp, tileLift = 1.06f, buttonLift = 1f
+        )
     )
 }
 

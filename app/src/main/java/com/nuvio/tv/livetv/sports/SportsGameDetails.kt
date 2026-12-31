@@ -203,7 +203,7 @@ private fun GameScoreColumn(
                 LiveText(
                     (if (live) "● " else "") + cornerStatus(context, ev, use24h, hideScores).uppercase(),
                     color = NuvioColors.TextPrimary, size = SportsType.Tiny, weight = FontWeight.Black, maxLines = 1,
-                    modifier = Modifier.clip(RoundedCornerShape(5.dp))
+                    modifier = Modifier.clip(com.nuvio.tv.ui.theme.softShape(5.dp))
                         .background(if (live) SportsLook.Live else NuvioPrimitives.black.copy(alpha = 0.42f))
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 )
@@ -267,7 +267,7 @@ internal fun PeriodTable(sides: List<Side>) {
         sides.forEach { s ->
             Box(Modifier.fillMaxWidth().height(1.dp).background(SportsLook.Divider))
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(teamColor(s.team)))
+                Box(Modifier.size(8.dp).clip(com.nuvio.tv.ui.theme.softShape(4.dp)).background(teamColor(s.team)))
                 Spacer(Modifier.width(7.dp))
                 LiveText(s.team.name, size = SportsType.Small, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 (0 until n).forEach { i -> LiveText(s.periods.getOrNull(i) ?: "–", size = SportsType.Small, modifier = Modifier.width(30.dp)) }
@@ -338,7 +338,7 @@ internal fun PlayRow(p: ScoringPlay, sport: Sport, sides: List<Side> = emptyList
     val scorer = p.teamAbbr?.let { ab -> sides.firstOrNull { it.team.abbr.equals(ab, ignoreCase = true) } }
     val c = scorer?.let { bandColor(teamColor(it.team)) }
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 2.dp).height(30.dp).clip(RoundedCornerShape(7.dp))
+        Modifier.fillMaxWidth().padding(vertical = 2.dp).height(30.dp).clip(com.nuvio.tv.ui.theme.softShape(7.dp))
             .then(
                 if (c != null) Modifier.background(androidx.compose.ui.graphics.Brush.horizontalGradient(0f to c.copy(alpha = 0.55f), 0.45f to c.copy(alpha = 0.12f), 0.8f to Color.Transparent))
                 else Modifier

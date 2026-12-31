@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.domain.model.AmbientModeSettings
+import com.nuvio.tv.domain.model.AmbientPictures
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -37,6 +38,7 @@ class AmbientModeDataStore @Inject constructor(
     private val catalogKeysKey = stringPreferencesKey("ambient_catalog_keys")
     private val showDuringMusicKey = booleanPreferencesKey("ambient_show_during_music")
     private val usePhotosKey = booleanPreferencesKey(USE_PHOTOS)
+    private val picturesKey = stringPreferencesKey("ambient_pictures")
     private val photoAlbumKey = stringPreferencesKey(PHOTO_ALBUM)
 
     val settings: Flow<AmbientModeSettings> = profileManager.activeProfileId.flatMapLatest { pid ->
@@ -46,7 +48,9 @@ class AmbientModeDataStore @Inject constructor(
                 timeoutMinutes = prefs[timeoutMinutesKey] ?: AmbientModeSettings.DEFAULT_TIMEOUT_MINUTES,
                 catalogKeys = decodeKeys(prefs[catalogKeysKey]),
                 showDuringMusic = prefs[showDuringMusicKey] ?: false,
-                usePhotos = prefs[usePhotosKey] ?: false,
+                // Photos were a switch of their own, and stay one: they are never synced to another device.
+                pictures = if (prefs[usePhotosKey] == true) AmbientPictures.PHOTOS
+                    else AmbientPictures.entries.firstOrNull { it.name == prefs[picturesKey] } ?: AmbientPictures.MONOLITHS,
                 photoAlbumId = prefs[photoAlbumKey]
             )
         }
@@ -64,8 +68,11 @@ class AmbientModeDataStore @Inject constructor(
         store().edit { it[showDuringMusicKey] = enabled }
     }
 
-    suspend fun setUsePhotos(enabled: Boolean) {
-        store().edit { it[usePhotosKey] = enabled }
+    suspend fun setPictures(pictures: AmbientPictures) {
+        store().edit {
+            it[usePhotosKey] = pictures == AmbientPictures.PHOTOS
+            if (pictures != AmbientPictures.PHOTOS) it[picturesKey] = pictures.name
+        }
     }
 
     suspend fun setPhotoAlbum(albumId: String?) {

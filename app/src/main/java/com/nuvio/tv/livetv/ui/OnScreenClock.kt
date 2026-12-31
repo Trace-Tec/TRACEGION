@@ -64,7 +64,7 @@ internal fun BoxScope.OnScreenClock(settings: LiveTvSettings, visible: Boolean) 
             .alpha(settings.clockOpacity.coerceIn(10, 100) / 100f)
             .then(
                 if (settings.clockBackground) Modifier
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(com.nuvio.tv.ui.theme.softShape(10.dp))
                     .background(LiveLook.Shade.copy(alpha = 0.55f))
                     .padding(horizontal = 12.dp, vertical = 5.dp)
                 else Modifier

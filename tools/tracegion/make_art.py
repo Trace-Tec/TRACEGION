@@ -1,4 +1,4 @@
-"""Draws Tracegion's logo into every place the app keeps one: the start-up animation (raw/splash.json),
+"""Draws Monolith's logo into every place the app keeps one: the start-up animation (raw/splash.json),
 the splash still, the app icons and the TV banners, in each icon colour.
 
 Run from the repository root: python3 tools/tracegion/make_art.py <Montserrat variable font .ttf>
@@ -12,11 +12,12 @@ import sys
 from fontTools.pens.basePen import BasePen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 RES = "app/src/main/res/"
 FONT_FILE = sys.argv[1]
 BG = (4, 6, 13)
+NAME = "MONOLITH"
 OPTIONS = ["ORIGINAL", "ARCTIC_BLUE", "EMERALD", "ROSE_GOLD", "COPPER", "GRAPHITE"]
 
 
@@ -30,20 +31,23 @@ HEAVY = weight(800)
 
 
 def baseline(middle, width, spacing=.02):
-    """Where TRACEGION, [width] wide, stands for its capitals to be centred on [middle]: level with the mark."""
+    """Where the name, [width] wide, stands for its capitals to be centred on [middle]: level with the mark."""
     font = TTFont(io.BytesIO(HEAVY))
     glyphs, cmap, upm = font.getGlyphSet(), font.getBestCmap(), font["head"].unitsPerEm
-    px = width / (sum(glyphs[cmap[ord(c)]].width for c in "TRACEGION") / upm + spacing * 8)
+    px = width / (sum(glyphs[cmap[ord(c)]].width for c in NAME) / upm + spacing * (len(NAME) - 1))
     return middle + px * font["OS/2"].sCapHeight / upm / 2
 
-# The mark, in units around its own centre: a T drawn as a trace, whose bar ends in a separate point.
-# (name of the recolourable layer, left, top, right, bottom, corner radius, gradient start, gradient end)
+# The mark, in units around its own centre: a monolith of steel seen from below, one edge towards the viewer, with light
+# along its outline. (name of the recolourable layer, or None for plain steel; corners; colours; gradient start and end)
+STEEL_LEFT = ["#3D4B6B", "#7FA3C9", "#22304C", "#6FE3F2", "#1B2A45"]
+STEEL_FRONT = ["#7E6BC9", "#C9CFF2", "#FFFFFF", "#A9B6D2", "#F2F6FF", "#5A5F86"]
 MARK = [
-    ("Iris", -39, -66, 39, 140, 39, (0, -66), (0, 140)),
-    ("Aqua", -140, -140, 46, -62, 39, (-140, -101), (46, -101)),
-    ("Upper fold", 62, -140, 140, -62, 39, (62, -140), (140, -62)),
+    ("Aqua", [(-67, 131), (-22, 150), (-28, -152), (-59, -129)], None, (0, -140), (0, 140)),
+    ("Iris", [(-28, 150), (69, 129), (58, -127), (-34, -152)], None, (0, -140), (0, 140)),
+    (None, [(-59, 125), (-22, 141), (-28, -141), (-52, -122)], STEEL_LEFT, (0, -140), (0, 140)),
+    (None, [(-22, 141), (61, 123), (51, -120), (-28, -141)], STEEL_FRONT, (-10, -140), (24, 140)),
+    ("Upper fold", [(-24.5, 140), (-19.5, 140), (-25.5, -140), (-30.5, -140)], None, (0, -140), (0, 140)),
 ]
-K = 0.5523
 
 
 def rgb(hex_colour):
@@ -69,12 +73,18 @@ def gradient(size, colours, start, end):
 
 
 def draw_mark(img, cx, cy, scale, palette):
-    for name, l, t, r, b, rad, gs, ge in MARK:
+    at = lambda p: (cx + p[0] * scale, cy + p[1] * scale)
+    # Its light on the dark behind it.
+    for name in ("Aqua", "Iris"):
+        corners = next(m[1] for m in MARK if m[0] == name)
         mask = Image.new("L", img.size)
-        ImageDraw.Draw(mask).rounded_rectangle(
-            [cx + l * scale, cy + t * scale, cx + r * scale, cy + b * scale], rad * scale, fill=255)
-        at = lambda p: (cx + p[0] * scale, cy + p[1] * scale)
-        img.paste(gradient(img.size, [rgb(c) for c in palette["logo"][name]], at(gs), at(ge)), (0, 0), mask)
+        ImageDraw.Draw(mask).polygon([at(p) for p in corners], fill=255)
+        wide = mask.filter(ImageFilter.GaussianBlur(34 * scale)).point(lambda v: int(v * .75))
+        img.paste(Image.new("RGBA", img.size, rgb(palette["logo"][name][len(palette["logo"][name]) // 2]) + (255,)), (0, 0), wide)
+    for name, corners, colours, gs, ge in MARK:
+        mask = Image.new("L", img.size)
+        ImageDraw.Draw(mask).polygon([at(p) for p in corners], fill=255)
+        img.paste(gradient(img.size, [rgb(c) for c in colours or palette["logo"][name]], at(gs), at(ge)), (0, 0), mask)
 
 
 def text_mask(size, text, font_bytes, x, baseline, width, spacing):
@@ -100,11 +110,11 @@ def stills(palettes):
         suffix = "" if option == "ORIGINAL" else "_" + option.lower()
 
         img = Image.new("RGBA", (1728, 1728))
-        draw_mark(img, 864, 864, 2.9, p)
+        draw_mark(img, 864, 864, 3.1, p)
         save(img, (432, 432), f"drawable-nodpi/ic_launcher_foreground{suffix}.webp")
 
         img = Image.new("RGBA", (768, 768), BG + (255,))
-        draw_mark(img, 384, 384, 1.75, p)
+        draw_mark(img, 384, 384, 2.05, p)
         save(img, (192, 192), f"mipmap-xxxhdpi/ic_launcher{suffix}.webp")
 
         s = 4
@@ -117,8 +127,10 @@ def stills(palettes):
                 d = ((x - 32) / 26) ** 2 + ((y - 38) / 20) ** 2
                 gp[x, y] = int(95 * max(0, 1 - d) ** 1.5)
         img.paste(Image.new("RGBA", (w, h), rgb(p["launcher"][-1]) + (255,)), (0, 0), glow.resize((w, h), Image.BICUBIC))
-        draw_mark(img, 64 * s, 88 * s, 0.25 * s, p)
-        img.paste((255, 255, 255, 255), (0, 0, w, h), text_mask((w, h), "TRACEGION", HEAVY, 112 * s, baseline(88 * s, 184 * s), 184 * s, .02))
+        draw_mark(img, 52 * s, 88 * s, 0.38 * s, p)
+        # The name in polished steel, split by its horizon.
+        steel = gradient((w, h), [rgb(c) for c in ("#FFFFFF", "#C3CFE4", "#8796B5", "#F0F6FF")], (0, 74 * s), (0, 102 * s))
+        img.paste(steel, (0, 0), text_mask((w, h), NAME, HEAVY, 92 * s, baseline(88 * s, 206 * s), 206 * s, .05))
         save(img.convert("RGB"), (320, 180), f"mipmap-xhdpi/banner{suffix}.webp")
 
     img = Image.new("RGBA", (1540, 1540))
@@ -208,12 +220,9 @@ def shape_layer(name, ind, shapes, ks, parent=None):
     return layer
 
 
-def rounded(l, t, r, b, rad):
-    c = rad * K
-    return {"c": True,
-            "v": [[l + rad, t], [r - rad, t], [r, t + rad], [r, b - rad], [r - rad, b], [l + rad, b], [l, b - rad], [l, t + rad]],
-            "i": [[-c, 0], [0, 0], [0, -c], [0, 0], [c, 0], [0, 0], [0, c], [0, 0]],
-            "o": [[0, 0], [c, 0], [0, 0], [0, c], [0, 0], [-c, 0], [0, 0], [0, -c]]}
+def polygon(corners):
+    none = [[0, 0]] * len(corners)
+    return {"c": True, "v": [list(c) for c in corners], "i": none, "o": none}
 
 
 def animation(palettes):
@@ -223,12 +232,12 @@ def animation(palettes):
     symbol = next(copy.deepcopy(l) for l in data["layers"] if l["nm"] == "Symbol")
     p = palettes["ORIGINAL"]
     layers = [symbol]
-    for i, (name, l, t, r, b, rad, gs, ge) in reversed(list(enumerate(MARK))):
-        fill = gradient_fill(p["logo"][name], gs, ge)
-        layers.append(shape_layer(name, 10 + i, [group(paths([rounded(l, t, r, b, rad)]) + [fill])],
+    for i, (name, corners, colours, gs, ge) in reversed(list(enumerate(MARK))):
+        fill = gradient_fill(colours or p["logo"][name], gs, ge)
+        layers.append(shape_layer(name or f"Steel {i}", 10 + i, [group(paths([polygon(corners)]) + [fill])],
                                   transform(p=still([FLIGHT_SHIFT, 0, 0])), 1))
     white = {"ty": "fl", "nm": "White", "c": still([1, 1, 1, 1]), "o": still(100), "r": 1}
-    for i, glyph in enumerate(outlines("TRACEGION", HEAVY, 558, baseline(768, 758), 758, .02)):
+    for i, glyph in enumerate(outlines(NAME, HEAVY, 520, baseline(768, 790), 790, .05)):
         t = 36 + i * 2
         layers.append(shape_layer(f"Letter {i + 1}", 20 + i, [group(paths(glyph) + [white])],
                                   transform(moving((t, [0]), (t + 12, [100])), moving((t, [-60, 0, 0]), (t + 16, [0, 0, 0])))))
@@ -237,7 +246,7 @@ def animation(palettes):
 
 
 SPLASH_FIT = 0.801  # Android draws the still this much larger than the animation.
-FLIGHT_SHIFT = 15.5  # The original flight starts this far left of centre.
+FLIGHT_SHIFT = 26  # The original flight starts this far left of centre.
 if __name__ == "__main__":
     palettes = json.load(open(RES + "raw/splash_palettes.json"))
     stills(palettes)

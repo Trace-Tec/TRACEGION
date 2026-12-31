@@ -446,7 +446,7 @@ private class KeyStoreAdbConnectionManager(context: Context) : AbsAdbConnectionM
 
     override fun getPrivateKey(): PrivateKey = privateKey
     override fun getCertificate(): Certificate = certificate
-    override fun getDeviceName(): String = "Tracegion"
+    override fun getDeviceName(): String = "Monolith"
 
     private fun generate(): Pair<PrivateKey, Certificate> {
         val pair = KeyPairGenerator.getInstance("RSA").apply { initialize(2048, SecureRandom()) }.generateKeyPair()

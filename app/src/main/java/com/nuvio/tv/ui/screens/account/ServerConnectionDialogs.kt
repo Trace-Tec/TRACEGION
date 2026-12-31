@@ -315,8 +315,8 @@ private fun ServerWarning(server: ServerConfiguration) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, Color(0x66FFB74D), RoundedCornerShape(14.dp))
-            .background(Color(0x1FFF9800), RoundedCornerShape(14.dp))
+            .border(1.dp, Color(0x66FFB74D), com.nuvio.tv.ui.theme.softShape(14.dp))
+            .background(Color(0x1FFF9800), com.nuvio.tv.ui.theme.softShape(14.dp))
             .padding(NuvioTheme.spacing.md),
         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
     ) {

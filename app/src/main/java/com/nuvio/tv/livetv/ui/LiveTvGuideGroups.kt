@@ -398,7 +398,7 @@ private fun PlaylistHeader(
     onLongClick: (() -> Unit)? = null
 ) {
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(8.dp)
+    val shape = com.nuvio.tv.ui.theme.softShape(8.dp)
     val colors = liveCellColors(focused = focused, idle = Color.Transparent, idleText = NuvioTheme.colors.Secondary)
     Row(
         modifier = Modifier

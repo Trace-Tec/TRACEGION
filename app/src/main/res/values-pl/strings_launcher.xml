@@ -150,10 +150,10 @@
     <string name="preflight_ready_body">"Zeskanuj kod telefonem, a on zrobi resztę."</string>
     <string name="preflight_ready_body_fire">"Zeskanuj kod telefonem. Gdy telewizor zapyta o połączenie, a potem Zezwolić na debugowanie, za każdym razem naciśnij Dół, a potem OK."</string>
     <string name="setup_flow_welcome_heading">"Zaczynamy konfigurację"</string>
-    <string name="setup_home_body">"Android poprosi o wybór aplikacji ekranu głównego. Wybierz Tracegion, a potem Ustaw jako domyślną."</string>
+    <string name="setup_home_body">"Android poprosi o wybór aplikacji ekranu głównego. Wybierz Monolith, a potem Ustaw jako domyślną."</string>
     <string name="setup_home_title">"Ustaw Nuvio jako aplikację ekranu głównego"</string>
     <string name="setup_notifications_body">"Pozwala Nuvio pokazywać powiadomienia telewizora pod dzwonkiem na ekranie głównym."</string>
-    <string name="setup_notifications_hint">"Na liście, która się otworzy, włącz Tracegion, a potem naciśnij Wstecz."</string>
+    <string name="setup_notifications_hint">"Na liście, która się otworzy, włącz Monolith, a potem naciśnij Wstecz."</string>
     <string name="setup_notifications_title">"Pokazuj powiadomienia telewizora"</string>
     <string name="setup_override_blocked">"Android blokuje ten przełącznik dla aplikacji spoza Sklepu Play, a ten telewizor nie ma menu, które na to pozwala."</string>
     <string name="setup_override_body">"Google TV najpierw otwiera własny ekran główny. Przejęcie przycisku Home pozwala Nuvio go zastąpić."</string>
@@ -284,8 +284,6 @@
     <string name="launcher_settings_wake_recovery_desc">"Dla telewizorów, na których po czuwaniu ekran główny nie reaguje na pilota, dopóki nie naciśniesz Home ponownie. Utrzymuje przejęcie przycisku Home, przywraca ekran główny po każdym wybudzeniu i otwiera oglądaną aplikację. Wymaga włączonego przejęcia."</string>
     <string name="launcher_settings_leave_keys_to_tv">"Zostaw przyciski pilota telewizorowi"</string>
     <string name="launcher_settings_leave_keys_to_tv_desc">"Dla telewizorów, na których przytrzymanie głośności zmienia ją o jeden stopień. Home nadal otwiera Nuvio, ale poza Nuvio nie działają przypisania przycisków, przyciski Aplikacje i Ustawienia ani podwójne naciśnięcie Home."</string>
-    <string name="launcher_settings_navigation_sounds">"Dźwięki nawigacji"</string>
-    <string name="launcher_settings_navigation_sounds_desc">"Ciche kliknięcie przy każdym ruchu podświetlenia. Bez dźwięku, gdy coś gra."</string>
     <string name="launcher_settings_section_now_playing">"Teraz odtwarzane"</string>
     <string name="launcher_settings_now_playing_card">"Teraz odtwarzane na ekranie głównym"</string>
     <string name="launcher_settings_sports_scores">"Wyniki sportowe na ekranie głównym"</string>
@@ -413,7 +411,7 @@
         <item quantity="other">"%1$d godziny"</item>
     </plurals>
     <string name="setup_compile_why">Dlaczego to widzę?</string>
-    <string name="setup_compile_why_body">Po nowej instalacji lub aktualizacji aplikacje spoza Google Play Store wymagają „optymalizacji”. Tracegion odkłada ją do pierwszego uśpienia urządzenia, żeby można było zacząć od razu po instalacji.\n\nDzięki optymalizacji aplikacja działa wydajniej, płynniej i stabilniej. Dzieje się to tylko raz po każdej aktualizacji.</string>
+    <string name="setup_compile_why_body">Po nowej instalacji lub aktualizacji aplikacje spoza Google Play Store wymagają „optymalizacji”. Monolith odkłada ją do pierwszego uśpienia urządzenia, żeby można było zacząć od razu po instalacji.\n\nDzięki optymalizacji aplikacja działa wydajniej, płynniej i stabilniej. Dzieje się to tylko raz po każdej aktualizacji.</string>
     <string name="preflight_checking">Sprawdzanie: %1$s…</string>
     <string name="preflight_is_on">%1$s: włączone</string>
     <string name="preflight_is_off">%1$s: jeszcze niewłączone</string>
@@ -546,7 +544,7 @@
     <string name="launcher_settings_ambient_info_weather">"Pokaż tylko pogodę"</string>
     <string name="launcher_settings_ambient_info_none">"Ukryj oba"</string>
 <string name="setup_scan_heading">Zeskanuj, aby zacząć</string>
-<string name="setup_scan_body">Zalogujemy cię do Nuvio i ustawimy Tracegion jako ekran główny urządzenia.</string>
+<string name="setup_scan_body">Zalogujemy cię do Nuvio i ustawimy Monolith jako ekran główny urządzenia.</string>
 <string name="setup_failed_retry">Naciśnij Spróbuj ponownie na telefonie albo wybierz ?, aby uzyskać pomoc.</string>
 <string name="setup_phone_late">Telefon się nie łączy? Wybierz ?, aby uzyskać pomoc.</string>
 <string name="setup_help_title">Potrzebujesz pomocy?</string>
@@ -565,7 +563,7 @@
     <string name="side_menu_line_above_nutube">Linia nad nuTube</string>
     <string name="side_menu_line_above_nutube_desc">"Cienka linia nad nuTube w menu bocznym."</string>
     <string name="side_menu_logo">Logo</string>
-    <string name="side_menu_logo_desc">"Logo Tracegion na górze menu bocznego, w kolorze wybranym dla ikony aplikacji."</string>
+    <string name="side_menu_logo_desc">"Logo Monolith na górze menu bocznego, w kolorze wybranym dla ikony aplikacji."</string>
     <string name="launcher_settings_interface_size">Rozmiar interfejsu</string>
     <string name="launcher_settings_interface_size_desc">Jak duże jest wszystko na ekranie głównym. Mniejszy mieści więcej na ekranie. Rozmiary kafelków aplikacji i plakatów nadal obowiązują.</string>
     <string name="launcher_settings_text_size">Rozmiar tekstu</string>

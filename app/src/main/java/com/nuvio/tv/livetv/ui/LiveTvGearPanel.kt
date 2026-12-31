@@ -220,7 +220,7 @@ internal fun GearPanel(
                 // Never taller than the room above the bar: the rest scrolls, and focus stays in the panel
                 // (Up past the first row or Down past the last used to leave it, with no way back).
                 .heightIn(max = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp - bottom - 24.dp).coerceAtLeast(240.dp))
-                .glass(glassColor(background), RoundedCornerShape(20.dp))
+                .glass(glassColor(background), com.nuvio.tv.ui.theme.softShape(20.dp))
                 .focusProperties { exit = { androidx.compose.ui.focus.FocusRequester.Cancel } }
                 .focusGroup()
                 .verticalScroll(rememberScrollState())
@@ -635,7 +635,7 @@ internal fun GearRow(modifier: Modifier, onClick: (() -> Unit)?, content: @Compo
     var focused by remember { mutableStateOf(false) }
     Row(
         modifier
-            .muiRowFocus(focused, RoundedCornerShape(12.dp))
+            .muiRowFocus(focused, com.nuvio.tv.ui.theme.softShape(12.dp))
             .onFocusChanged { focused = it.isFocused }
             .then(
                 if (onClick == null) Modifier.focusable()
@@ -698,8 +698,8 @@ private fun SubtitleAdjustmentRow(
             Spacer(Modifier.height(6.dp))
             val frac = ((value - range.first).toFloat() / (range.last - range.first).coerceAtLeast(1)).coerceIn(0f, 1f)
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(12.dp).clearAndSetSemantics { }) {
-                Box(Modifier.align(Alignment.CenterStart).fillMaxWidth().height(4.dp).background(LiveLook.Tint.copy(alpha = 0.16f), RoundedCornerShape(2.dp)))
-                Box(Modifier.align(Alignment.CenterStart).width(maxWidth * frac).height(4.dp).background(NuvioTheme.colors.Secondary, RoundedCornerShape(2.dp)))
+                Box(Modifier.align(Alignment.CenterStart).fillMaxWidth().height(4.dp).background(LiveLook.Tint.copy(alpha = 0.16f), com.nuvio.tv.ui.theme.softShape(2.dp)))
+                Box(Modifier.align(Alignment.CenterStart).width(maxWidth * frac).height(4.dp).background(NuvioTheme.colors.Secondary, com.nuvio.tv.ui.theme.softShape(2.dp)))
                 Box(
                     Modifier.align(Alignment.CenterStart).padding(start = (maxWidth - 12.dp) * frac).size(12.dp)
                         .background(Color.White, CircleShape)
@@ -724,7 +724,7 @@ private fun GearTile(
     var focused by remember { mutableStateOf(false) }
     Column(
         modifier
-            .muiRowFocus(focused, RoundedCornerShape(14.dp), com.nuvio.tv.livetv.mui.Mui.Raised.faded(0.7f))
+            .muiRowFocus(focused, com.nuvio.tv.ui.theme.softShape(14.dp), com.nuvio.tv.livetv.mui.Mui.Raised.faded(0.7f))
             .onFocusChanged { focused = it.isFocused }
             .combinedClickable(role = Role.Button, interactionSource = remember { MutableInteractionSource() }, indication = null, onLongClick = onLongClick, onClick = onClick)
             .padding(vertical = 9.dp, horizontal = 4.dp),
@@ -885,9 +885,9 @@ private fun GearArrow(icon: ImageVector, desc: String, enabled: Boolean, onClick
     Box(
         Modifier
             .size(40.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(com.nuvio.tv.ui.theme.softShape(10.dp))
             .then(
-                Modifier.muiRowFocus(focused, RoundedCornerShape(12.dp), LiveLook.Tint.copy(alpha = 0.06f))
+                Modifier.muiRowFocus(focused, com.nuvio.tv.ui.theme.softShape(12.dp), LiveLook.Tint.copy(alpha = 0.06f))
             )
             .onFocusChanged { focused = it.isFocused }
             .combinedClickable(role = Role.Button, interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = { if (enabled) onClick() }),

@@ -78,8 +78,8 @@ internal fun MuiPinDialog(
     val wrong = wrongCount > 0 && clearedAt < wrongCount
     MuiDialogFrame(title = title, onClose = onClose, subtitle = subtitle) {
         Box(
-            Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(14.dp)).background(Mui.Card)
-                .border(2.dp, if (wrong) Mui.Live else Mui.accent, RoundedCornerShape(14.dp)).padding(horizontal = 18.dp),
+            Modifier.fillMaxWidth().height(60.dp).clip(com.nuvio.tv.ui.theme.softShape(14.dp)).background(Mui.Card)
+                .border(2.dp, if (wrong) Mui.Live else Mui.accent, com.nuvio.tv.ui.theme.softShape(14.dp)).padding(horizontal = 18.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
             BasicTextField(

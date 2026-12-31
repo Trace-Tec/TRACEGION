@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.data.local.AmbientModeDataStore
 import com.nuvio.tv.domain.model.AmbientModeSettings
+import com.nuvio.tv.domain.model.AmbientPictures
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -25,12 +26,13 @@ private const val PRELOAD_DELAY_MS = 20_000L
 private const val REFRESH_INTERVAL_MS = 30L * 60_000L
 
 /** What the slides are made from: new slides are needed when it changes. */
-private data class AmbientSource(val catalogKeys: List<String>, val usePhotos: Boolean, val photoAlbumId: String?)
+private data class AmbientSource(val catalogKeys: List<String>, val pictures: AmbientPictures, val photoAlbumId: String?)
 
-private fun AmbientModeSettings.source() = AmbientSource(catalogKeys, usePhotos, photoAlbumId)
+private fun AmbientModeSettings.source() = AmbientSource(catalogKeys, pictures, photoAlbumId)
 
 @HiltViewModel
 class AmbientModeViewModel @Inject constructor(
+    @param:dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     dataStore: AmbientModeDataStore,
     private val loader: AmbientSlideLoader,
     private val photos: AmbientPhotos
@@ -64,7 +66,7 @@ class AmbientModeViewModel @Inject constructor(
         val source = settings.value.source()
         val stale = SystemClock.elapsedRealtime() - loadedAt > REFRESH_INTERVAL_MS
         // Photos are re-read every time: it is quick, and a USB drive may have come or gone.
-        if (source != loadedSource || source.usePhotos || stale || _slides.value.isEmpty()) {
+        if (source != loadedSource || source.pictures == AmbientPictures.PHOTOS || stale || _slides.value.isEmpty()) {
             refresh(source)
         } else {
             _slides.value = _slides.value.shuffled()
@@ -93,7 +95,8 @@ class AmbientModeViewModel @Inject constructor(
 
     /** Without any photos to show (none found, drive unplugged, permission taken away) the catalogs fill in. */
     private suspend fun load(source: AmbientSource): List<AmbientSlide> {
-        val photoSlides = if (source.usePhotos) photos.slides(source.photoAlbumId) else emptyList()
+        if (source.pictures == AmbientPictures.MONOLITHS) return MonolithScenes.slides(context)
+        val photoSlides = if (source.pictures == AmbientPictures.PHOTOS) photos.slides(source.photoAlbumId) else emptyList()
         return photoSlides.ifEmpty { loader.load(source.catalogKeys) }
     }
 }

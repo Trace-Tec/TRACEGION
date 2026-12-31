@@ -288,7 +288,7 @@ internal fun SubtitleDelayOverlay(
     Column(
         modifier = Modifier
             .fillMaxWidth(0.6f)
-            .skinPanel(RoundedCornerShape(26.dp), fill = Color(0xCC0F0F0F), border = null, kind = SkinPanelKind.OVER_VIDEO)
+            .skinPanel(com.nuvio.tv.ui.theme.softShape(26.dp), fill = Color(0xCC0F0F0F), border = null, kind = SkinPanelKind.OVER_VIDEO)
             .padding(horizontal = 26.dp, vertical = 20.dp)
     ) {
         Row(

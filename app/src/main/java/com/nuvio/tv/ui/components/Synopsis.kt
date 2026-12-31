@@ -139,7 +139,7 @@ fun SynopsisDescription(
                             } else {
                                 Color.Transparent
                             },
-                            shape = RoundedCornerShape(8.dp)
+                            shape = com.nuvio.tv.ui.theme.softShape(8.dp)
                         )
                         .then(
                             if (upFocusRequester != null || downFocusRequester != null) {

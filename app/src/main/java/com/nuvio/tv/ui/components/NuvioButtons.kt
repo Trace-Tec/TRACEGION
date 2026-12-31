@@ -160,7 +160,7 @@ fun NuvioButtonSurface(
         onClick = onClick,
         onLongClick = onLongClick,
         enabled = enabled,
-        modifier = modifier.knownToMenu()
+        modifier = modifier.knownToMenu().skinPlateOnFocus(skinControlShape())
             .onSizeChanged { width = with(density) { it.width.toDp() } }
             .then(if (enabled) Modifier.mobileTap(onClick = onClick, onLongPress = onLongClick) else Modifier)
             .semantics {
@@ -253,6 +253,7 @@ fun NuvioButtonLook(
                 scaleX = lift
                 scaleY = lift
             }
+            .skinPlate(focused, skinControlShape())
             .background(fill, skinControlShape())
             .then(if (text == null) Modifier else Modifier.padding(horizontal = height * SIDE_SHARE)),
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm, Alignment.CenterHorizontally),

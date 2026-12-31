@@ -187,7 +187,7 @@ private fun ModernTile(
 ) {
     var focused by remember { mutableStateOf(false) }
     val colors = NuvioTheme.colors
-    val shape = RoundedCornerShape(14.dp)
+    val shape = com.nuvio.tv.ui.theme.softShape(14.dp)
     Column(
         modifier
             .height(76.dp)

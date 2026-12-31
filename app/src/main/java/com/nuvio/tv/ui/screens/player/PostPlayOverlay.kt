@@ -389,7 +389,7 @@ private fun NextEpisodeThumbnail(
     Box(
         modifier = modifier
             .size(width = 112.dp, height = 64.dp)
-            .clip(RoundedCornerShape(9.dp)),
+            .clip(com.nuvio.tv.ui.theme.softShape(9.dp)),
     ) {
         AsyncImage(
             model = imageRequest,

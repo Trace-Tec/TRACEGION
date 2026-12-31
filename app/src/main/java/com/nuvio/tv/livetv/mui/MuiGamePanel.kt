@@ -64,13 +64,13 @@ internal fun BoxScope.MuiGamePanelCard(
     Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0.45f to Color.Transparent, 1f to Mui.Scrim)))
     Column(
         Modifier.align(Alignment.CenterEnd).padding(24.dp).width(470.dp).fillMaxHeight()
-            .skinPanel(RoundedCornerShape(20.dp), fill = Mui.Panel.copy(alpha = 0.94f), border = null, kind = SkinPanelKind.OVER_VIDEO)
+            .skinPanel(com.nuvio.tv.ui.theme.softShape(20.dp), fill = Mui.Panel.copy(alpha = 0.94f), border = null, kind = SkinPanelKind.OVER_VIDEO)
             .then(keys).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // The band: crests, LIVE · minute and the score, in the two teams' colours.
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Brush.horizontalGradient(listOf(deepen(c1), Mui.Card, deepen(c2))))
+            Modifier.fillMaxWidth().clip(com.nuvio.tv.ui.theme.softShape(14.dp)).background(Brush.horizontalGradient(listOf(deepen(c1), Mui.Card, deepen(c2))))
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -109,7 +109,7 @@ internal fun BoxScope.MuiGamePanelCard(
                 ) { MuiText(label, size = 14, strong = selected, color = muiButtonText(focused, selected)) }
             }
         }
-        val shape = RoundedCornerShape(12.dp)
+        val shape = com.nuvio.tv.ui.theme.softShape(12.dp)
         Box(
             Modifier.weight(1f).fillMaxWidth().clip(shape)
                 .border(if (zone == 1) androidx.compose.foundation.BorderStroke(2.dp, Mui.Ring) else androidx.compose.foundation.BorderStroke(1.dp, Color.Transparent), shape)
@@ -130,7 +130,7 @@ internal fun BoxScope.MuiGamePanelCard(
         MuiText(
             stringResource(R.string.mgl_video_keeps_playing, channelName), size = 14, color = Mui.Text.copy(alpha = 0.85f),
             modifier = Modifier.align(Alignment.BottomStart).padding(24.dp)
-                .skinPanel(RoundedCornerShape(14.dp), fill = Mui.Panel.copy(alpha = 0.88f), border = null, kind = SkinPanelKind.OVER_VIDEO).padding(horizontal = 16.dp, vertical = 10.dp),
+                .skinPanel(com.nuvio.tv.ui.theme.softShape(14.dp), fill = Mui.Panel.copy(alpha = 0.88f), border = null, kind = SkinPanelKind.OVER_VIDEO).padding(horizontal = 16.dp, vertical = 10.dp),
         )
     }
 }

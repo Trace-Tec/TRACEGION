@@ -70,7 +70,7 @@ internal fun MuiBackupFlyout(
                         .padding(end = 28.dp, bottom = 150.dp)
                         .width(380.dp)
                         .heightIn(max = maxHeight * 0.66f)
-                        .skinPanel(RoundedCornerShape(18.dp), fill = Mui.Panel.copy(alpha = 0.96f), border = null, kind = SkinPanelKind.OVER_VIDEO)
+                        .skinPanel(com.nuvio.tv.ui.theme.softShape(18.dp), fill = Mui.Panel.copy(alpha = 0.96f), border = null, kind = SkinPanelKind.OVER_VIDEO)
                         .then(keys).mobileTapWithin()
                         .padding(horizontal = 10.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -124,7 +124,7 @@ internal fun MuiBackupHeading(text: String, addon: Boolean, count: Int) {
             Spacer(Modifier.width(8.dp))
             MuiText(
                 stringResource(R.string.livetv_backups_addon_tag).uppercase(), size = 10, color = Mui.Dim, strong = true,
-                modifier = Modifier.border(1.dp, Mui.Line, RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
+                modifier = Modifier.border(1.dp, Mui.Line, com.nuvio.tv.ui.theme.softShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
             )
         }
         Spacer(Modifier.weight(1f))
@@ -151,7 +151,7 @@ internal fun MuiBackupRow(
     sameChannel: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = com.nuvio.tv.ui.theme.softShape(10.dp)
     val quality = backupQuality(ch.name)
     Column(
         modifier.fillMaxWidth().padding(vertical = 1.dp)
@@ -167,7 +167,7 @@ internal fun MuiBackupRow(
             if (quality != null) {
                 MuiText(
                     quality, size = 10, strong = true, color = if (playing) Mui.onAccent else Mui.Text,
-                    modifier = Modifier.clip(RoundedCornerShape(5.dp)).background(if (playing) Mui.accent else Mui.Raised).padding(horizontal = 5.dp, vertical = 1.dp),
+                    modifier = Modifier.clip(com.nuvio.tv.ui.theme.softShape(5.dp)).background(if (playing) Mui.accent else Mui.Raised).padding(horizontal = 5.dp, vertical = 1.dp),
                 )
             }
             if (playing) MuiText("▶", size = 12, color = Mui.accent)

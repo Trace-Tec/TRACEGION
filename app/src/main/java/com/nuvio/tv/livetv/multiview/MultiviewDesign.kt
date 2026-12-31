@@ -70,8 +70,8 @@ import com.nuvio.tv.ui.theme.NuvioTheme
  * (the theme's ring, a little larger) never looks like "has sound" (a tag) or "chosen" (accent edge).
  */
 
-private val PaneShape = RoundedCornerShape(12.dp)
-internal val MultiviewPanelShape = RoundedCornerShape(22.dp)
+private val PaneShape get() = com.nuvio.tv.ui.theme.softShape(12.dp)
+internal val MultiviewPanelShape get() = com.nuvio.tv.ui.theme.softShape(22.dp)
 private val LabelChip = com.nuvio.tv.ui.theme.NuvioPrimitives.neutral950.copy(alpha = 0.72f)
 internal val MultiviewNeutralTag = LiveLook.Tint.copy(alpha = 0.14f)
 
@@ -203,7 +203,7 @@ internal fun MultiviewPane(
             }
         }
         if (empty) {
-            LiveText(stringResource(R.string.iptv_multiview_pane_short, pane.id + 1), Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(5.dp))
+            LiveText(stringResource(R.string.iptv_multiview_pane_short, pane.id + 1), Modifier.align(Alignment.TopStart).padding(10.dp).clip(com.nuvio.tv.ui.theme.softShape(5.dp))
                 .background(LiveLook.Tint.copy(alpha = 0.08f)).padding(horizontal = 6.dp, vertical = 2.dp),
                 color = NuvioTheme.colors.TextSecondary, size = LiveType.Tiny, weight = FontWeight.ExtraBold)
         }
@@ -214,7 +214,7 @@ internal fun MultiviewPane(
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 if (empty) {
-                    Box(Modifier.size(38.dp).clip(RoundedCornerShape(19.dp)).background(LiveLook.Tint.copy(alpha = 0.06f)),
+                    Box(Modifier.size(38.dp).clip(com.nuvio.tv.ui.theme.softShape(19.dp)).background(LiveLook.Tint.copy(alpha = 0.06f)),
                         contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.Add, contentDescription = null, tint = NuvioTheme.colors.TextPrimary, modifier = Modifier.size(20.dp))
                     }
@@ -244,7 +244,7 @@ internal fun MultiviewPane(
         if (showReconnecting && pane.isReconnecting) {
             LiveText(
                 stringResource(R.string.iptv_multiview_reconnecting),
-                Modifier.align(Alignment.BottomEnd).padding(9.dp).clip(RoundedCornerShape(6.dp))
+                Modifier.align(Alignment.BottomEnd).padding(9.dp).clip(com.nuvio.tv.ui.theme.softShape(6.dp))
                     .background(LabelChip).padding(horizontal = 7.dp, vertical = 2.dp),
                 color = NuvioTheme.colors.TextSecondary, size = LiveType.Tiny, weight = FontWeight.SemiBold
             )
@@ -253,7 +253,7 @@ internal fun MultiviewPane(
             // What is left when everything else has faded: which pane the sound is coming from.
             Box(
                 Modifier.align(Alignment.TopEnd).padding(9.dp).graphicsLayer { alpha = 1f - overlay.value }
-                    .size(18.dp).clip(RoundedCornerShape(9.dp)).background(LiveLook.Shade.copy(alpha = 0.30f)),
+                    .size(18.dp).clip(com.nuvio.tv.ui.theme.softShape(9.dp)).background(LiveLook.Shade.copy(alpha = 0.30f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Default.VolumeUp, contentDescription = null, tint = LiveLook.Tint.copy(alpha = 0.55f), modifier = Modifier.size(11.dp))
@@ -261,7 +261,7 @@ internal fun MultiviewPane(
         }
         if (audible && pane.channelKey != null && overlayVisible) {
             Row(
-                Modifier.align(Alignment.TopEnd).padding(9.dp).graphicsLayer { alpha = overlay.value }.clip(RoundedCornerShape(6.dp))
+                Modifier.align(Alignment.TopEnd).padding(9.dp).graphicsLayer { alpha = overlay.value }.clip(com.nuvio.tv.ui.theme.softShape(6.dp))
                     .background(NuvioTheme.colors.Secondary).padding(horizontal = 7.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -272,7 +272,7 @@ internal fun MultiviewPane(
         }
         if (overlayVisible && pane.channelKey != null) {
             Row(
-                Modifier.align(Alignment.BottomStart).padding(8.dp).graphicsLayer { alpha = overlay.value }.clip(RoundedCornerShape(10.dp))
+                Modifier.align(Alignment.BottomStart).padding(8.dp).graphicsLayer { alpha = overlay.value }.clip(com.nuvio.tv.ui.theme.softShape(10.dp))
                     .background(LabelChip).padding(start = 5.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
                 verticalAlignment = Alignment.CenterVertically,

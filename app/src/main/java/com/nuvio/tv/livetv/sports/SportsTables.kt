@@ -471,7 +471,7 @@ internal fun StandingsLine(
     height: androidx.compose.ui.unit.Dp = 32.dp
 ) {
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(8.dp)
+    val shape = com.nuvio.tv.ui.theme.softShape(8.dp)
     val ink = NuvioColors.TextPrimary
     val sub = SportsLook.Soft
     val team = TeamInfo(table.leagueId, row.id, row.shortName, row.name, row.abbr, null, row.color, row.altColor, row.logo)
@@ -548,7 +548,7 @@ internal fun StandingsLine(
 @Composable
 private fun FormDot(ch: Char) {
     Box(
-        Modifier.size(11.dp).clip(RoundedCornerShape(3.dp)).background(
+        Modifier.size(11.dp).clip(com.nuvio.tv.ui.theme.softShape(3.dp)).background(
             when (ch) { 'W' -> SportsLook.Win; 'L' -> SportsLook.Loss; else -> SportsLook.Draw }
         )
     )
@@ -641,7 +641,7 @@ private fun TableKey(table: Standings, view: StandingsView) {
     Column(Modifier.fillMaxWidth().sportsFrame(false, accent = NuvioTheme.colors.Secondary).padding(horizontal = 14.dp, vertical = 10.dp)) {
         zones.forEach { z ->
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
-                Box(Modifier.size(width = 4.dp, height = 12.dp).clip(RoundedCornerShape(2.dp)).background(Color(z.color)))
+                Box(Modifier.size(width = 4.dp, height = 12.dp).clip(com.nuvio.tv.ui.theme.softShape(2.dp)).background(Color(z.color)))
                 Spacer(Modifier.width(8.dp))
                 LiveText(z.label, color = SportsLook.Soft, size = SportsType.Small)
             }
@@ -847,8 +847,8 @@ private fun cardStats(t: Standings, r: StandingsRow, ordinalFormat: android.icu.
 @Composable
 private fun StatBox(@StringRes label: Int, value: String, modifier: Modifier) {
     Column(
-        modifier.clip(RoundedCornerShape(9.dp)).background(SportsLook.Card)
-            .border(1.dp, SportsLook.Border, RoundedCornerShape(9.dp))
+        modifier.clip(com.nuvio.tv.ui.theme.softShape(9.dp)).background(SportsLook.Card)
+            .border(1.dp, SportsLook.Border, com.nuvio.tv.ui.theme.softShape(9.dp))
             .padding(horizontal = 9.dp, vertical = 6.dp)
     ) {
         LiveText(stringResource(label), color = SportsLook.Dim, size = SportsType.Tiny)
@@ -878,7 +878,7 @@ private fun CardGame(ev: SportsEvent, team: TeamInfo, hide: Boolean, now: Long, 
         when {
             live -> SportsBadge(sportsText(R.string.sportsui_live), SportsLook.Live, NuvioColors.TextPrimary)
             result != null && !hide -> Box(
-                Modifier.size(18.dp).clip(RoundedCornerShape(4.dp)).background(
+                Modifier.size(18.dp).clip(com.nuvio.tv.ui.theme.softShape(4.dp)).background(
                     when (result) { 'W' -> SportsLook.Win; 'L' -> SportsLook.Loss; else -> SportsLook.Draw }
                 ),
                 contentAlignment = Alignment.Center
@@ -922,7 +922,7 @@ private fun PlayerList(roster: Roster, first: FocusRequester, onPick: (Player) -
                 Row(
                     (if (p.id + p.name == firstId) Modifier.focusRequester(first) else Modifier)
                         .fillMaxWidth()
-                        .nuvioRowLook(focused, RoundedCornerShape(8.dp))
+                        .nuvioRowLook(focused, com.nuvio.tv.ui.theme.softShape(8.dp))
                         .onFocusChanged { focused = it.isFocused }
                         .clickable(role = Role.Button, interactionSource = remember { MutableInteractionSource() }, indication = null) { onPick(p) }
                         .padding(horizontal = 8.dp, vertical = 5.dp),
@@ -971,9 +971,9 @@ private fun AllGames(team: TeamInfo, games: List<SportsEvent>, hide: Boolean, no
             Box(
                 (if (i == firstAhead) Modifier.focusRequester(first) else Modifier)
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(com.nuvio.tv.ui.theme.softShape(8.dp))
                     .background(if (focused) NuvioTheme.colors.FocusBackground.copy(alpha = 0.25f) else Color.Transparent)
-                    .border(if (focused) skinControlRing(2.dp) else androidx.compose.foundation.BorderStroke(0.dp, Color.Transparent), RoundedCornerShape(8.dp))
+                    .border(if (focused) skinControlRing(2.dp) else androidx.compose.foundation.BorderStroke(0.dp, Color.Transparent), com.nuvio.tv.ui.theme.softShape(8.dp))
                     .onFocusChanged { focused = it.isFocused }
                     .clickable(role = Role.Button, interactionSource = remember { MutableInteractionSource() }, indication = null) { onOpen(ev) }
                     .padding(horizontal = 8.dp)

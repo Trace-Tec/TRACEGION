@@ -179,7 +179,7 @@ private fun GroupButton(group: ChannelGroup, on: Boolean, onClick: () -> Unit, o
 @Composable
 private fun AllGroups(groups: List<ChannelGroup>, selectedId: String?, onPick: (ChannelGroup) -> Unit, onHold: (ChannelGroup) -> Unit, onDismiss: () -> Unit) {
     MobileTouchDialog(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().skinPanel(RoundedCornerShape(20.dp)).padding(vertical = 12.dp)) {
+        Column(Modifier.fillMaxWidth().skinPanel(com.nuvio.tv.ui.theme.softShape(20.dp)).padding(vertical = 12.dp)) {
             LiveText(stringResource(R.string.mobile_live_all_groups), size = LiveType.Large, weight = FontWeight.Bold, modifier = Modifier.spokenHeading().padding(horizontal = 20.dp, vertical = 8.dp))
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp)) {
                 items(groups, key = { it.id }) { g ->
@@ -214,7 +214,7 @@ internal fun GuidePhoneRow(
     val next = remember(programs, now) { programs.filter { it.startMs > now }.minByOrNull { it.startMs } }
     Row(
         Modifier.fillMaxWidth().height(GUIDE_PHONE_ROW).padding(vertical = 3.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(com.nuvio.tv.ui.theme.softShape(14.dp))
             .background(if (playing) NuvioTheme.colors.FocusBackground else guideSurface())
             .semantics(mergeDescendants = true) { role = Role.Button } // The list takes the finger's tap, and TalkBack's
             .spokenPlaying(playing),

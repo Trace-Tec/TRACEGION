@@ -367,7 +367,7 @@ fun PartyStatusPill(
     ) {
         Row(
             modifier = Modifier
-                .skinPanel(RoundedCornerShape(NuvioTheme.radii.full), fill = Color.Black.copy(alpha = 0.6f), border = null, kind = SkinPanelKind.OVER_VIDEO)
+                .skinPanel(NuvioTheme.shapes.chip, fill = Color.Black.copy(alpha = 0.6f), border = null, kind = SkinPanelKind.OVER_VIDEO)
                 .animateContentSize()
                 .padding(start = 6.dp, top = 6.dp, bottom = 6.dp, end = if (message != null) 16.dp else 6.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),

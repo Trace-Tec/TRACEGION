@@ -65,7 +65,7 @@ import java.util.Locale
 /** The top of My Sports (the highlighted game, or the video window while one plays): short enough for two rows of games under it. */
 internal val SPOTLIGHT_H: Dp = 160.dp
 /** The corners of the cards up there. */
-private val TopCard = RoundedCornerShape(20.dp)
+private val TopCard get() = com.nuvio.tv.ui.theme.softShape(20.dp)
 
 @Composable
 internal fun MuiMySpotlight(
@@ -242,7 +242,7 @@ internal fun SpotlightTable(ev: SportsEvent, st: Standings, follows: SportsFollo
         rows.forEach { r ->
             val shade = isGame(r) || isMine(r)
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(if (shade) Mui.accent.copy(alpha = 0.16f) else Color.Transparent).padding(horizontal = 8.dp, vertical = 2.dp),
+                Modifier.fillMaxWidth().clip(com.nuvio.tv.ui.theme.softShape(8.dp)).background(if (shade) Mui.accent.copy(alpha = 0.16f) else Color.Transparent).padding(horizontal = 8.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 MuiText("${r.pos}", size = 14, color = if (shade) Mui.Text else Mui.Dim, modifier = Modifier.width(26.dp))

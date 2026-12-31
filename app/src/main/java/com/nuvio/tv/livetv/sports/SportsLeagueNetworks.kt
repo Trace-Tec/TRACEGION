@@ -380,7 +380,7 @@ private fun NetworkCard(
             if (found) {
                 ChannelLogo(logo, 40.dp)
             } else {
-                Box(Modifier.size(40.dp).clip(RoundedCornerShape(9.dp)).background(Color(color)), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(40.dp).clip(com.nuvio.tv.ui.theme.softShape(9.dp)).background(Color(color)), contentAlignment = Alignment.Center) {
                     LiveText(mark, color = NuvioColors.TextPrimary, size = SportsType.Small, weight = FontWeight.ExtraBold)
                 }
             }

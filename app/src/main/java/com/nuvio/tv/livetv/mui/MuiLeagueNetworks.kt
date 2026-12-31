@@ -191,7 +191,7 @@ internal fun MuiNetworkPicker(net: LeagueNetwork, vm: SportsViewModel, onClose: 
 }
 
 /** The corners of a network and of the card about it. */
-private val NetworkCard = RoundedCornerShape(16.dp)
+private val NetworkCard get() = com.nuvio.tv.ui.theme.softShape(16.dp)
 
 @Composable
 private fun Hint(text: String) {
@@ -236,7 +236,7 @@ private fun NetworkRow(
             if (playing) {
                 Spacer(Modifier.width(10.dp))
                 MuiText(stringResource(R.string.iptv_search_tag_playing), size = 12, strong = true, color = Mui.onAccent,
-                    modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Mui.accent).padding(horizontal = 8.dp, vertical = 3.dp))
+                    modifier = Modifier.clip(com.nuvio.tv.ui.theme.softShape(6.dp)).background(Mui.accent).padding(horizontal = 8.dp, vertical = 3.dp))
             }
         }
     }
@@ -311,7 +311,7 @@ internal fun MuiSportsVideo(vm: SportsViewModel, modifier: Modifier) {
     val subtitleAppearance by remember(vm) { vm.liveSettings.map { it.subtitleAppearance }.distinctUntilChanged() }
         .collectAsStateWithLifecycle(initialValue = LiveSubtitleAppearance())
     val radius = with(androidx.compose.ui.platform.LocalDensity.current) { 18.dp.toPx() }
-    Box(modifier.clip(RoundedCornerShape(18.dp)).background(Color.Black)) {
+    Box(modifier.clip(com.nuvio.tv.ui.theme.softShape(18.dp)).background(Color.Black)) {
         LivePlayerSurface(player = playerRef, subtitleAppearance = subtitleAppearance, useSurfaceView = true, modifier = Modifier.fillMaxSize(),
             onAttached = { vm.onSurfaceAttached() }, cornerRadiusPx = radius)
     }

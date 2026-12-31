@@ -155,10 +155,12 @@ fun Modifier.skinPanelAround(shape: Shape, out: PaddingValues): Modifier {
  * bigger. [breath], 0 to 1, is how far the glow has breathed in: fainter and closer at 0.
  */
 fun DrawScope.drawFocusGlow(color: Color, breath: Float = 1f, outline: (by: Float) -> Outline) {
-    val step = GLOW_STEP.toPx() * (0.6f + 0.4f * breath)
+    // A slow box draws three wide rings in place of nine fine ones.
+    val rings = if (PerformanceMode.active.value) 3 else GLOW_RINGS
+    val step = GLOW_STEP.toPx() * (0.6f + 0.4f * breath) * GLOW_RINGS / rings
     val strength = GLOW_ALPHA * (0.18f + 0.82f * breath)
-    for (i in 1..GLOW_RINGS) {
-        val fade = 1f - i / (GLOW_RINGS + 1f)
+    for (i in 1..rings) {
+        val fade = 1f - i / (rings + 1f)
         drawOutline(outline(step * i), color, alpha = strength * fade * fade, style = Stroke(step * 1.2f))
     }
 }
@@ -171,12 +173,13 @@ private const val GLOW_ALPHA = 0.62f
 internal const val BREATH_MS = 1_300
 
 /**
- * How far the highlight has breathed in, 0 to 1. Stands still at 1 while it is not [on], in Performance Mode, and where
- * Android's animations are off. Read it only while drawing: nothing is composed again as it moves.
+ * How far the highlight has breathed in, 0 to 1. Stands still at 1 while it is not [on], and where Android's animations
+ * are off. In Performance Mode only Monolith pulses, a few times a second and once the highlight has come to rest. Read it only while drawing: nothing is composed again as it moves.
  */
 @Composable
 fun rememberBreath(on: Boolean): State<Float> {
-    if (!on || PerformanceMode.active.value) return remember { mutableFloatStateOf(1f) }
+    if (!on) return remember { mutableFloatStateOf(1f) }
+    if (PerformanceMode.active.value) return rememberSlowBreath(NuvioTheme.skin.monolith)
     return rememberInfiniteTransition(label = "breath").animateFloat( // theme-check: ok: an animation name, not shown
         initialValue = 1f,
         targetValue = 0f,
@@ -185,10 +188,30 @@ fun rememberBreath(on: Boolean): State<Float> {
     )
 }
 
+/** The pulse of a slow box: it waits until the highlight rests, then takes a small step [SLOW_BREATH_STEP_MS] apart. */
+@Composable
+private fun rememberSlowBreath(on: Boolean): State<Float> {
+    val breath = remember { mutableFloatStateOf(1f) }
+    LaunchedEffect(on) {
+        if (!on || coroutineContext[androidx.compose.ui.MotionDurationScale]?.scaleFactor == 0f) return@LaunchedEffect
+        kotlinx.coroutines.delay(SLOW_BREATH_REST_MS)
+        var at = 0L
+        while (true) {
+            at += SLOW_BREATH_STEP_MS
+            breath.floatValue = 0.5f + 0.5f * kotlin.math.cos(at / BREATH_MS.toFloat() * Math.PI.toFloat())
+            kotlinx.coroutines.delay(SLOW_BREATH_STEP_MS)
+        }
+    }
+    return breath
+}
+
+private const val SLOW_BREATH_REST_MS = 500L
+private const val SLOW_BREATH_STEP_MS = 80L
+
 /** The theme's breathing glow behind a highlighted control that grows by [lift] itself; nothing in a theme without a glow. */
 @Composable
 fun Modifier.skinBreathe(lit: Boolean, shape: Shape, lift: Float = 1f): Modifier {
-    if (!lit || !NuvioTheme.skin.glow || PerformanceMode.active.value || rememberIsPhoneDevice()) return this
+    if (!lit || !NuvioTheme.skin.glow || rememberIsPhoneDevice()) return this
     val color = NuvioTheme.colors.FocusRing
     val breath = rememberBreath(true)
     return drawBehind {
@@ -271,12 +294,13 @@ fun Modifier.underSideMenu(): Modifier {
 @Composable
 fun Modifier.pageBackground(brush: Brush = NuvioTheme.colors.Page): Modifier {
     val under = LocalPageUnderMenu.current
-    if (under == 0.dp) return pageBackground(Modifier.background(brush))
+    if (under == 0.dp && brush !== com.nuvio.tv.ui.theme.SpaceBrush) return pageBackground(Modifier.background(brush))
     return pageBackground(
         Modifier.drawBehind {
             val extra = under.toPx()
             translate(left = if (layoutDirection == LayoutDirection.Ltr) -extra else 0f) {
-                drawRect(brush, size = Size(size.width + extra, size.height))
+                val area = Size(size.width + extra, size.height)
+                if (brush !== com.nuvio.tv.ui.theme.SpaceBrush || !drawSpace(area)) drawRect(brush, size = area)
             }
         }
     )

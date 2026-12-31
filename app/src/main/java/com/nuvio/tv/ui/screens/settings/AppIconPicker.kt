@@ -209,7 +209,7 @@ private fun AppIconOptionCard(
                     contentDescription = null,
                     modifier = Modifier
                         .size(34.dp)
-                        .clip(RoundedCornerShape(7.dp)), // theme-check: ok: the app icon's own corner
+                        .clip(com.nuvio.tv.ui.theme.softShape(7.dp)), // theme-check: ok: the app icon's own corner
                     contentScale = ContentScale.Fit
                 )
                 Spacer(modifier = Modifier.width(8.dp))

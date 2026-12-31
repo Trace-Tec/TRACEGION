@@ -411,7 +411,7 @@ internal fun MyTeamsRows(
 private fun RowHeader(row: SportsRow, follows: SportsFollows, place: String? = null) {
     Row(Modifier.fillMaxWidth().height(30.dp).padding(top = 6.dp, bottom = 2.dp, start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         when (row.kind) {
-            SportsRow.Kind.UPCOMING -> Box(Modifier.size(10.dp).clip(RoundedCornerShape(5.dp)).background(SportsLook.Live))
+            SportsRow.Kind.UPCOMING -> Box(Modifier.size(10.dp).clip(com.nuvio.tv.ui.theme.softShape(5.dp)).background(SportsLook.Live))
             SportsRow.Kind.TEAM -> row.team?.let { t ->
                 TeamLogo(TeamInfo(t.leagueId, t.teamId, t.name, t.name, t.abbr, null, t.color, null, t.logo), 22.dp)
             }
@@ -557,7 +557,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.RowCardBody(
         channel?.let {
             LiveText(
                 it,
-                modifier = Modifier.widthIn(max = 72.dp).clip(RoundedCornerShape(5.dp)).background(NuvioColors.TextPrimary.copy(alpha = 0.1f)).padding(horizontal = 5.dp, vertical = 1.dp),
+                modifier = Modifier.widthIn(max = 72.dp).clip(com.nuvio.tv.ui.theme.softShape(5.dp)).background(NuvioColors.TextPrimary.copy(alpha = 0.1f)).padding(horizontal = 5.dp, vertical = 1.dp),
                 color = NuvioColors.TextPrimary, size = SportsType.Tiny, weight = FontWeight.Black, maxLines = 1
             )
         }
@@ -584,7 +584,7 @@ private fun CornerBadge(ev: SportsEvent, now: Long, playing: Boolean) {
 
 @Composable
 private fun OutlineBadge(text: String, color: Color) {
-    val shape = RoundedCornerShape(5.dp)
+    val shape = com.nuvio.tv.ui.theme.softShape(5.dp)
     LiveText(
         text,
         modifier = Modifier.clip(shape).background(color.copy(alpha = 0.16f)).border(1.dp, color.copy(alpha = 0.6f), shape).padding(horizontal = 5.dp, vertical = 1.dp),
@@ -677,12 +677,12 @@ private fun HeroCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 LiveText(
                     label,
-                    modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(if (ev.state == GameState.LIVE) SportsLook.Live else NuvioPrimitives.black.copy(alpha = 0.4f)).padding(horizontal = 8.dp, vertical = 2.dp),
+                    modifier = Modifier.clip(com.nuvio.tv.ui.theme.softShape(6.dp)).background(if (ev.state == GameState.LIVE) SportsLook.Live else NuvioPrimitives.black.copy(alpha = 0.4f)).padding(horizontal = 8.dp, vertical = 2.dp),
                     color = NuvioColors.TextPrimary, size = SportsType.Tiny, weight = FontWeight.Black
                 )
                 if (reminded) LiveText("  🔔", size = SportsType.Small)
                 Spacer(Modifier.weight(1f))
-                Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(NuvioPrimitives.black.copy(alpha = 0.3f)), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(30.dp).clip(com.nuvio.tv.ui.theme.softShape(8.dp)).background(NuvioPrimitives.black.copy(alpha = 0.3f)), contentAlignment = Alignment.Center) {
                     EventMark(ev, league, 22.dp)
                 }
             }
@@ -698,7 +698,7 @@ private fun HeroCard(
                         HeroTeamName(sides[0], sport, ev.state == GameState.LIVE, hideScores, Alignment.Start, Modifier.weight(1f, fill = false))
                     }
                     Box(
-                        Modifier.clip(RoundedCornerShape(10.dp)).background(NuvioPrimitives.black.copy(alpha = 0.45f)).padding(horizontal = 12.dp, vertical = 4.dp),
+                        Modifier.clip(com.nuvio.tv.ui.theme.softShape(10.dp)).background(NuvioPrimitives.black.copy(alpha = 0.45f)).padding(horizontal = 12.dp, vertical = 4.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         if (showScore) ScoreLabel(ev.id, "${sides[0].score} – ${sides[1].score}", dim = false, size = SportsType.Headline)
@@ -726,7 +726,7 @@ private fun HeroCard(
                     if (focused) LiveText("◀ ▶  ", color = NuvioColors.TextPrimary.copy(alpha = 0.7f), size = SportsType.Tiny, weight = FontWeight.Bold)
                     repeat(count) { i ->
                         Box(
-                            Modifier.padding(horizontal = 2.dp).size(if (i == index) 8.dp else 6.dp).clip(RoundedCornerShape(4.dp))
+                            Modifier.padding(horizontal = 2.dp).size(if (i == index) 8.dp else 6.dp).clip(com.nuvio.tv.ui.theme.softShape(4.dp))
                                 .background(if (i == index) NuvioColors.TextPrimary else NuvioColors.TextPrimary.copy(alpha = 0.35f))
                         )
                     }

@@ -8,6 +8,8 @@ interface ThemeChoice {
 
 /** A theme: how menus, buttons and panels are drawn. The colour theme ([AppTheme]) is picked separately. */
 enum class AppSkin : ThemeChoice {
+    /** Steel and space, square cut. */
+    MONOLITH,
     CLASSIC,
     GLASS,
     MATERIAL;
@@ -16,7 +18,7 @@ enum class AppSkin : ThemeChoice {
 
     companion object {
         /** The theme until another is picked. */
-        val DEFAULT = GLASS
+        val DEFAULT = MONOLITH
 
         /** The theme saved as [name]; [DEFAULT] for none, or one this version doesn't have. */
         fun of(name: String?): AppSkin = entries.firstOrNull { it.name == name } ?: DEFAULT

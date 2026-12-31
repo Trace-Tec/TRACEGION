@@ -70,17 +70,17 @@ internal fun HighlightsRow(
                                 val req = androidx.compose.runtime.remember(t) { coil3.request.ImageRequest.Builder(ctx).data(SportsImages.secure(t)).size(440, 248).build() }
                                 AsyncImage(model = req, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                             }
-                            Box(Modifier.align(Alignment.TopStart).padding(8.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xB3000000)).padding(horizontal = 8.dp, vertical = 2.dp)) {
+                            Box(Modifier.align(Alignment.TopStart).padding(8.dp).clip(com.nuvio.tv.ui.theme.softShape(6.dp)).background(Color(0xB3000000)).padding(horizontal = 8.dp, vertical = 2.dp)) {
                                 MuiText(c.kind.label, size = 11, weight = androidx.compose.ui.text.font.FontWeight.Black)
                             }
                             // A YouTube Short: a small vertical-video mark in the free top corner (an icon, no words over the picture).
                             if (c.short) {
-                                Box(Modifier.align(Alignment.TopEnd).padding(8.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xB3000000)).padding(horizontal = 5.dp, vertical = 3.dp)) {
+                                Box(Modifier.align(Alignment.TopEnd).padding(8.dp).clip(com.nuvio.tv.ui.theme.softShape(6.dp)).background(Color(0xB3000000)).padding(horizontal = 5.dp, vertical = 3.dp)) {
                                     Icon(ShortsGlyph, contentDescription = stringResource(R.string.live_youtube_short), tint = Color.White, modifier = Modifier.size(14.dp))
                                 }
                             }
                             c.seconds?.let { s ->
-                                Box(Modifier.align(Alignment.BottomEnd).padding(8.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xB3000000)).padding(horizontal = 6.dp, vertical = 2.dp)) {
+                                Box(Modifier.align(Alignment.BottomEnd).padding(8.dp).clip(com.nuvio.tv.ui.theme.softShape(6.dp)).background(Color(0xB3000000)).padding(horizontal = 6.dp, vertical = 2.dp)) {
                                     MuiText("%d:%02d".format(s / 60, s % 60), size = 12)
                                 }
                             }

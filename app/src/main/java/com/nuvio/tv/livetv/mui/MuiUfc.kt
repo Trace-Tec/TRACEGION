@@ -166,9 +166,9 @@ internal fun MuiUfcPage(
             // The hero at the top of the page: the event's wide picture behind, its poster, name, date and Watch.
             // The focus box wraps the clipped box (not the other way round): the ring is drawn outside the hero, and
             // a clip on the outside would cut it off, so a focused hero showed no ring at all.
-            MuiFocusBox(Modifier.fillMaxWidth().padding(end = if (rememberIsMobileView()) UPRIGHT_EDGE else 48.dp).height(236.dp), shape = RoundedCornerShape(24.dp), scale = 1f, card = true, onClick = { onOpen(next) }) { _ -> // theme-check: ok: the page's full-width picture
+            MuiFocusBox(Modifier.fillMaxWidth().padding(end = if (rememberIsMobileView()) UPRIGHT_EDGE else 48.dp).height(236.dp), shape = com.nuvio.tv.ui.theme.softShape(24.dp), scale = 1f, card = true, onClick = { onOpen(next) }) { _ -> // theme-check: ok: the page's full-width picture
                 Box(
-                    Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp)).background(Brush.horizontalGradient(listOf(deepen(base), Mui.Card))),
+                    Modifier.fillMaxSize().clip(com.nuvio.tv.ui.theme.softShape(24.dp)).background(Brush.horizontalGradient(listOf(deepen(base), Mui.Card))),
                 ) {
                     if (backdrop != null && backOk) {
                         AsyncImage(model = artRequest(backdrop, 1280, 480), contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter,
@@ -219,7 +219,7 @@ internal fun MuiUfcPage(
                                         MuiText(shortName(ev.title), size = 20, weight = FontWeight.Black, maxLines = 2, align = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(horizontal = 40.dp))
                                     }
                                     Box(
-                                        Modifier.align(Alignment.TopStart).padding(8.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xB3000000)).padding(horizontal = 8.dp, vertical = 2.dp),
+                                        Modifier.align(Alignment.TopStart).padding(8.dp).clip(com.nuvio.tv.ui.theme.softShape(6.dp)).background(Color(0xB3000000)).padding(horizontal = 8.dp, vertical = 2.dp),
                                     ) { MuiText("UFC", size = 12, weight = FontWeight.Black) }  // theme-check: ok: a brand
                                     Box(Modifier.align(Alignment.Center).size(42.dp).clip(CircleShape).background(Color(0x990D0D0D)), contentAlignment = Alignment.Center) {
                                         Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(24.dp))
@@ -249,7 +249,7 @@ internal fun MuiUfcPage(
                                 UfcPoster(arts[ev.id], ev, Modifier.fillMaxSize().alpha(if (over) 0.78f else 1f))
                                 if (featured) Box(Modifier.fillMaxSize().border(3.dp, Mui.accent, com.nuvio.tv.ui.components.pageCardShape(14.dp)))
                                 val tag = when { featured && sameDay(ev.startMs, now) -> "TODAY"; featured -> "NEXT"; over -> "REPLAY"; else -> null }
-                                if (tag != null) Box(Modifier.align(Alignment.BottomStart).padding(6.dp).clip(RoundedCornerShape(6.dp)).background(if (featured) Mui.accent else Color(0xB3000000)).padding(horizontal = 7.dp, vertical = 2.dp)) {
+                                if (tag != null) Box(Modifier.align(Alignment.BottomStart).padding(6.dp).clip(com.nuvio.tv.ui.theme.softShape(6.dp)).background(if (featured) Mui.accent else Color(0xB3000000)).padding(horizontal = 7.dp, vertical = 2.dp)) {
                                     MuiText(tag, size = 11, weight = FontWeight.Black)
                                 }
                             }
@@ -337,7 +337,7 @@ internal fun MuiUfcEventPage(
 
     val upright = rememberIsMobileView()
     Row(Modifier.fillMaxSize().padding(end = if (upright) UPRIGHT_EDGE else 48.dp), horizontalArrangement = Arrangement.spacedBy(if (upright) 14.dp else 28.dp)) {
-        Box(Modifier.width(if (upright) 110.dp else 210.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(18.dp))) {
+        Box(Modifier.width(if (upright) 110.dp else 210.dp).aspectRatio(2f / 3f).clip(com.nuvio.tv.ui.theme.softShape(18.dp))) {
             UfcPoster(art, ev, Modifier.fillMaxSize())
         }
         LazyColumn(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 60.dp)) {

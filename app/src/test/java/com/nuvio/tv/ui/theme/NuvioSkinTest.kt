@@ -108,13 +108,21 @@ class NuvioSkinTest {
 
     @Test
     fun `the built-in themes need nothing put right`() {
-        for (id in listOf(AppSkin.GLASS, AppSkin.MATERIAL)) {
+        for (id in listOf(AppSkin.MONOLITH, AppSkin.GLASS, AppSkin.MATERIAL)) {
             val picked = NuvioSkins.of(id, ThemeColors.Ocean).palette
             val checked = NuvioSkins.resolve(id, NuvioSkins.spec(id), ThemeColors.Ocean, checked = true).palette
             assertEquals("$id card", picked.backgroundCard, checked.backgroundCard)
             assertEquals("$id page", picked.background, checked.background)
             assertEquals("$id accent", picked.secondary, checked.secondary)
         }
+    }
+
+    @Test
+    fun `Monolith keeps its steel, its space and its pulse in performance mode`() {
+        val light = NuvioSkins.of(AppSkin.MONOLITH, ThemeColors.Ocean, light = true)
+        assertTrue(light.monolith && light.glow)
+        assertFalse(light.panel!!.frost || light.litPages)
+        assertEquals("a plate fits its button only while the button keeps its size", 1f, light.parts.buttonLift)
     }
 
     @Test

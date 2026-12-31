@@ -161,7 +161,7 @@ internal fun DebugStatsPanel(stats: List<DebugStat>, modifier: Modifier = Modifi
     val labelStyle = LocalTextStyle.current.merge(LabelStyle)
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(com.nuvio.tv.ui.theme.softShape(8.dp))
             .background(Color(0x99000000))
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)

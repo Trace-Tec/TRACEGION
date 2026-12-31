@@ -53,7 +53,7 @@ internal fun preGameTeams(ev: SportsEvent, sides: List<Side>, table: Standings?,
 @Composable
 private fun FormSquare(r: Char, size: androidx.compose.ui.unit.Dp) {
     Box(
-        Modifier.padding(end = 3.dp).size(size).clip(RoundedCornerShape(3.dp)).background(
+        Modifier.padding(end = 3.dp).size(size).clip(com.nuvio.tv.ui.theme.softShape(3.dp)).background(
             when (r) { 'W' -> SportsLook.Win; 'L' -> SportsLook.Loss; else -> SportsLook.Draw }
         )
     )

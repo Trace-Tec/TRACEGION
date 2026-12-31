@@ -77,7 +77,7 @@ internal fun StreamBestPickCard(
     Card(
         onClick = { onPlay(stream) },
         modifier = modifier.fillMaxWidth().padding(bottom = 8.dp),
-        shape = CardDefaults.shape(RoundedCornerShape(14.dp)),
+        shape = CardDefaults.shape(com.nuvio.tv.ui.theme.softShape(14.dp)),
         // Like the source cards below: the theme's focus ring, not a white fill.
         colors = CardDefaults.colors(
             containerColor = NuvioTheme.colors.BackgroundElevated,
@@ -86,7 +86,7 @@ internal fun StreamBestPickCard(
             focusedContentColor = NuvioTheme.colors.TextPrimary
         ),
         border = CardDefaults.border(
-            focusedBorder = Border(border = skinControlRing(NuvioTheme.spacing.xxs), shape = RoundedCornerShape(14.dp))
+            focusedBorder = Border(border = skinControlRing(NuvioTheme.spacing.xxs), shape = com.nuvio.tv.ui.theme.softShape(14.dp))
         ),
         scale = CardDefaults.scale(focusedScale = 1.02f)
     ) {

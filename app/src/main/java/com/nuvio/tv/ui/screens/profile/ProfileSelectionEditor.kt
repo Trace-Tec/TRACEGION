@@ -146,7 +146,7 @@ internal fun CreateProfileOverlay(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
                 .widthIn(max = ProfileSelectionSpacing.EditorPanelMaxWidth)
-                .skinPanel(RoundedCornerShape(20.dp))
+                .skinPanel(com.nuvio.tv.ui.theme.softShape(20.dp))
                 .tapBehind()
                 .padding(NuvioTheme.spacing.xxl),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -326,8 +326,8 @@ internal fun CreateProfileOverlay(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(160.dp)
-                                .skinCard(RoundedCornerShape(18.dp), NuvioTheme.colors.BackgroundCard)
-                                .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, RoundedCornerShape(18.dp)),
+                                .skinCard(com.nuvio.tv.ui.theme.softShape(18.dp), NuvioTheme.colors.BackgroundCard)
+                                .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, com.nuvio.tv.ui.theme.softShape(18.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
@@ -472,7 +472,7 @@ internal fun EditProfileOverlay(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
                 .widthIn(max = ProfileSelectionSpacing.EditorPanelMaxWidth)
-                .skinPanel(RoundedCornerShape(20.dp))
+                .skinPanel(com.nuvio.tv.ui.theme.softShape(20.dp))
                 .tapBehind()
                 .then(if (com.nuvio.tv.mobile.rememberIsMobileView()) Modifier.statusBarsPadding().padding(vertical = 16.dp).verticalScroll(androidx.compose.foundation.rememberScrollState()) else Modifier) // Scrolls on a phone
                 .padding(com.nuvio.tv.mobile.mobileDp(NuvioTheme.spacing.xxl, 16.dp)),
@@ -635,11 +635,11 @@ internal fun EditProfileOverlay(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(160.dp)
-                                        .skinCard(RoundedCornerShape(18.dp), NuvioTheme.colors.BackgroundCard)
+                                        .skinCard(com.nuvio.tv.ui.theme.softShape(18.dp), NuvioTheme.colors.BackgroundCard)
                                         .border(
                                             NuvioTheme.spacing.hairline,
                                             NuvioTheme.colors.Border,
-                                            RoundedCornerShape(18.dp)
+                                            com.nuvio.tv.ui.theme.softShape(18.dp)
                                         ),
                                     contentAlignment = Alignment.Center
                                 ) {

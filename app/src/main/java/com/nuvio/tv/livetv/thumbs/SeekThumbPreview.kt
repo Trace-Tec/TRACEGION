@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import kotlin.math.roundToInt
 
-private val PreviewShape = RoundedCornerShape(10.dp)
+private val PreviewShape get() = com.nuvio.tv.ui.theme.softShape(10.dp)
 private val PreviewBack = com.nuvio.tv.ui.theme.NuvioPrimitives.neutral950.copy(alpha = 0.95f)
 
 /**
@@ -70,7 +70,7 @@ fun SeekThumbAbove(
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
                 Box(
-                    Modifier.size(width = 192.dp, height = 108.dp).clip(RoundedCornerShape(7.dp))
+                    Modifier.size(width = 192.dp, height = 108.dp).clip(com.nuvio.tv.ui.theme.softShape(7.dp))
                         .background(LiveLook.Shade.copy(alpha = 0.55f)),
                     contentAlignment = Alignment.Center
                 ) {

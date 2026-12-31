@@ -353,7 +353,7 @@ internal fun HomeSportsCardBody(
                 modifier = Modifier
                     .height(18.dp)
                     .graphicsLayer { alpha = banner.value; translationY = -(1f - banner.value) * size.height }
-                    .background(GoalYellow, RoundedCornerShape(9.dp))
+                    .background(GoalYellow, com.nuvio.tv.ui.theme.softShape(9.dp))
                     .padding(horizontal = 10.dp),
                 contentAlignment = Alignment.Center
             ) {

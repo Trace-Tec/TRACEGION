@@ -92,7 +92,7 @@ class WhatsNewPageTest {
         val opened = mutableListOf<String>()
         compose.setContent {
             view = LocalView.current
-            NuvioTheme(appTheme = AppTheme.TRACEGION, launcherSkin = AppSkin.GLASS) {
+            NuvioTheme(appTheme = AppTheme.TRACEGION, launcherSkin = AppSkin.MONOLITH) {
                 Box(Modifier.fillMaxSize().pageBackground()) {
                     WhatsNewPage(state, onPick = { state = WhatsNewState(it, titles = titles, logos = logos) }, onMonth = { state = state.copy(month = it) }, onRetry = {}, onOpenTitle = { id, type -> opened += "$type $id" }, today = today)
                 }

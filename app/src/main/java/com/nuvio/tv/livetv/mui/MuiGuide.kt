@@ -887,8 +887,8 @@ internal fun MuiGuide(
                                 val midnight = Instant.ofEpochMilli(t).atZone(zone).let { it.hour == 0 && it.minute == 0 }
                                 if (midnight) {
                                     Box(
-                                        mark.padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
-                                            .background(Mui.Focus).border(1.dp, Mui.accent, RoundedCornerShape(8.dp)).padding(horizontal = 4.dp, vertical = 2.dp)
+                                        mark.padding(bottom = 6.dp).clip(com.nuvio.tv.ui.theme.softShape(8.dp))
+                                            .background(Mui.Focus).border(1.dp, Mui.accent, com.nuvio.tv.ui.theme.softShape(8.dp)).padding(horizontal = 4.dp, vertical = 2.dp)
                                     ) { MuiText(label, size = 13, weight = FontWeight.Bold, color = Mui.Text) }
                                 } else if (now !in windowStart until windowEnd || kotlin.math.abs((x - nowX).value) > 68f) { // clear of the red clock
                                     MuiText(
@@ -901,7 +901,7 @@ internal fun MuiGuide(
                     }
                     ticks()
                     if (now in windowStart until windowEnd) Box(
-                        Modifier.align(Alignment.BottomStart).offset(x = nowX - 28.dp).hiddenPastEdge(nowX).padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
+                        Modifier.align(Alignment.BottomStart).offset(x = nowX - 28.dp).hiddenPastEdge(nowX).padding(bottom = 6.dp).clip(com.nuvio.tv.ui.theme.softShape(8.dp))
                             .background(if (pictures) Mui.accent else Mui.Live).padding(horizontal = 10.dp, vertical = 2.dp)
                     ) { MuiText(formatClock(now, use24h), size = if (pictures) 18 else 15, weight = FontWeight.Bold, strong = pictures, color = if (pictures) Mui.onAccent else Color.White) }
                 }
@@ -1575,7 +1575,7 @@ private fun GuideEdgeScroll(slotPx: Float, content: @Composable () -> Unit) {
 @Composable
 internal fun GuideTitleTag(text: String, color: Color) {
     Box(
-        Modifier.padding(start = 8.dp).clip(RoundedCornerShape(5.dp)).background(color.copy(alpha = 0.18f))
+        Modifier.padding(start = 8.dp).clip(com.nuvio.tv.ui.theme.softShape(5.dp)).background(color.copy(alpha = 0.18f))
             .padding(horizontal = 6.dp, vertical = 1.dp),
     ) {
         MuiText(text, size = 11, weight = FontWeight.Black, color = color, maxLines = 1)
@@ -1779,7 +1779,7 @@ private fun GuideInfoPanel(
                 GuideStageArt(poster)
                 // ---- poster (2:3), or the channel's logo
                 Box(
-                    Modifier.fillMaxHeight().aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)).background(Mui.Raised),
+                    Modifier.fillMaxHeight().aspectRatio(2f / 3f).clip(com.nuvio.tv.ui.theme.softShape(12.dp)).background(Mui.Raised),
                     contentAlignment = Alignment.Center,
                 ) {
                     val shown = poster
@@ -1836,7 +1836,7 @@ private fun GuideInfoPanel(
                 @Composable
                 fun TagChips() {
                     tags.forEach { (t, c) ->
-                        Box(Modifier.clip(RoundedCornerShape(5.dp)).background(if (c == Mui.Text) Mui.Raised else c.copy(alpha = 0.18f)).padding(horizontal = 7.dp, vertical = 2.dp)) {
+                        Box(Modifier.clip(com.nuvio.tv.ui.theme.softShape(5.dp)).background(if (c == Mui.Text) Mui.Raised else c.copy(alpha = 0.18f)).padding(horizontal = 7.dp, vertical = 2.dp)) {
                             MuiText(t, size = 11, weight = FontWeight.Bold, color = c)
                         }
                     }

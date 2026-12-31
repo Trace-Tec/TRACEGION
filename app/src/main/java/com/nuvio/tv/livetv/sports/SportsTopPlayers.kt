@@ -153,8 +153,8 @@ internal fun TopPlayersPanel(
                             val total = (lv ?: 0.0) + (rv ?: 0.0)
                             val lw = if (total > 0) ((lv ?: 0.0) / total).toFloat().coerceIn(0.05f, 0.95f) else 0.5f
                             Row(Modifier.width(64.dp).height(4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Box(Modifier.weight(lw).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(colorOf(leftId).copy(alpha = if (lBright) 1f else 0.45f)))
-                                Box(Modifier.weight(1f - lw).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(colorOf(rightId).copy(alpha = if (rBright) 1f else 0.45f)))
+                                Box(Modifier.weight(lw).fillMaxHeight().clip(com.nuvio.tv.ui.theme.softShape(2.dp)).background(colorOf(leftId).copy(alpha = if (lBright) 1f else 0.45f)))
+                                Box(Modifier.weight(1f - lw).fillMaxHeight().clip(com.nuvio.tv.ui.theme.softShape(2.dp)).background(colorOf(rightId).copy(alpha = if (rBright) 1f else 0.45f)))
                             }
                             if (lv != null && rv != null && lv == rv) LiveText(sportsText(R.string.iptv_bar_tied), color = SportsLook.Dim, size = SportsType.Tiny, modifier = Modifier.padding(top = 2.dp))
                         }

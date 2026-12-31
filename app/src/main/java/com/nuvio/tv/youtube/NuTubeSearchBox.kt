@@ -222,9 +222,9 @@ internal fun NuTubeSearchBox(
             Modifier
                 .width(width)
                 .focusRequester(state.iconFocus)
-                .clip(RoundedCornerShape(NuvioTheme.radii.full))
+                .clip(NuvioTheme.shapes.chip)
                 .background(CardBg)
-                .border(if (boxFocused || state.editing) NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs) else BorderStroke(2.dp, Color.Transparent), RoundedCornerShape(NuvioTheme.radii.full))
+                .border(if (boxFocused || state.editing) NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs) else BorderStroke(2.dp, Color.Transparent), NuvioTheme.shapes.chip)
                 // Down from the box goes into the suggestions when they're showing.
                 .focusProperties {
                     if (state.query.isNotEmpty()) right = clearFocus

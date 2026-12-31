@@ -1684,7 +1684,7 @@ private fun LiveTvGuideScreenBody(
                                 modifier = Modifier
                                     .align(Alignment.CenterEnd)
                                     .onSizeChanged { clockChipWidth = with(labelDensity) { it.width.toDp() } }
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(com.nuvio.tv.ui.theme.softShape(8.dp))
                                     .background(guideSurface())
                                     .padding(horizontal = 10.dp, vertical = 3.dp),
                                 color = NuvioTheme.colors.TextPrimary,
@@ -2118,7 +2118,7 @@ private fun LiveTvGuideScreenBody(
                                                 .offset(x = x)
                                                 .width(2.dp)
                                                 .fillMaxHeight()
-                                                .clip(RoundedCornerShape(1.dp))
+                                                .clip(com.nuvio.tv.ui.theme.softShape(1.dp))
                                                 .background(NuvioTheme.colors.Secondary.copy(alpha = 0.9f))
                                         )
                                         Box(
@@ -2253,7 +2253,7 @@ private fun LiveTvGuideScreenBody(
                         LiveText(
                             noticeContext.getString(R.string.iptv_gx_archive, it),
                             modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
-                                .background(LiveLook.Shade.copy(alpha = 0.6f), RoundedCornerShape(6.dp))
+                                .background(LiveLook.Shade.copy(alpha = 0.6f), com.nuvio.tv.ui.theme.softShape(6.dp))
                                 .padding(horizontal = 6.dp, vertical = 2.dp),
                             color = LiveLook.OnImage, size = LiveType.Small
                         )
@@ -2279,7 +2279,7 @@ private fun LiveTvGuideScreenBody(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = com.nuvio.tv.mobile.mobileDp(36.dp, 12.dp), bottom = 24.dp)
-                    .glass(guideInfoGlass(settings.guideInfoBackground), RoundedCornerShape(10.dp))
+                    .glass(guideInfoGlass(settings.guideInfoBackground), com.nuvio.tv.ui.theme.softShape(10.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 LiveText(stringResource(R.string.iptv_guide_manage_group_visibility), size = LiveType.Title, weight = FontWeight.Bold)
@@ -2295,7 +2295,7 @@ private fun LiveTvGuideScreenBody(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = com.nuvio.tv.mobile.mobileDp(36.dp, 12.dp), bottom = 24.dp)
-                    .glass(guideInfoGlass(settings.guideInfoBackground), RoundedCornerShape(10.dp))
+                    .glass(guideInfoGlass(settings.guideInfoBackground), com.nuvio.tv.ui.theme.softShape(10.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 LiveText(stringResource(R.string.iptv_guide_reorder_groups), size = LiveType.Title, weight = FontWeight.Bold)
@@ -2327,7 +2327,7 @@ private fun LiveTvGuideScreenBody(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = com.nuvio.tv.mobile.mobileDp(36.dp, 12.dp), bottom = 24.dp)
-                    .glass(guideInfoGlass(settings.guideInfoBackground), RoundedCornerShape(10.dp))
+                    .glass(guideInfoGlass(settings.guideInfoBackground), com.nuvio.tv.ui.theme.softShape(10.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 LiveText(stringResource(R.string.iptv_guide_reorder_channels), size = LiveType.Title, weight = FontWeight.Bold)
@@ -2348,7 +2348,7 @@ private fun LiveTvGuideScreenBody(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = 36.dp, bottom = 24.dp)
-                    .glass(guideInfoGlass(settings.guideInfoBackground), RoundedCornerShape(10.dp))
+                    .glass(guideInfoGlass(settings.guideInfoBackground), com.nuvio.tv.ui.theme.softShape(10.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 LiveText(stringResource(R.string.iptv_guide_copy_channels_to_a_group), size = LiveType.Title, weight = FontWeight.Bold)
@@ -2365,7 +2365,7 @@ private fun LiveTvGuideScreenBody(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = com.nuvio.tv.mobile.mobileDp(36.dp, 12.dp), bottom = 24.dp)
-                    .glass(guideInfoGlass(settings.guideInfoBackground), RoundedCornerShape(10.dp))
+                    .glass(guideInfoGlass(settings.guideInfoBackground), com.nuvio.tv.ui.theme.softShape(10.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 LiveText(stringResource(R.string.iptv_guide_pick_favorites), size = LiveType.Title, weight = FontWeight.Bold)
@@ -2382,7 +2382,7 @@ private fun LiveTvGuideScreenBody(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = com.nuvio.tv.mobile.mobileDp(36.dp, 12.dp), bottom = 24.dp)
-                    .glass(guideInfoGlass(settings.guideInfoBackground), RoundedCornerShape(10.dp))
+                    .glass(guideInfoGlass(settings.guideInfoBackground), com.nuvio.tv.ui.theme.softShape(10.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 LiveText(stringResource(R.string.iptv_guide_manage_visibility), size = LiveType.Title, weight = FontWeight.Bold)
@@ -3031,7 +3031,7 @@ private fun LiveTvGuideScreenBody(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(top = 24.dp, end = com.nuvio.tv.mobile.mobileDp(32.dp, 12.dp))
-                    .skinPanel(RoundedCornerShape(10.dp), border = null, kind = com.nuvio.tv.ui.components.SkinPanelKind.OVER_VIDEO)
+                    .skinPanel(com.nuvio.tv.ui.theme.softShape(10.dp), border = null, kind = com.nuvio.tv.ui.components.SkinPanelKind.OVER_VIDEO)
                     .padding(horizontal = 22.dp, vertical = 10.dp)
             ) {
                 LiveText(numberBuffer, size = LiveType.Display, weight = FontWeight.Bold)

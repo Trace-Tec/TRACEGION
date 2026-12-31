@@ -134,6 +134,23 @@ class HomeLookTest {
         shot("home-glass-2")
     }
 
+    @Test fun `Monolith`() {
+        home(AppSkin.MONOLITH)
+        Thread.sleep(400) // Space is read on a thread of its own
+        compose.mainClock.advanceTimeBy(BREATH_MS.toLong() * 2 - 320)
+        shot("home-monolith")
+    }
+
+    @Test fun `Monolith on a slow box`() {
+        com.nuvio.tv.core.performance.PerformanceMode.set(com.nuvio.tv.core.performance.PerformanceMode.Setting.ON)
+        try {
+            home(AppSkin.MONOLITH)
+            Thread.sleep(400)
+            compose.mainClock.advanceTimeBy(500)
+            shot("home-monolith-slow")
+        } finally { com.nuvio.tv.core.performance.PerformanceMode.set(com.nuvio.tv.core.performance.PerformanceMode.Setting.AUTOMATIC) }
+    }
+
     @Test fun `Classic`() {
         home(AppSkin.CLASSIC)
         shot("home-classic")

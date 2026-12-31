@@ -112,7 +112,7 @@ private fun NowPlayingCardBody(now: NowPlayingInfo, focusRequester: FocusRequest
 @Composable
 internal fun NowPlayingArt(now: NowPlayingInfo, size: Dp) {
     Box(
-        modifier = Modifier.size(size).clip(RoundedCornerShape(6.dp)).background(LocalContentColor.current.copy(alpha = 0.10f)),
+        modifier = Modifier.size(size).clip(com.nuvio.tv.ui.theme.softShape(6.dp)).background(LocalContentColor.current.copy(alpha = 0.10f)),
         contentAlignment = Alignment.Center
     ) {
         val art = now.art

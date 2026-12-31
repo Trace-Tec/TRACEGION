@@ -43,6 +43,8 @@ class ThemeDataStore @Inject constructor(
     private val settingsUiStyleKey = stringPreferencesKey("settings_ui_style")
     private val launcherSkinKey = stringPreferencesKey("launcher_skin")
     private val settingsSkinKey = stringPreferencesKey("settings_skin")
+    /** Set once a theme is picked since Monolith came: until then every profile has it, whatever it had before. */
+    private val sinceMonolithKey = booleanPreferencesKey("picked_since_monolith")
     private val myThemesKey = stringPreferencesKey("my_themes")
 
     val themeSelection: Flow<ThemeSelection> = profileManager.activeProfileId.flatMapLatest { pid ->
@@ -96,7 +98,8 @@ class ThemeDataStore @Inject constructor(
     /** The themes (Classic, Glass, an added one) of the launcher and of Settings. */
     val skins: Flow<Pair<ThemeChoice, ThemeChoice>> = profileManager.activeProfileId.flatMapLatest { pid ->
         factory.get(pid, FEATURE).data.map { prefs ->
-            Triple(prefs[launcherSkinKey], prefs[settingsSkinKey], prefs[myThemesKey])
+            val picked = prefs[sinceMonolithKey] == true
+            Triple(prefs[launcherSkinKey].takeIf { picked }, prefs[settingsSkinKey].takeIf { picked }, prefs[myThemesKey])
         }.distinctUntilChanged().map { (launcher, settings, saved) ->
             // Most profiles use a built-in theme: the added ones are read only for one of them.
             val mine = if (listOf(launcher, settings).any { it?.startsWith(MyTheme.PREFIX) == true }) MyThemes.decode(saved) else emptyList()
@@ -105,11 +108,18 @@ class ThemeDataStore @Inject constructor(
     }
 
     suspend fun setLauncherSkin(skin: ThemeChoice) {
-        store().edit { prefs -> prefs[launcherSkinKey] = skin.key }
+        store().edit { prefs -> prefs.sinceMonolith(); prefs[launcherSkinKey] = skin.key }
     }
 
     suspend fun setSettingsSkin(skin: ThemeChoice) {
-        store().edit { prefs -> prefs[settingsSkinKey] = skin.key }
+        store().edit { prefs -> prefs.sinceMonolith(); prefs[settingsSkinKey] = skin.key }
+    }
+
+    /** The first pick since Monolith came: the other of the two stays on Monolith too, instead of going back to its old one. */
+    private fun androidx.datastore.preferences.core.MutablePreferences.sinceMonolith() {
+        if (this[sinceMonolithKey] == true) return
+        remove(launcherSkinKey); remove(settingsSkinKey)
+        this[sinceMonolithKey] = true
     }
 
     /** Adds [theme], or updates the one of its name and maker. Null: there is no room. */
