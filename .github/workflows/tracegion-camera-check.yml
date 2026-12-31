@@ -29,11 +29,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p "$RUNNER_TEMP/shots" "$RUNNER_TEMP/apk"
+          mkdir -p "$RUNNER_TEMP/shots"
           run=$(gh run list -R "$GITHUB_REPOSITORY" -w tracegion-build.yml -b "$GITHUB_REF_NAME" -s success -L 1 --json databaseId -q '.[0].databaseId')
           echo "App from run $run"
-          gh run download "$run" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/apk"
-          mv "$(find "$RUNNER_TEMP/apk" -type f -name '*.apk' | head -1)" "$RUNNER_TEMP/app.apk"
+          # The app is kept as it is, not in a zip, so gh run download would take the APK itself apart.
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" -q '.artifacts[] | select(.name | endswith(".apk")) | .id')
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/app.apk"
+          ls -l "$RUNNER_TEMP/app.apk"
           unzip -lv "$RUNNER_TEMP/app.apk" | grep -E 'lib/.*reolink'
           for abi in arm64-v8a armeabi-v7a; do
             unzip -p "$RUNNER_TEMP/app.apk" "lib/$abi/libnuvio_reolink.so" > "$RUNNER_TEMP/$abi" && file "$RUNNER_TEMP/$abi"
