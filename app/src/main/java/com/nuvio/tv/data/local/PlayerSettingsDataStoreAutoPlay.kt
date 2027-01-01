@@ -1,7 +1,24 @@
 package com.nuvio.tv.data.local
 
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlin.math.roundToInt
+
+private val AUTO_PLAY_MODE = stringPreferencesKey("stream_auto_play_mode")
+private val AUTO_PLAY_TURNED_ON = booleanPreferencesKey("migration_auto_play_every_profile_done")
+
+/**
+ * Every profile, old or new, starts with Play picking a source by itself; once, so Manual chosen after that stays.
+ * The mark travels with the settings: those of a TV that doesn't know it yet come without, and are turned on again.
+ */
+internal fun turnOnAutoPlayOnce(prefs: MutablePreferences) {
+    if (prefs[AUTO_PLAY_TURNED_ON] == true) return
+    val mode = prefs[AUTO_PLAY_MODE]
+    if (mode == null || mode == StreamAutoPlayMode.MANUAL.name) prefs[AUTO_PLAY_MODE] = StreamAutoPlayMode.QUALITY_RANK.name
+    prefs[AUTO_PLAY_TURNED_ON] = true
+}
 
 suspend fun PlayerSettingsDataStore.setStreamAutoPlayMode(mode: StreamAutoPlayMode) {
     store().edit { prefs ->

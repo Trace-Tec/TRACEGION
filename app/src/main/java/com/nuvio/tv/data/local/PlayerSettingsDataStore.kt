@@ -261,6 +261,8 @@ class PlayerSettingsDataStore @Inject constructor(
                     prefs[migrationAutoPlayBestQualityDefaultDoneKey] = true
                 }
 
+                turnOnAutoPlayOnce(prefs)
+
                 val loadControlMigrated = prefs[migrationLoadControlDefaultsAlignedDoneKey] ?: false
                 if (!loadControlMigrated) {
                     val currentMin = prefs[minBufferMsKey]
