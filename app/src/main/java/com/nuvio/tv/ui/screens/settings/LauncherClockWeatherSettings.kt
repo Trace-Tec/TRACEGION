@@ -64,6 +64,13 @@ internal fun LauncherClockWeatherSettings() {
         onClick = { ordering = true }
     )
     if (ordering) TopBarEditor(onDone = { ordering = false })
+    val cameraSpot = LauncherClockVisibility.Spot.HOME_CAMERAS
+    PageToggle(
+        label = stringResource(R.string.launcher_settings_camera_button),
+        description = stringResource(R.string.launcher_settings_camera_button_desc),
+        checked = cameraSpot !in hidden,
+        onToggle = { LauncherClockVisibility.setShown(context, cameraSpot, cameraSpot in hidden) }
+    )
     HiddenTilesSettingsRow()
     val clockSpot = LauncherClockVisibility.Spot.AMBIENT_CLOCK
     val weatherSpot = LauncherClockVisibility.Spot.AMBIENT_WEATHER

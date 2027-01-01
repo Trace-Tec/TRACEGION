@@ -540,7 +540,7 @@ internal fun PageRow(
 )
 
 @Composable
-private fun PageToggle(
+internal fun PageToggle(
     label: String,
     checked: Boolean,
     onToggle: () -> Unit,

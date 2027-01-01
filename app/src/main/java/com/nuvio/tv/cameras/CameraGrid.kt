@@ -96,6 +96,8 @@ internal fun CameraGrid() {
     val shown = pages.getOrNull(page) ?: pages.firstOrNull().orEmpty()
     val first = remember { FocusRequester() }
     val turns = remember { Mutex() }
+    val pictures = remember { CameraPictures() }
+    if (PerformanceMode.tightBox && !managing) KeepPicturing(pictures, shown)
     LaunchedEffect(Unit) {
         // Up to six videos are about to start: a small box closed the whole launcher when it ran out of memory.
         if (PerformanceMode.smallBox) MemoryPressure.makeRoom(context)
@@ -122,7 +124,7 @@ internal fun CameraGrid() {
                         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                             line.forEachIndexed { column, camera ->
                                 val index = row * gridColumns(shown.size) + column
-                                key(camera.link) { GridTile(camera, index, !managing, turns, Modifier.width(wide).then(if (index == at) Modifier.focusRequester(first) else Modifier)) }
+                                key(camera.link) { GridTile(camera, index, !managing, turns, pictures, Modifier.width(wide).then(if (index == at) Modifier.focusRequester(first) else Modifier)) }
                             }
                         }
                     }
@@ -141,12 +143,14 @@ internal fun CameraGrid() {
 }
 
 @Composable
-private fun GridTile(camera: Camera, index: Int, plays: Boolean, turns: Mutex, modifier: Modifier) {
+private fun GridTile(camera: Camera, index: Int, plays: Boolean, turns: Mutex, pictures: CameraPictures, modifier: Modifier) {
     var on by remember { mutableStateOf(false) }
     NuvioTile(onClick = { CameraView.open(camera) }, modifier = modifier.onFocusChanged { on = it.hasFocus }) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
             // Not behind the page that adds cameras: six videos leave a small box no time to follow what is typed.
-            if (plays && PerformanceMode.tightBox) GridTurn(camera, on, turns)
+            if (plays && PerformanceMode.tightBox) {
+                if (camera.reolink != null && pictures.expected(camera)) GridStill(camera, on, pictures) else GridTurn(camera, on, turns)
+            }
             else if (plays) GridPicture(camera, index)
             else CameraStills[camera.link]?.let { Image(it.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize(), alpha = 0.5f) }
             Text(
@@ -178,7 +182,42 @@ private fun BoxScope.GridPicture(camera: Camera, index: Int) {
 }
 
 /**
- * On a TV with very little memory: the camera the highlight is on plays, and the others take turns ([turns]), a few
+ * On a TV with very little memory: every camera shows a picture of this second, all of them over one small program
+ * ([CameraPictures]), and the one the highlight is on plays. They are all there within a moment, without six videos.
+ */
+@Composable
+private fun BoxScope.GridStill(camera: Camera, highlighted: Boolean, pictures: CameraPictures) {
+    var playing by remember(camera.link) { mutableStateOf(false) }
+    LaunchedEffect(highlighted) {
+        if (highlighted) delay(TURN_REST_MS) // Not while the highlight only passes
+        playing = highlighted
+    }
+    val now = pictures[camera]
+    if (playing) {
+        val context = LocalContext.current.applicationContext
+        val scope = rememberCoroutineScope()
+        val player = remember(camera.link) { CameraPlayer(context, camera, light = true, scope, small = true) }
+        LifecycleStartEffect(player) {
+            player.start()
+            onStopOrDispose { player.stopPlaying() }
+        }
+        DisposableEffect(player) { onDispose { player.release() } }
+        CameraPicture(player, inTurns = now != null, under = now)
+        return
+    }
+    val before = now ?: CameraStills[camera.link]
+    Box(Modifier.matchParentSize().background(Color.Black)) // theme-check: ok: black around the video
+    before?.let { Image(it.asImageBitmap(), contentDescription = null, modifier = Modifier.matchParentSize(), alpha = if (now != null) 1f else 0.5f) }
+    if (now == null) Text(
+        stringResource(R.string.camera_connecting),
+        style = MaterialTheme.typography.bodyMedium,
+        color = NuvioTheme.colors.TextPrimary,
+        modifier = Modifier.align(Alignment.Center)
+    )
+}
+
+/**
+ * On a TV with very little memory, for a camera that gives no single pictures: the one the highlight is on plays, and the others take turns ([turns]), a few
  * seconds each, their last picture staying up in between. So two play at once, never six.
  */
 @Composable

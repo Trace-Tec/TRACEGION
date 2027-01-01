@@ -164,6 +164,8 @@ internal fun LegacySidebarScaffold(
     // Bumped on every key event the drawer sees so the auto-collapse timer
     // resets while the user navigates between drawer items.
     var legacyDrawerInteractionVersion by remember { mutableStateOf(0) }
+    // Closed, but still up beside the page for a while.
+    var menuStays by remember { mutableStateOf(false) }
 
 
     BackHandler(
@@ -264,13 +266,24 @@ internal fun LegacySidebarScaffold(
     LaunchedEffect(drawerState.currentValue, legacyDrawerInteractionVersion, sidebarCollapsed, sidebarCarrying, windowFocused, showSidebar) {
         if (!sidebarCollapsed || !showSidebar || !windowFocused || sidebarCarrying != null || drawerState.currentValue != DrawerValue.Open) return@LaunchedEffect
         kotlinx.coroutines.delay(MENU_ALONE_MS)
+        menuStays = false // It has had its time
         pendingContentFocusTransfer = true
         drawerState.setValue(DrawerValue.Closed)
     }
 
-    // Hidden (Settings > Layout): the menu slides off the screen once the highlight leaves it, and back when it returns.
+    // Left for the page beside it, the menu stays up as long again, over the page, before it slides away. Not over a page
+    // without a menu (full screen), nor on a phone, where it would be in the way of a finger.
+    val menuOpen = drawerState.currentValue == DrawerValue.Open
+    val phone = com.nuvio.tv.mobile.rememberIsPhoneDevice()
+    LaunchedEffect(menuOpen, sidebarCollapsed, showSidebar) {
+        if (menuOpen) { menuStays = !phone; return@LaunchedEffect }
+        if (menuStays && sidebarCollapsed && showSidebar) kotlinx.coroutines.delay(MENU_ALONE_MS)
+        menuStays = false
+    }
+
+    // Hidden (Settings > Layout): the menu slides off the screen a while after the highlight leaves it, and back when it returns.
     val away = animateFloatAsState(
-        targetValue = if (sidebarCollapsed && drawerState.currentValue != DrawerValue.Open) 1f else 0f,
+        targetValue = if (sidebarCollapsed && !menuOpen && !menuStays) 1f else 0f,
         animationSpec = tween(SLIDE_MS, easing = FastOutSlowInEasing),
         label = "sidebarAway" // theme-check: ok: animation debug label
     )
@@ -547,7 +560,7 @@ internal fun LegacySidebarScaffold(
 /** How long the highlight takes to leave one entry and light the next. */
 internal const val MENU_FADE_MS = 90
 
-/** How long the menu stays with nothing pressed. */
+/** How long the menu stays with nothing pressed, and after the highlight has left it. */
 private const val MENU_ALONE_MS = 8_000L
 
 /** How long the menu takes to slide off the screen or back. */

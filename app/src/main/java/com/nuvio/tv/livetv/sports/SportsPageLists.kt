@@ -155,21 +155,24 @@ internal object SportsPageLists {
         }
         // League rank as a lookup (it was a list search inside every sort comparison).
         val leagueRank = SportsCatalog.ordered(settings).mapIndexed { i, l -> l.id to i }.toMap()
-        fun rank(ev: SportsEvent) = leagueRank[ev.leagueId] ?: 999
+        // NFL, college football, NBA, college basketball and WNBA come before every other league.
+        val main = SportsCatalog.mainRank(settings)
+        fun rank(ev: SportsEvent) = main[ev.leagueId] ?: (main.size + (leagueRank[ev.leagueId] ?: 999))
+        fun isMain(ev: SportsEvent) = ev.leagueId in main
         // Golf, tennis, a race weekend: "in progress" all week in the feed. Live Now only while one
         // of your channels is showing it; otherwise listed under This Week.
         fun airingNow(ev: SportsEvent): Boolean = matches[ev.id]?.any { m -> m.program?.let { now >= it.startMs && now < it.stopMs } == true } == true
         val weekLong = shown.filter { !it.hasTime && it.state == GameState.LIVE && !airingNow(it) }
         val weekIds = weekLong.mapTo(HashSet()) { it.id }
         val live = shown.filter { it.state == GameState.LIVE && it.id !in weekIds }
-            .sortedWith(compareByDescending<SportsEvent> { isMine(it, follows) }.thenByDescending { matches[it.id]?.isNotEmpty() == true }.thenBy { rank(it) }.thenBy { it.startMs })
+            .sortedWith(compareByDescending<SportsEvent> { isMine(it, follows) }.thenByDescending { isMain(it) }.thenByDescending { matches[it.id]?.isNotEmpty() == true }.thenBy { rank(it) }.thenBy { it.startMs })
         val upcoming = shown.filter { it.state == GameState.PRE || it.state == GameState.OFF }
-            .sortedWith(compareBy<SportsEvent> { if (it.hasTime) it.startMs else Long.MIN_VALUE }.thenByDescending { isMine(it, follows) }.thenBy { rank(it) })
+            .sortedWith(compareByDescending<SportsEvent> { isMain(it) || isMine(it, follows) }.thenBy { if (it.hasTime) it.startMs else Long.MIN_VALUE }.thenByDescending { isMine(it, follows) }.thenBy { rank(it) })
         val finished = shown.filter { it.state == GameState.POST }
-            .sortedWith(compareByDescending<SportsEvent> { it.startMs }.thenBy { rank(it) })
+            .sortedWith(compareByDescending<SportsEvent> { isMain(it) || isMine(it, follows) }.thenByDescending { it.startMs }.thenBy { rank(it) })
             .let { if (leagueView != null) it.take(12) else it }
         val liveCount = dayEvents.count { it.state == GameState.LIVE && (it.hasTime || airingNow(it)) }
-        val rows = if (q.rowsPage) restoredRows ?: SportsRows.build(known, follows, now, q.rowsSport, liveUpcomingTitle = repo.liveUpcomingTitle()) { isMine(it, follows) } else null
+        val rows = if (q.rowsPage) restoredRows ?: SportsRows.build(known, follows, now, q.rowsSport, main = main, liveUpcomingTitle = repo.liveUpcomingTitle()) { isMine(it, follows) } else null
         return SportsPageData(q, dayEvents, allSports, allSport, DaySections(weekLong, live, upcoming, finished, liveCount), rows, sportLeagues, league, nextDay)
     }
 }

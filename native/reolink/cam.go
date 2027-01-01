@@ -2,12 +2,14 @@
 //
 // A program of its own, not a library: two Go libraries in one Android process crash, and the VPN already is one.
 // It reads one line of JSON, the camera and its login (never on the command line, where others could see it), then
-// where to move the camera (up, down, left, right, stop: one to a line), plays until its input closes, and writes each frame as eight 64-bit numbers and the bytes themselves.
+// what the camera should do (one to a line: up, down, left, right, stop; "alarm" and "quiet"; "say", the samples a second
+// and the sound as base64), plays until its input closes, and writes each frame as eight 64-bit numbers and the bytes themselves.
 package main
 
 import (
 	"bufio"
 	"context"
+	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -15,6 +17,7 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -29,6 +32,8 @@ const (
 	kindKey, kindFrame, kindAudio, kindIdle, kindEnd = 1, 2, 3, 4, 5
 	kindFixed                                        = 6  // the camera can't be moved
 	kindSeen                                         = 7  // someone or something came into view (watch.go)
+	kindDone                                         = 8  // a "say", "alarm" or "quiet" is over: its name, and " no" when the camera refused
+	kindPicture                                      = 9  // a JPEG of one of the cameras (pictures.go)
 	maxQueued                                        = 20 // video frames waiting before we skip ahead
 )
 
@@ -45,6 +50,7 @@ type session struct {
 	q       []pkt
 	video   int
 	ways    chan string // where to move the camera
+	tasks   chan string // the alarm, or something to say
 	skipped int
 	low     bool // actually playing low resolution
 	err     string
@@ -137,6 +143,7 @@ func (s *session) run(ctx context.Context, cfg bc.Config, high, ask bool) {
 		return
 	}
 	go s.steer(ctx, c)
+	go s.act(ctx, c)
 	st := bc.StreamSub
 	if high {
 		st = bc.StreamMain
@@ -267,11 +274,51 @@ func (s *session) steer(ctx context.Context, c *bc.Client) {
 	}
 }
 
+// act sounds the alarm and talks through the camera, one after the other.
+func (s *session) act(ctx context.Context, c *bc.Client) {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case task := <-s.tasks:
+			name, rest, _ := strings.Cut(task, " ")
+			tctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+			var err error
+			switch name {
+			case "alarm":
+				err = c.Alarm(tctx, 0, 2)
+			case "quiet":
+				err = c.Alarm(tctx, 0, 0)
+			case "say":
+				rate, sound, _ := strings.Cut(rest, " ")
+				var hz int
+				var raw []byte
+				if hz, err = strconv.Atoi(rate); err == nil {
+					raw, err = base64.StdEncoding.DecodeString(sound)
+				}
+				if err == nil {
+					pcm := make([]int16, len(raw)/2)
+					for i := range pcm {
+						pcm[i] = int16(binary.LittleEndian.Uint16(raw[2*i:]))
+					}
+					err = c.Say(tctx, 0, pcm, hz)
+				}
+			}
+			cancel()
+			if err != nil {
+				name += " no"
+			}
+			s.push(pkt{kind: kindDone, data: []byte(name)})
+		}
+	}
+}
+
 type request struct {
 	Host, User, Password string
 	High                 bool
 	Ask                  bool      // don't play: end with "NAME " and the camera's name
 	Watch                []request // don't play: tell what these cameras see
+	Pictures             []request // don't play: a picture of each of these cameras, over and over
 }
 
 // next waits up to a tenth of a second. facts: kind, microseconds, width, height, codec, skipped frames, low resolution.
@@ -320,9 +367,13 @@ func serve(in io.Reader, out io.Writer, port int) {
 		watch(lines, out, q.Watch, port)
 		return
 	}
+	if len(q.Pictures) > 0 {
+		pictures(lines, out, q.Pictures, port)
+		return
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	s := &session{wake: make(chan struct{}, 1), ways: make(chan string, 8)}
+	s := &session{wake: make(chan struct{}, 1), ways: make(chan string, 8), tasks: make(chan string, 4)}
 	go func() { // until the launcher closes the camera, or is gone: what comes in are moves, one to a line
 		defer cancel()
 		moving := false
@@ -343,6 +394,14 @@ func serve(in io.Reader, out io.Writer, port int) {
 				default: // the camera is slow to answer; it still gets the last "stop"
 					if way == "stop" {
 						go func() { s.ways <- way }()
+					}
+				}
+			default:
+				if name, _, _ := strings.Cut(way, " "); name == "say" || name == "alarm" || name == "quiet" {
+					select {
+					case s.tasks <- way:
+					default: // it is still busy with the last ones
+						s.push(pkt{kind: kindDone, data: []byte(name + " no")})
 					}
 				}
 			}

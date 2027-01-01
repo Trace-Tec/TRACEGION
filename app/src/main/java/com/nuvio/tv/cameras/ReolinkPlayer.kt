@@ -16,8 +16,11 @@ import android.view.Surface
 import android.view.TextureView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
@@ -60,7 +63,10 @@ internal class ReolinkHelper private constructor(context: Context, request: JSON
     }
 
     /** Turns the camera [way] (up, down, left, right) or stops it ("stop"). */
-    fun move(way: String) { runCatching { program.outputStream.run { write("$way\n".toByteArray()); flush() } } }
+    fun move(way: String) = tell(way)
+
+    /** Asks the camera for something, one line at a time: a way to move, "alarm", "quiet", or "say" with the sound. */
+    fun tell(line: String) { runCatching { program.outputStream.run { write("$line\n".toByteArray()); flush() } } }
 
     /** Closing its input tells it to stop: it then frees its place on the camera. */
     override fun close() {
@@ -82,12 +88,20 @@ internal class ReolinkHelper private constructor(context: Context, request: JSON
         const val FIXED = 6
         /** Someone or something came into view: which camera is where a frame has its time, what it is comes as text. */
         const val SEEN = 7
+        /** A "say", "alarm" or "quiet" is over: its name comes as text, with " no" when the camera refused. */
+        const val DONE = 8
+        /** A JPEG of one of the cameras: which one is where a frame has its time. Empty: it gives none. */
+        const val PICTURE = 9
 
         private fun of(login: ReolinkLogin) = JSONObject().put("Host", login.host).put("User", login.user).put("Password", login.password)
 
         /** Tells what the cameras see, without playing them: [next] waits until there is something. */
         fun watching(context: Context, logins: List<ReolinkLogin>) =
             ReolinkHelper(context, JSONObject().put("Watch", org.json.JSONArray(logins.map(::of))))
+
+        /** A small picture of each camera about once a second, without playing any: [next] waits for the next one. */
+        fun picturing(context: Context, logins: List<ReolinkLogin>) =
+            ReolinkHelper(context, JSONObject().put("Pictures", org.json.JSONArray(logins.map(::of))))
         private const val MOST_BYTES = 16L shl 20
     }
 }
@@ -119,6 +133,9 @@ internal class ReolinkPlayer(private val context: Context, private val software:
     private val _fixed = MutableStateFlow(false)
     /** The camera has said it can't be moved. */
     val fixed: StateFlow<Boolean> = _fixed.asStateFlow()
+    private val _told = MutableSharedFlow<String>(extraBufferCapacity = 8)
+    /** What came of [ask]: its first word, with " no" when the camera refused. */
+    val told: SharedFlow<String> = _told.asSharedFlow()
     @Volatile private var helper: ReolinkHelper? = null
     private var turning = false
 
@@ -128,6 +145,13 @@ internal class ReolinkPlayer(private val context: Context, private val software:
         turning = way != null
         val to = helper ?: return
         steering.execute { to.move(way ?: "stop") }
+    }
+
+    /** Asks the camera being played for [line] ([ReolinkHelper.tell]); the answer comes in [told]. False when none plays. */
+    fun ask(line: String): Boolean {
+        val to = helper ?: return false
+        steering.execute { to.tell(line) }
+        return true
     }
 
     fun show(view: TextureView) {
@@ -177,6 +201,7 @@ internal class ReolinkPlayer(private val context: Context, private val software:
                     val kind = facts[0].toInt()
                     if (kind == ReolinkHelper.OVER) return@withContext if (picture.shown) End.STOPPED else end(data)
                     if (kind == ReolinkHelper.FIXED) { _fixed.value = true; continue }
+                    if (kind == ReolinkHelper.DONE) { data?.let { _told.tryEmit(it.decodeToString()) }; continue }
                     if (data == null) { picture.check(); continue }
                     if (kind == ReolinkHelper.SOUND) {
                         if (!hears) { sound?.release(); sound = null; continue }

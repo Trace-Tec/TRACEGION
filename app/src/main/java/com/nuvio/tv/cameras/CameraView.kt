@@ -115,10 +115,10 @@ internal fun rememberCameraPlayer(filmPlaying: Boolean): CameraPlayer? {
 
 /**
  * The camera's picture in its own shape, and what's going on while there is none. [inTurns]: it plays now and then, and
- * its last picture stays up in between, without words.
+ * its last picture stays up in between, without words. [under]: a picture of this second, to show until it plays.
  */
 @Composable
-internal fun BoxScope.CameraPicture(player: CameraPlayer, inTurns: Boolean = false) {
+internal fun BoxScope.CameraPicture(player: CameraPlayer, inTurns: Boolean = false, under: android.graphics.Bitmap? = null) {
     val state by player.state.collectAsState()
     var seen by remember(player) { mutableStateOf(false) }
     LaunchedEffect(player, state) { if (state == CameraPlayer.State.LIVE) seen = true }
@@ -129,9 +129,10 @@ internal fun BoxScope.CameraPicture(player: CameraPlayer, inTurns: Boolean = fal
         val picture = Modifier.aspectRatio(shape, matchHeightConstraintsFirst = shape < maxWidth / maxHeight)
         val image = still
         // While it connects, what it showed last: dimmed, under the words.
-        val before = remember(player) { CameraStills[player.link] }
+        val kept = remember(player) { CameraStills[player.link] }
+        val before = under ?: kept
         if (image == null && before != null && state != CameraPlayer.State.LIVE) {
-            Image(before.asImageBitmap(), contentDescription = null, modifier = picture, alpha = 0.5f)
+            Image(before.asImageBitmap(), contentDescription = null, modifier = picture, alpha = if (under != null) 1f else 0.5f)
         }
         if (image != null) Image(image.asImageBitmap(), contentDescription = null, modifier = picture)
         else key(player) {
@@ -153,7 +154,7 @@ internal fun BoxScope.CameraPicture(player: CameraPlayer, inTurns: Boolean = fal
             )
         }
     }
-    if (inTurns && seen && state == CameraPlayer.State.CONNECTING) return
+    if (inTurns && (seen || under != null) && state == CameraPlayer.State.CONNECTING) return
     val words = when (state) {
         CameraPlayer.State.CONNECTING -> R.string.camera_connecting
         CameraPlayer.State.FAILED -> player.failedBecause
@@ -196,7 +197,13 @@ internal fun CameraFullScreen(player: CameraPlayer) {
     DisposableEffect(player) { onDispose { player.move(null) } }
     val picture = remember { FocusRequester() }
     val firstButton = remember { FocusRequester() }
-    LaunchedEffect(player, sound) { player.hear(sound) }
+    val speaker = rememberCameraSpeaker(player)
+    val microphone = if (player.speaks) rememberCameraMicrophone(speaker) else null
+    var speaking by remember(player) { mutableStateOf(false) }
+    var alarming by remember(player) { mutableStateOf(false) }
+    // Not heard while the remote listens: it would take what the camera hears for your words.
+    val heard = sound && microphone?.listening != true
+    LaunchedEffect(player, heard) { player.hear(heard) }
     // The window is silent.
     DisposableEffect(player) { onDispose { player.hear(false) } }
     LaunchedEffect(Unit) { Cameras.load(context) }
@@ -256,6 +263,19 @@ internal fun CameraFullScreen(player: CameraPlayer) {
                     .background(Brush.verticalGradient(listOf(Color.Transparent, NuvioTheme.colors.VideoControlsScrim)))
                     .padding(NuvioTheme.spacing.xl)
             )
+            speaker.now?.let { now ->
+                Text(
+                    if (now == CameraSpeaker.Now.SAYING) stringResource(now.text, speaker.words) else stringResource(now.text),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = NuvioTheme.colors.TextPrimary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()
+                        .background(Brush.verticalGradient(listOf(NuvioTheme.colors.VideoControlsScrim, Color.Transparent)))
+                        .padding(NuvioTheme.spacing.xl)
+                )
+            }
+            if (speaking) SpeakDialog(speaker, microphone) { speaking = false }
+            if (alarming) AlarmDialog(speaker) { alarming = false }
             AnimatedVisibility(controls, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
                 Column(
                     Modifier
@@ -268,7 +288,7 @@ internal fun CameraFullScreen(player: CameraPlayer) {
                     if (cameras.size > 1 && com.nuvio.tv.mobile.keyHintsShown) {
                         Text(stringResource(R.string.camera_switch_hint), style = MaterialTheme.typography.bodyMedium, color = NuvioTheme.colors.TextSecondary)
                     }
-                    Row(Modifier.fillMaxWidth(if (com.nuvio.tv.mobile.rememberIsPhoneDevice()) 1f else 0.6f), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
+                    Row(Modifier.fillMaxWidth(if (com.nuvio.tv.mobile.rememberIsPhoneDevice() || player.speaks) 1f else 0.6f), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
                         NuvioMenuRow(
                             stringResource(R.string.camera_picture_in_picture),
                             onClick = { CameraView.toWindow() },
@@ -284,6 +304,14 @@ internal fun CameraFullScreen(player: CameraPlayer) {
                             onClick = { controls = false; moving = true },
                             modifier = Modifier.weight(1f)
                         )
+                        if (player.speaks) {
+                            NuvioMenuRow(stringResource(R.string.camera_speak), onClick = { speaking = true }, modifier = Modifier.weight(1f))
+                            NuvioMenuRow(
+                                stringResource(if (speaker.alarm) R.string.camera_alarm_stop else R.string.camera_alarm),
+                                onClick = { if (speaker.alarm) speaker.quiet() else alarming = true },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                         // A phone has no remote to change camera or leave with.
                         if (com.nuvio.tv.mobile.rememberIsPhoneDevice()) {
                             if (cameras.size > 1) NuvioMenuRow(stringResource(R.string.now_playing_next), onClick = { pressed++; step(1) }, modifier = Modifier.weight(1f))

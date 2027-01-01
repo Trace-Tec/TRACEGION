@@ -313,12 +313,13 @@ The body of a dialog, menu, drawer or side panel (`skinPanel`, and the Live TV p
 
 ## Menu rows
 
-`NuvioMenuRow`. 219 in 56 files.
+`NuvioMenuRow`. 225 in 57 files.
 
 - `cameras/`
   - `CameraAlertHost.kt` ×2
   - `CameraGrid.kt` ×2
-  - `CameraView.kt` ×5
+  - `CameraSpeak.kt` ×4
+  - `CameraView.kt` ×7
   - `CamerasPanel.kt` ×27
 - `launcher/`
   - `SidebarPageMenu.kt` ×2

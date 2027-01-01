@@ -515,8 +515,13 @@ internal fun MuiGuide(
         // Only the info panel waits. Paging, preview playback and remote actions
         // always use the actual focus, even while the header is showing the last stop.
         var settled by remember(day, groupId) { mutableStateOf(selection) }
-        val waitMs = titlePace.waitMs
-        val panel = if (waitMs > 0 && selection != null && !groupsOpen) {
+        // On a slow box the strip over the times follows once the highlight rests a moment, not at every show it passes:
+        // its logo, title and words took their time from the step itself, most of all while a channel plays beside it.
+        val slow = pictures && com.nuvio.tv.core.performance.PerformanceMode.active.value
+        val waitMs = if (slow) 0L else titlePace.waitMs
+        var rested by remember(day, groupId) { mutableStateOf(selection) }
+        if (slow) LaunchedEffect(selection) { delay(SLOW_STRIP_MS); rested = selection }
+        val panel = if (slow) rested else if (waitMs > 0 && selection != null && !groupsOpen) {
             LaunchedEffect(selection, waitMs) {
                 delay(waitMs)
                 titlePace.reset()
@@ -1493,6 +1498,9 @@ internal class GuideRowSteps {
         job = null
     }
 }
+
+/** How long the highlight rests on a show before a slow box tells about it over the times. */
+private const val SLOW_STRIP_MS = 180L
 
 /** What the guide remembers between key presses: the time Up and Down should land on. */
 private class GuideNav(var anchor: Long) {

@@ -67,6 +67,7 @@ import com.nuvio.tv.ui.components.pageCardShape
 import com.nuvio.tv.ui.components.skinCard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 
 /*
  * The guide with pictures (Guide tools › Display › Pictures in the Guide): every show is a block filled with its own
@@ -90,6 +91,10 @@ private val PICTURE_W = 600.dp
 /** The size it is loaded at, whatever the block's: one copy a show, small enough for a stick with 1 GB. */
 private const val PICTURE_PX_W = 640
 private const val PICTURE_PX_H = 360
+
+/** On a slow box: little more than half of it to read and to hand to the graphics chip. */
+private const val SLOW_PX_W = 480
+private const val SLOW_PX_H = 270
 
 /** Moving quickly through the channels asks for nothing: a picture is looked for once its block has stayed this long. */
 private const val PICTURE_WAIT_MS = 220L
@@ -264,12 +269,16 @@ private fun GuideShowPicture(of: GuidePicture, ground: Color, live: Boolean, pas
     val art by produceState(GuideArtSeen.of(channel, program), channel.key, program.startMs, program.title, broken) {
         if (broken == null && value != null) return@produceState
         delay(PICTURE_WAIT_MS)
+        // Not on the way somewhere: on a slow box each picture looked for and read holds up the next step.
+        androidx.compose.runtime.snapshotFlow { com.nuvio.tv.core.performance.RemoteRest.resting }.first { it }
         value = of.vm.guideArt(channel, program, broken)?.takeIf { it != broken }
         GuideArtSeen.keep(channel, program, value)
     }
     val url = art ?: return
     val context = LocalContext.current
-    val request = remember(url) { ImageRequest.Builder(context).data(url).size(PICTURE_PX_W, PICTURE_PX_H).build() }
+    val request = remember(url) { ImageRequest.Builder(context).data(url).run {
+        if (com.nuvio.tv.core.performance.PerformanceMode.active.value) size(SLOW_PX_W, SLOW_PX_H) else size(PICTURE_PX_W, PICTURE_PX_H)
+    }.build() }
     // Dark under the words, clear at the picture's middle, and gone into the block at its end.
     val dim = if (focused) 0f else if (live) 0.08f else if (past) 0.62f else 0.42f
     AsyncImage(

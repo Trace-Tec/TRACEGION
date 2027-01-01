@@ -26,9 +26,11 @@ import com.nuvio.tv.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -115,6 +117,13 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
 
     /** Turns the camera [way] (up, down, left or right) until it's called with null. */
     fun move(way: String?) { reolink?.move(way) }
+
+    /** Whether it can be asked to sound its alarm and to talk. */
+    val speaks: Boolean get() = reolink != null
+
+    /** Asks the camera to do [line]; what came of it is in [told]. False while it isn't connected. */
+    fun ask(line: String): Boolean = reolink?.ask(line) == true
+    val told: Flow<String> get() = reolink?.told ?: emptyFlow()
 
     fun pause() {
         stopPlaying()

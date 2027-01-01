@@ -77,7 +77,7 @@ shared helpers: `docs/HELPERS.md`.
 - `CameraPlayer.kt`: CameraPlayer
 - `CameraView.kt`: CameraView, rememberCameraPlayer(), CameraPicture(), CameraFullScreen()
 - `Cameras.kt`: Camera, ReolinkLogin, HomeAssistantLogin, Cameras, cameraFrom(), reolinkFrom(), lightLink()
-- `CamerasPanel.kt`: CamerasPanel(), loginRefused(), addReolink()
+- `CamerasPanel.kt`: CamerasPanel(), FormDialog(), loginRefused(), addReolink()
 - `HomeAssistantCameras.kt`: HomeAssistantCameras
 - `OnvifCameras.kt`: OnvifCameras
 - `ReolinkFinder.kt`: ReolinkFinder, words(), addReolinks(), cannotReach()
@@ -1046,7 +1046,7 @@ shared helpers: `docs/HELPERS.md`.
 - `DebridSettingsAuth.kt`: DebridDeviceAuthDialog(), DebridApiKeyDialog(), providerCredentialStatus()
 - `DebridSettingsDialogs.kt`: prepareCountLabel(), DebridPrepareCountDialog(), DebridResolverProviderDialog(), DebridMaxResultsDialog(), DebridSortModeDialog(), DebridSizeRangeDialog(), DebridMultiChoiceDialog(), DebridTextListDialog()
 - `DebridSettingsRules.kt`: streamMaxResultsLabel(), sortProfileLabel(), debridRuleRows(), selectionCountLabel(), sizeRangeLabel(), sortProfileFor(), sortCriteriaForProfile(), DebridSortProfile
-- `DefaultLauncherSettingsContent.kt`: DefaultLauncherSettingsContent(), PageRow(), PageChoice()
+- `DefaultLauncherSettingsContent.kt`: DefaultLauncherSettingsContent(), PageRow(), PageToggle(), PageChoice()
 - `DiscoverSettingsContent.kt`: DiscoverSettingsContent(), DiscoverThumbsPage()
 - `HiddenAppsSettings.kt`: HiddenAppsSettingsRow()
 - `HomeRowDialogsMore.kt`: RowNamesDialog(), LiveTvHomeRowDialog()
@@ -2071,6 +2071,12 @@ shared helpers: `docs/HELPERS.md`.
 - `ModernSidebarBlurPanel.kt`: ModernSidebarBlurPanel()
 - `NuvioApplication.kt`: NuvioApplication
 - `SidebarLabels.kt`: SidebarLabelSizes, SidebarLabel()
+
+## tv/cameras
+
+- `CameraPictures.kt`: CameraPictures, pictureSample(), KeepPicturing()
+- `CameraSpeak.kt`: CameraSpeaker, rememberCameraSpeaker(), rememberCameraMicrophone(), SpeakDialog(), AlarmDialog()
+- `CameraVoice.kt`: CameraVoice, SpokenSound, spokenSound()
 
 ## tv/core/auth
 

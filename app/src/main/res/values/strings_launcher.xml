@@ -354,6 +354,8 @@
     <string name="launcher_settings_section_clock_weather">Quick Settings Bar</string>
     <string name="launcher_settings_top_bar_order">Arrange Your Info Bar</string>
     <string name="launcher_settings_top_bar_order_desc">Choose what shows at the top right of Home, and in what order.</string>
+    <string name="launcher_settings_camera_button">Camera Button on Home</string>
+    <string name="launcher_settings_camera_button_desc">Turn it off if you have no cameras. They stay in Quick Settings.</string>
     <string name="top_bar_editor_hint">Left and Right choose a piece. OK picks it up to move it, and OK again puts it down. Press Down to hide or show it.</string>
     <string name="top_bar_editor_hint_touch">Tap a piece to choose it, then tap the place it should go.</string>
     <string name="top_bar_editor_separate">Separate Profile</string>
@@ -663,6 +665,28 @@
     <string name="cameras_reolinks_none">No Reolink cameras answered. Check that they\'re on and on the same network as this device.</string>
     <string name="cameras_reolink">Reolink by Address</string>
     <string name="cameras_reolink_sub">For a Reolink that Find doesn\'t list, such as the E1</string>
+    <string name="camera_speak">Speak</string>
+    <string name="camera_speak_how">The camera says it out loud, in the TV\'s voice.</string>
+    <string name="camera_speak_how_no_mic">The camera says it out loud, in the TV\'s voice. This TV doesn\'t let apps hear the remote.</string>
+    <string name="camera_speak_remote">Talk into the Remote</string>
+    <string name="camera_speak_listening">Say it into the remote now…</string>
+    <string name="camera_speak_saying">Saying “%1$s”…</string>
+    <string name="camera_speak_said">Said.</string>
+    <string name="camera_speak_refused">This camera didn\'t take it. It may have no speaker, or someone else is talking through it.</string>
+    <string name="camera_speak_no_voice">This TV has no voice to read it out. Turn on text-to-speech in the TV\'s accessibility settings.</string>
+    <string name="camera_phrase_help">Hello, can I help you?</string>
+    <string name="camera_phrase_moment">Someone will be right there.</string>
+    <string name="camera_phrase_package">Please leave the package at the door. Thank you.</string>
+    <string name="camera_phrase_recorded">You are being recorded.</string>
+    <string name="camera_phrase_leave">Please leave the property now.</string>
+    <string name="camera_alarm">Sound Alarm</string>
+    <string name="camera_alarm_stop">Stop Alarm</string>
+    <string name="camera_alarm_ask">Sound the Alarm?</string>
+    <string name="camera_alarm_ask_sub">The camera\'s siren is loud. It sounds for about 10 seconds.</string>
+    <string name="camera_alarm_on">The alarm is sounding. Press OK, then Stop Alarm, to end it.</string>
+    <string name="camera_alarm_over">The alarm is off.</string>
+    <string name="camera_alarm_refused">This camera didn\'t sound an alarm. It may not have one.</string>
+    <string name="camera_no_answer">The camera didn\'t answer. Try again once its picture is moving.</string>
     <string name="camera_ip" translatable="false">192.168.1.20</string>
     <string name="camera_ip_wrong">Enter the camera\'s address on your home network, such as 192.168.1.20.</string>
     <string name="camera_phone_ip_label">IP address</string>

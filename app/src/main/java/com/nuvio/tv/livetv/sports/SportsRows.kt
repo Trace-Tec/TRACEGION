@@ -88,12 +88,12 @@ internal object SportsRows {
 
     /**
      * The rows; with [sport], only that sport's: its teams, its leagues and its games ("Football"
-     * from the top bar shows Arsenal, England and the Premier League, not the NFL).
+     * from the top bar shows Arsenal, England and the Premier League, not the NFL). [main]: see [SportsCatalog.mainRank].
      */
-    fun build(known: List<SportsEvent>, follows: SportsFollows, now: Long, sport: Sport? = null, liveUpcomingTitle: String = "Live & Upcoming", isMine: (SportsEvent) -> Boolean): MyTeamsPage =
-        buildVisible(SportsEventListings.visibleKnown(known, follows, now), follows, now, sport, liveUpcomingTitle, isMine)
+    fun build(known: List<SportsEvent>, follows: SportsFollows, now: Long, sport: Sport? = null, main: Map<String, Int> = emptyMap(), liveUpcomingTitle: String = "Live & Upcoming", isMine: (SportsEvent) -> Boolean): MyTeamsPage =
+        buildVisible(SportsEventListings.visibleKnown(known, follows, now), follows, now, sport, main, liveUpcomingTitle, isMine)
 
-    private fun buildVisible(known: List<SportsEvent>, follows: SportsFollows, now: Long, sport: Sport?, liveUpcomingTitle: String, isMine: (SportsEvent) -> Boolean): MyTeamsPage {
+    private fun buildVisible(known: List<SportsEvent>, follows: SportsFollows, now: Long, sport: Sport?, main: Map<String, Int>, liveUpcomingTitle: String, isMine: (SportsEvent) -> Boolean): MyTeamsPage {
         if (sport != null) {
             fun of(id: String) = SportsCatalog.league(id)?.sport == sport
             val f = follows.copy(
@@ -102,7 +102,7 @@ internal object SportsRows {
                 pins = follows.pins.filter { of(it) },
                 words = emptyList()
             )
-            return buildVisible(known.filter { of(it.leagueId) }, f, now, null, liveUpcomingTitle, isMine)
+            return buildVisible(known.filter { of(it.leagueId) }, f, now, null, main, liveUpcomingTitle, isMine)
         }
         val rows = ArrayList<SportsRow>()
 
@@ -111,7 +111,12 @@ internal object SportsRows {
             // A league on your top bar counts too: its live games belong up here, not only in its own row.
             (isMine(ev) || ev.leagueId in follows.pins) && (ev.state == GameState.LIVE ||
                 (ev.state == GameState.PRE && ev.startMs in (now - 3 * HOUR)..(now + 8 * DAY)))
-        }.sortedWith(compareBy<SportsEvent> { if (it.state == GameState.LIVE) 0 else 1 }.thenBy { it.startMs })
+        }.sortedWith(
+            // On now: the main leagues ([main]) first. Coming up: by time, and those first among games that start together.
+            compareBy<SportsEvent> { if (it.state == GameState.LIVE) 0 else 1 }
+                .thenBy { if (it.state == GameState.LIVE) main[it.leagueId] ?: main.size else 0 }
+                .thenBy { it.startMs }.thenBy { main[it.leagueId] ?: main.size }
+        )
             .take(24)
         if (soon.isNotEmpty()) rows += SportsRow("up", liveUpcomingTitle, SportsRow.Kind.UPCOMING, events = soon)
 

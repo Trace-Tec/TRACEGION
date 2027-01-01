@@ -35,4 +35,13 @@ class CameraGridTest {
         CameraView.close()
         assertTrue(!CameraView.grid && CameraView.camera == null)
     }
+
+    @Test
+    fun readsPicturesNoBiggerThanTheScreenShowsThem() {
+        assertEquals(1, pictureSample(640))
+        assertEquals(1, pictureSample(896))
+        assertEquals(2, pictureSample(1280))
+        assertEquals(4, pictureSample(2560))
+        assertEquals(1, pictureSample(-1))
+    }
 }

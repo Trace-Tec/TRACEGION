@@ -215,7 +215,7 @@ private fun Note(text: String) = Text(text, style = MaterialTheme.typography.bod
 
 /** A dialog with fields or rows; its content puts the FocusRequester it's given on what has the highlight first. */
 @Composable
-private fun FormDialog(title: Int, onDismiss: () -> Unit, subtitle: Int? = null, content: @Composable ColumnScope.(FocusRequester) -> Unit) {
+internal fun FormDialog(title: Int, onDismiss: () -> Unit, subtitle: Int? = null, content: @Composable ColumnScope.(FocusRequester) -> Unit) {
     NuvioDialog(
         onDismiss = onDismiss,
         title = stringResource(title),

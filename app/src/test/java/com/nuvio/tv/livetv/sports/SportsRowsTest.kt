@@ -26,6 +26,39 @@ class SportsRowsTest {
     }
 
     @Test
+    fun theMainLeaguesComeFirst() {
+        val main = SportsCatalog.mainRank(SportsSettings(region = "US"))
+        assertEquals(
+            listOf("football/nfl", "football/college-football", "basketball/nba", "basketball/mens-college-basketball",
+                "basketball/womens-college-basketball", "basketball/wnba"),
+            main.entries.sortedBy { it.value }.map { it.key }
+        )
+        main.keys.forEach { assertNotNull(it, SportsCatalog.league(it)) }
+        // Your own order, once you have moved one.
+        val mine = SportsCatalog.mainRank(SportsSettings(region = "US", leagueOrder = listOf("basketball/wnba", "basketball/nba")))
+        assertEquals(main.keys, mine.keys)
+        assertTrue(mine.getValue("basketball/wnba") < mine.getValue("basketball/nba"))
+        assertTrue(SportsCatalog.mainRank(SportsSettings(region = "UK")).isEmpty())
+    }
+
+    @Test
+    fun whatIsOnNowStartsWithTheMainLeagues() {
+        val known = listOf(
+            event("hockey", "hockey/nhl", now - 2 * hour, GameState.LIVE),
+            event("wnba", "basketball/wnba", now - hour, GameState.LIVE),
+            event("nfl", "football/nfl", now - hour / 2, GameState.LIVE),
+            event("baseball soon", "baseball/mlb", now + hour),
+            event("nfl later", "football/nfl", now + 2 * hour),
+            event("nba with baseball", "basketball/nba", now + hour),
+        )
+        val rows = SportsRows.build(known, SportsFollows(pins = known.map { it.leagueId }.distinct()), now, main = SportsCatalog.mainRank(SportsSettings(region = "US"))) { true }
+        assertEquals(
+            listOf("nfl", "wnba", "hockey", "nba with baseball", "baseball soon", "nfl later"),
+            rows.rows.first { it.kind == SportsRow.Kind.UPCOMING }.events.map { it.id }
+        )
+    }
+
+    @Test
     fun onlyTwoSidedGamesOutsideEventLeaguesSkipPosterLookups() {
         val league = SportsCatalog.league("football/nfl")
         assertFalse(SportsPosters.wants(event("teams"), league))

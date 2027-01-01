@@ -563,6 +563,21 @@ object SportsCatalog {
         return out
     }
 
+    /** The leagues that come before all others where American football leads: on now, coming up and finished. */
+    private val MAIN = listOf(
+        "football/nfl", "football/college-football", "basketball/nba",
+        "basketball/mens-college-basketball", "basketball/womens-college-basketball", "basketball/wnba",
+    )
+
+    /** The place of each main league, first is 0; the others have none. In your own order once you have moved one. */
+    fun mainRank(s: SportsSettings): Map<String, Int> {
+        if (regionOf(s) in OTHER_FIRST) return emptyMap()
+        val ids = if (MAIN.none { it in s.leagueOrder }) MAIN else ordered(s).map { it.id }.filter { it in MAIN }
+        return ids.withIndex().associate { (i, id) -> id to i }
+    }
+
+    private val OTHER_FIRST = setOf("UK", "IE", "AU", "CA")
+
     /** Leagues in the order the region cares about them. */
     fun ordered(s: SportsSettings): List<League> {
         val region = regionOf(s)

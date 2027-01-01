@@ -15,11 +15,19 @@ import (
 // watch tells what the cameras see, without their pictures: one program for all of them. Each time someone or something
 // comes into view it writes kindSeen, with the camera's place in the list where a frame has its time, and what it is.
 func watch(in *bufio.Reader, out io.Writer, cameras []request, port int) {
+	each(in, out, cameras, func(ctx context.Context, cfg bc.Config, tell func(kind int64, what []byte)) error {
+		return watchOne(ctx, cfg, func(what string) { tell(kindSeen, []byte(what)) })
+	}, port)
+}
+
+// each keeps one connection to every camera and runs do on it, again after a while when it ends, until the launcher closes
+// the input. What is told comes with the camera's place in the list.
+func each(in *bufio.Reader, out io.Writer, cameras []request, do func(context.Context, bc.Config, func(int64, []byte)) error, port int) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go func() { _, _ = io.Copy(io.Discard, in); cancel() }() // until the launcher closes it, or is gone
 	var mu sync.Mutex
-	tell := func(kind int64, camera int, what string) {
+	tell := func(kind int64, camera int, what []byte) {
 		mu.Lock()
 		defer mu.Unlock()
 		facts := [8]int64{kind, int64(camera), 7: int64(len(what))}
@@ -27,7 +35,7 @@ func watch(in *bufio.Reader, out io.Writer, cameras []request, port int) {
 			cancel()
 			return
 		}
-		if _, err := io.WriteString(out, what); err != nil {
+		if _, err := out.Write(what); err != nil {
 			cancel()
 		}
 	}
@@ -39,7 +47,7 @@ func watch(in *bufio.Reader, out io.Writer, cameras []request, port int) {
 			wait := first
 			for ctx.Err() == nil {
 				began := time.Now()
-				err := watchOne(ctx, bc.Config{Host: q.Host, Port: port, Username: q.User, Password: q.Password, Timeout: 8 * time.Second}, func(what string) { tell(kindSeen, i, what) })
+				err := do(ctx, bc.Config{Host: q.Host, Port: port, Username: q.User, Password: q.Password, Timeout: 8 * time.Second}, func(kind int64, what []byte) { tell(kind, i, what) })
 				if why := code(err); why == "LOGIN" || why == "ACCOUNT" {
 					return // asking again and again would lock the camera
 				}
