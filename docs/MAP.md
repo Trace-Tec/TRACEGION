@@ -2075,7 +2075,7 @@ shared helpers: `docs/HELPERS.md`.
 ## tv
 
 - `LaunchIntentReplay.kt`: isFreshLaunchIntent()
-- `MainActivity.kt`: LocalSidebarExpanded, LocalRootContentInset, LocalForkPageInset, LocalOpenSidebar, LocalContentFocusRequester, SplashBackground, LocalSplashBackground, SIDEBAR_AUTO_COLLAPSE_DELAY_MS, SIDEBAR_FOCUS_RECOVERY_ATTEMPTS, MAX_SUPPORTED_FONT_SCALE, +4
+- `MainActivity.kt`: LocalSidebarExpanded, LocalRootContentInset, LocalHomeContentInset, LocalForkPageInset, LocalOpenSidebar, LocalContentFocusRequester, SplashBackground, LocalSplashBackground, SIDEBAR_AUTO_COLLAPSE_DELAY_MS, SIDEBAR_FOCUS_RECOVERY_ATTEMPTS, +5
 - `ModernSidebarBlurPanel.kt`: ModernSidebarBlurPanel()
 - `NuvioApplication.kt`: NuvioApplication
 - `SidebarLabels.kt`: SidebarLabelSizes, SidebarLabel()
@@ -3024,7 +3024,7 @@ shared helpers: `docs/HELPERS.md`.
 - `MuiFootballMenu.kt`: FootballMenu
 - `MuiGamePage.kt`: MuiGamePage(), GamePageColumn(), rememberGamePageTop(), SectionHead(), ReadBlock(), playingKeyForPage(), gamePageFocus(), GameChannelHeader()
 - `MuiGamePanel.kt`: MuiGamePanelCard()
-- `MuiGuide.kt`: MuiGuide(), MuiGuideShowMenu(), GuideProgramDescription(), guideRenderWindow(), archiveRenderWindow(), guideHistoryStart(), guideRowShows(), adjacentGuideShow(), canStepLeft(), GuideLeftRepeats, +5
+- `MuiGuide.kt`: MuiGuide(), MuiGuideShowMenu(), GuideProgramDescription(), guideRenderWindow(), guideReach(), guideShowsNear(), archiveRenderWindow(), guideHistoryStart(), guideRowShows(), adjacentGuideShow(), +7
 - `MuiGuideDisplay.kt`: MuiDisplayTab, MuiGuideDisplayPanel()
 - `MuiHighlights.kt`: HighlightsRow()
 - `MuiKit.kt`: MuiThemeColors, Mui, MuiScale(), LocalMuiK, LocalMuiScaled, MuiTopClock(), muiScreenBackground(), muiCard(), MuiMargin, MuiTopBarHeight, +55

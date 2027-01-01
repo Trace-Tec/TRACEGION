@@ -172,7 +172,7 @@ internal fun GuideNowPlaying(
 
 /** What a block needs besides its title and times. Equal while nothing about the show changed, so a block isn't drawn up again when the highlight only passes its row. */
 @androidx.compose.runtime.Immutable
-internal data class GuidePicture(val vm: LiveTvViewModel, val channel: LiveChannel, val program: EpgProgram, val now: Long)
+internal data class GuidePicture(val vm: LiveTvViewModel, val channel: LiveChannel, val program: EpgProgram, val now: Long, /** No words that slide. */ val still: Boolean = false)
 
 @Composable
 internal fun GuidePictureFace(
@@ -329,7 +329,7 @@ private fun GuidePictureWords(
     val narrow = w < 170.dp
     val twoLines = w < 330.dp
     val quiet = if (past && !focused) Mui.Dim else Mui.Text
-    val slide = focused && !moving()
+    val slide = focused && !of.still && !moving()
     // Once you stay on a channel, not on every one you pass.
     // Watched from the side: reading it here drew up every block of the row again with each step up or down.
     val isOn by androidx.compose.runtime.rememberUpdatedState(rowOn)
@@ -341,7 +341,7 @@ private fun GuidePictureWords(
     }
     // Two lines are enough for most titles of a short show; one that is still cut goes on one line to slide.
     var cut by remember(title, w) { mutableStateOf(false) }
-    val slideTitle = titles && !moving() && (!twoLines || cut)
+    val slideTitle = titles && !of.still && !moving() && (!twoLines || cut)
     Column(
         Modifier.fillMaxSize().padding(start = if (narrow) 10.dp else 16.dp, end = 10.dp, bottom = 3.dp),
         verticalArrangement = Arrangement.Center,

@@ -104,7 +104,7 @@ internal fun LegacySidebarScaffold(
     rootRoutes: Set<String>,
     drawerItems: List<DrawerItem>,
     selectedDrawerRoute: String?,
-    sidebarCollapsed: Boolean,
+    sidebarCollapsed: Boolean, // It slides away, on every page but Home
     hideBuiltInHeaders: Boolean,
     onNavigate: (String) -> Unit,
     onExitApp: () -> Unit,
@@ -146,7 +146,7 @@ internal fun LegacySidebarScaffold(
     val sidebarTokens = NuvioComponents.tokens.sidebar
     // Monolith's slab shows its narrow side to the right of the menu.
     val slabSide = if (NuvioTheme.skin.monolith) com.nuvio.tv.ui.components.SLAB_SIDE + NuvioTheme.spacing.hairline else NuvioTheme.spacing.none
-    val closedDrawerWidth = if (sidebarCollapsed) NuvioTheme.spacing.none else classicSidebarWidth() + slabSide
+    val closedDrawerWidth = classicSidebarWidth() + slabSide
     val pill = NuvioTheme.skin.sideMenuPill
     // Against the edge, the closed menu is only as wide as its entries and an even margin, so the icons stand in its middle.
     val itemInset = if (pill) SIDE_PILL_INSET else SIDE_BAR_INSET
@@ -166,7 +166,9 @@ internal fun LegacySidebarScaffold(
     var legacyDrawerInteractionVersion by remember { mutableStateOf(0) }
     // Closed, but still up beside the page for a while.
     var menuStays by remember { mutableStateOf(false) }
-
+    // Home keeps its menu beside it (not a phone, which has no room for it).
+    val phone = com.nuvio.tv.mobile.rememberIsPhoneDevice()
+    val slides = sidebarCollapsed && (phone || currentRoute != Screen.Home.route)
 
     BackHandler(
         enabled = currentRoute in rootRoutes &&
@@ -263,8 +265,8 @@ internal fun LegacySidebarScaffold(
     // Left alone, a menu that slides away does so by itself, back onto the page it was opened from. Not while a page is
     // being moved, nor under the menu that holding OK brings up.
     val windowFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
-    LaunchedEffect(drawerState.currentValue, legacyDrawerInteractionVersion, sidebarCollapsed, sidebarCarrying, windowFocused, showSidebar) {
-        if (!sidebarCollapsed || !showSidebar || !windowFocused || sidebarCarrying != null || drawerState.currentValue != DrawerValue.Open) return@LaunchedEffect
+    LaunchedEffect(drawerState.currentValue, legacyDrawerInteractionVersion, slides, sidebarCarrying, windowFocused, showSidebar) {
+        if (!slides || !showSidebar || !windowFocused || sidebarCarrying != null || drawerState.currentValue != DrawerValue.Open) return@LaunchedEffect
         kotlinx.coroutines.delay(MENU_ALONE_MS)
         menuStays = false // It has had its time
         pendingContentFocusTransfer = true
@@ -274,26 +276,33 @@ internal fun LegacySidebarScaffold(
     // Left for the page beside it, the menu stays up as long again, over the page, before it slides away. Not over a page
     // without a menu (full screen), nor on a phone, where it would be in the way of a finger.
     val menuOpen = drawerState.currentValue == DrawerValue.Open
-    val phone = com.nuvio.tv.mobile.rememberIsPhoneDevice()
-    LaunchedEffect(menuOpen, sidebarCollapsed, showSidebar) {
+    LaunchedEffect(menuOpen, slides, showSidebar) {
         if (menuOpen) { menuStays = !phone; return@LaunchedEffect }
-        if (menuStays && sidebarCollapsed && showSidebar) kotlinx.coroutines.delay(MENU_ALONE_MS)
+        if (menuStays && slides && showSidebar) kotlinx.coroutines.delay(MENU_ALONE_MS)
         menuStays = false
     }
 
     // Hidden (Settings > Layout): the menu slides off the screen a while after the highlight leaves it, and back when it returns.
     val away = animateFloatAsState(
-        targetValue = if (sidebarCollapsed && !menuOpen && !menuStays) 1f else 0f,
+        targetValue = if (slides && !menuOpen && !menuStays) 1f else 0f,
         animationSpec = tween(SLIDE_MS, easing = FastOutSlowInEasing),
         label = "sidebarAway" // theme-check: ok: animation debug label
     )
+
+    // Home's strip of icons. It leaves as the strip it was; out of sight it turns into the whole menu, ready to come back.
+    var strip by remember { mutableStateOf(!slides) }
+    LaunchedEffect(slides, menuOpen, menuStays) {
+        if (slides && !menuOpen && !menuStays) kotlinx.coroutines.delay(SLIDE_MS + 50L)
+        strip = !slides
+    }
+    val whole = menuOpen || (slides && (!strip || menuStays))
 
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = { drawerValue ->
             if (showSidebar || legacySidebarPresence > 0.01f) {
                 // A menu that slides away is always laid out open, and only moved: nothing is measured again on its way.
-                val drawerWidth = if (sidebarCollapsed || drawerValue == DrawerValue.Open) openDrawerWidth else closedDrawerWidth
+                val drawerWidth = if (whole || drawerValue == DrawerValue.Open) openDrawerWidth else closedDrawerWidth
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
@@ -313,7 +322,7 @@ internal fun LegacySidebarScaffold(
                                 .padding(start = SIDE_PILL_MARGIN, end = slabSide.coerceAtMost((drawerWidth - SIDE_PILL_MARGIN).coerceAtLeast(NuvioTheme.spacing.none)))
                                 .then(
                                     if (drawerWidth <= SIDE_PILL_MARGIN) Modifier
-                                    else if (NuvioTheme.skin.monolith) Modifier.monolithSlab(NuvioTheme.shapes.sidebar, open = sidebarCollapsed || drawerValue == DrawerValue.Open)
+                                    else if (NuvioTheme.skin.monolith) Modifier.monolithSlab(NuvioTheme.shapes.sidebar, open = whole || drawerValue == DrawerValue.Open)
                                     else Modifier.skinPanel(
                                         androidx.compose.foundation.shape.RoundedCornerShape(com.nuvio.tv.ui.theme.softCorner(sidebarTokens.panelRadius)),
                                         // Not FLOATING: its blurred copy of the page held up the first frame of every opening.
@@ -338,7 +347,7 @@ internal fun LegacySidebarScaffold(
                             }
                         }
                 ) {
-                    val isExpanded = sidebarCollapsed || drawerValue == DrawerValue.Open
+                    val isExpanded = whole || drawerValue == DrawerValue.Open
                     // At once: growing them measured every entry again in every frame, just when the menu has to feel quick.
                     val itemWidth = if (isExpanded) openDrawerItemWidth else NuvioTheme.sizes.avatars.md
 
@@ -537,6 +546,7 @@ internal fun LegacySidebarScaffold(
             CompositionLocalProvider(
                 LocalSidebarExpanded provides (drawerState.currentValue == DrawerValue.Open),
                 LocalRootContentInset provides rootContentInset,
+                com.nuvio.tv.LocalHomeContentInset provides if (sidebarCollapsed && !phone) classicSidebarOffset() else null,
                 LocalForkPageInset provides forkPageInset,
                 LocalContentFocusRequester provides contentFocusRequester,
                 LocalOpenSidebar provides {

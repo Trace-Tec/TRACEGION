@@ -612,6 +612,9 @@ internal fun MuiGuide(
         }
     }
 
+    // A slow box with a channel playing: nothing slides by itself. Words on the move drew the whole guide again in every
+    // frame, for as long as the highlight stayed on a show.
+    val still = playing != null && com.nuvio.tv.core.performance.PerformanceMode.active.value
     val ppmPx = with(density) { ppm.toPx() }
     val nameWPx = with(density) { nameW.toPx() }
     // Keep the full focus path for long jumps, but avoid measuring titles for hours beyond the
@@ -628,6 +631,14 @@ internal fun MuiGuide(
                 windowStart < baseStart -> archiveRenderWindow(windowStart, scroll.value, scroll.viewportSize, ppmPx, wPx - nameWPx.toInt())
                 else -> guideRenderWindow(windowStart, scroll.value, scroll.viewportSize, ppmPx)
             }
+        }
+    }
+    // The shows a row has at all. Early in the day the page reaches to midnight, and every row that scrolled in made a
+    // box for each show of those hours. In the earlier hours of catch-up, whose steps count on them all, it still does.
+    val reach by remember(hScroll, ppmPx, windowStart, baseStart, exposeAll) {
+        val scroll = hScroll
+        androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) {
+            if (exposeAll || windowStart < baseStart) null else guideReach(windowStart, scroll.value, scroll.viewportSize, ppmPx)
         }
     }
     // Up and Down at the ends of the list: a tap goes round, a hold stops; held on at the top, up to the tabs.
@@ -1193,7 +1204,9 @@ internal fun MuiGuide(
                                 }
                                 val english = englishOf(ch)
                                 // Rows can lose leading cells while the selected programme remains on screen.
-                                for (p in inWindow) androidx.compose.runtime.key(p.startMs) {
+                                val near = reach
+                                val kept = remember(inWindow, near, now) { guideShowsNear(inWindow, near, now) }
+                                for (p in kept) androidx.compose.runtime.key(p.startMs) {
                                     val s = maxOf(p.startMs, windowStart)
                                     val e = minOf(p.stopMs, windowEnd)
                                     val x = ppm * ((s - windowStart) / 60_000L).toInt()
@@ -1219,7 +1232,7 @@ internal fun MuiGuide(
                                         replay = replay,
                                         requester = reqFor(cellKey(ch, p)), scrollPx = { hScroll.value },
                                         moving = { holdingLeft },
-                                        picture = if (pictures) GuidePicture(vm, ch, p, now) else null,
+                                        picture = if (pictures) GuidePicture(vm, ch, p, now, still) else null,
                                         viewPx = { hScroll.viewportSize }, rowOn = { rowSel && !groupsOpen },
                                         onFocus = {
                                             onName = false
@@ -1383,6 +1396,24 @@ internal fun guideRenderWindow(start: Long, offset: Int, width: Int, pixelsPerMi
     val left = kotlin.math.floor(offset / slot).toLong() - 1
     val right = kotlin.math.ceil((offset.toDouble() + width) / slot).toLong() + 1
     return (start + left * HALF_HOUR)..(start + right * HALF_HOUR)
+}
+
+/** The stretch a row's shows are made for: what is on screen and three hours each side, in steps of two hours so that few moves change it. */
+internal fun guideReach(start: Long, offset: Int, width: Int, pixelsPerMinute: Float): LongRange? {
+    if (width <= 0 || pixelsPerMinute <= 0f) return null
+    val step = 120.0 * pixelsPerMinute
+    val left = kotlin.math.floor((offset - 1.5 * step) / step).toLong()
+    val right = kotlin.math.ceil((offset + width + 1.5 * step) / step).toLong()
+    return (start + left * 4 * HALF_HOUR)..(start + right * 4 * HALF_HOUR)
+}
+
+/** The [shows] within [reach], one more on each side so Left and Right always have somewhere to go, and what is on [now], where Back goes. */
+internal fun guideShowsNear(shows: List<EpgProgram>, reach: LongRange?, now: Long): List<EpgProgram> {
+    if (reach == null) return shows
+    fun inReach(p: EpgProgram) = p.stopMs > reach.first && p.startMs < reach.last
+    val before = shows.filter { it.stopMs <= reach.first }.maxByOrNull { it.startMs }
+    val after = shows.filter { it.startMs >= reach.last }.minByOrNull { it.startMs }
+    return shows.filter { inReach(it) || it === before || it === after || it.isLive(now) }
 }
 
 /** Keep a small band of titles ready while moving back. Focus still moves one show at a time. */

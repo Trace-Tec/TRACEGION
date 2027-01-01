@@ -1044,7 +1044,7 @@
     <string name="layout_section_card_depth_desc">Edge light and sheen on image cards.</string>
     <string name="layout_section_custom_poster_desc">Use artwork from an external poster service.</string>
     <string name="layout_collapse_sidebar">Hide Sidebar</string>
-    <string name="layout_collapse_sidebar_sub">Slides off the screen when you leave it. Go left, or press Back, to bring it back.</string>
+    <string name="layout_collapse_sidebar_sub">Slides off the screen when you leave it, on every page but Home. Go left, or press Back, to bring it back.</string>
     <string name="layout_hide_calendar">Hide Calendar</string>
     <string name="layout_hide_calendar_sub">Remove Calendar from the sidebar.</string>
     <string name="layout_hide_floating_pill">Hide Floating Pill</string>

@@ -180,6 +180,9 @@ import androidx.lifecycle.Lifecycle
 val LocalSidebarExpanded = compositionLocalOf { false }
 val LocalRootContentInset = compositionLocalOf { 0.dp }
 
+/** Home's own, where its menu stays while it slides away on every other page; null: as the others. */
+val LocalHomeContentInset = compositionLocalOf<androidx.compose.ui.unit.Dp?> { null }
+
 /** Live TV fork pages' room for the older side menu (only while the menu is showing). */
 val LocalForkPageInset = compositionLocalOf { 0.dp }
 

@@ -57,6 +57,27 @@ class GuideRenderWindowTest {
         }
     }
 
+    @Test fun rowsOnlyHaveTheShowsNearTheScreen() {
+        val hour = 3_600_000L
+        val start = 100 * hour
+        val day = (0 until 24).map { com.nuvio.tv.livetv.model.EpgProgram(start + it * hour, start + (it + 1) * hour, "Show $it") }
+        fun at(hours: Int) = guideShowsNear(day, guideReach(start, hours * 300, 600, 5f), now = start + hour / 2).map { ((it.startMs - start) / hour).toInt() }
+        assertEquals("two hours on screen and some on each side", (0..6).toList(), at(0))
+        // What is on now stays, wherever the times are.
+        assertEquals(listOf(0) + (7..16).toList(), at(11))
+        assertEquals(day, guideShowsNear(day, null, start))
+        // A gap as long as the reach still has a way to both sides.
+        val far = listOf(day[0], day[23])
+        assertEquals(far, guideShowsNear(far, guideReach(start, 11 * 300, 600, 5f), start + 12 * hour))
+        assertNull(guideReach(start, 0, 0, 5f))
+        // Every step along the times has what is on screen and two hours around it.
+        for (offset in 0..7200 step 7) {
+            val reach = requireNotNull(guideReach(start, offset, 600, 5f))
+            val from = start + (offset * 60_000.0 / 5f).toLong()
+            assertTrue(from - 2 * hour >= reach.first && from + 4 * hour <= reach.last)
+        }
+    }
+
     @Test fun renderWindowCoversPartialSlotsAndTheirNeighbours() {
         val halfHour = 1_800_000L
         val origin = 11L * halfHour

@@ -175,7 +175,9 @@ private fun NavGraphBuilder.rootComposable(
     content: @Composable (NavBackStackEntry) -> Unit
 ) {
     composable(route) { backStackEntry ->
-        PageBesideMenu(insetForMargin(LocalRootContentInset.current, margin)) {
+        // By the page, not by where you are: neither page moves while one makes way for the other.
+        val beside = com.nuvio.tv.LocalHomeContentInset.current.takeIf { route == Screen.Home.route } ?: LocalRootContentInset.current
+        PageBesideMenu(insetForMargin(beside, margin)) {
             com.nuvio.tv.launcher.LauncherSectionBack(route) // Back opens the side menu
             WithPageCards(route) { content(backStackEntry) }
         }
