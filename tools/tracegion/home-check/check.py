@@ -142,20 +142,39 @@ def menu():
         time.sleep(3)
         if page() < before * 0.7:
             break
-    up = strip()
     shot("menu-open")
     d.press("right")
+    time.sleep(3)
+    left = strip()
+    shot("home-left")
+    time.sleep(10)
+    later = strip()
+    shot("home-later")
+    say("the menu stays on Home", like(left, later) > 0.9, f"{like(left, later):.0%} the same")
+    # To the Library, by the menu.
+    keys("left", "left", "down", "down", "down")
+    up = strip()
+    shot("menu-library")
+    d.press("center")
     time.sleep(4)
     left = strip()
-    shot("menu-left")
-    time.sleep(8)
+    shot("library-left")
+    time.sleep(9)
     gone = strip()
-    shot("menu-gone")
+    shot("library-later")
     stays, goes = like(up, left), like(up, gone)
-    good = stays > 0.75 and goes < stays - 0.15
-    print(("PASS  " if good else "FAIL  ") + f"the menu stays four seconds after it was left, and is gone after twelve  ({stays:.0%} the same, then {goes:.0%})", flush=True)
+    say("on another page it stays four seconds, and is gone after thirteen", stays > 0.75 and goes < stays - 0.15, f"{stays:.0%} the same, then {goes:.0%}")
+    home("Home from the Library")
+    time.sleep(4)
+    shot("home-again")
+    say("back on Home the menu is there", like(later, strip()) > 0.6, f"{like(later, strip()):.0%} the same")
+
+
+def say(what, good, more):
+    print(("PASS  " if good else "FAIL  ") + f"{what}  ({more})", flush=True)
     if not good:
-        failed.append("menu")
+        failed.append(what)
+
 
 
 setup()

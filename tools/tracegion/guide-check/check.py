@@ -4,6 +4,7 @@ Each app given is measured in turn on the same emulator, the first one again at 
 turns is noise. The pictures a real TV would drop can't be counted here (there is no graphics chip); the time the app
 needs for a step can, and that is what makes a slow stick miss them.
 """
+import io
 import json
 import os
 import re
@@ -12,6 +13,7 @@ import sys
 import time
 
 import uiautomator2
+from PIL import Image
 
 APP = "com.tracegion.launcher"
 SHOTS = os.environ["SHOTS"]
@@ -85,6 +87,9 @@ def past(now):
 
 
 def setup():
+    # One in the night, when the guide's page reaches to the next midnight.
+    ahead = (1 - time.gmtime().tm_hour) % 24
+    sh(f"setprop persist.sys.timezone Etc/GMT{'-' if ahead <= 12 else '+'}{ahead if ahead <= 12 else 24 - ahead}")
     sh("settings put global window_animation_scale 0; settings put secure show_ime_with_hard_keyboard 0")
     start()
     time.sleep(16)
@@ -120,12 +125,23 @@ def open_guide():
         sys.exit("the guide isn't there")
 
 
+def screen(name):
+    """A picture without the helper that reads the screen: with it on, the guide writes out every show for it."""
+    taken[0] += 1
+    data = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
+    Image.open(io.BytesIO(data)).convert("RGB").resize((960, 540)).save(f"{SHOTS}/{taken[0]:02d}-{name}.png")
+
+
 def play():
     """A channel in the preview: OK plays it there, or full screen first."""
-    keys("center")
-    time.sleep(12)
+    if "You're watching" not in words():  # it plays the last channel by itself
+        keys("center")
+        time.sleep(12)
+    now = words()
     shot("playing")
-    print("   playing:", words()[:300], flush=True)
+    print("   playing:", now[:300], flush=True)
+    if "You're watching" not in now:
+        sys.exit("no channel plays in the guide")
     print("   video:", sh("dumpsys media.metrics | grep -c codec; dumpsys SurfaceFlinger --list | grep -i surfaceview | head -3").replace("\n", " "), flush=True)
 
 
@@ -202,23 +218,25 @@ for turn, app in enumerate(apps + apps[:1] if len(apps) > 1 else apps):
         setup()
         device = keyboard()
         print("keyboard", device)
-    sh(f"cmd package compile -m speed-profile {APP}")
+    sh(f"cmd package compile -f -m speed {APP}")
     open_guide()
     down = [(DOWN, 25, 0.15), (UP, 25, 0.15)]
     across = [(RIGHT, 15, 0.2), (LEFT, 15, 0.2)]
     slowly = [(DOWN, 12, 0.8), (UP, 12, 0.8)]
-    measure(f"{label} nothing playing, up and down", device, down)
     play()
-    measure(f"{label} playing, up and down", device, down)
-    measure(f"{label} playing, up and down again", device, down)
-    measure(f"{label} playing, one step at a time", device, slowly)
-    measure(f"{label} playing, along the times", device, across)
-    shot("after")
+    d.stop_uiautomator()
+    time.sleep(4)
+    print("   reads the screen:", sh("settings get secure enabled_accessibility_services").strip(), sh("dumpsys accessibility | grep -iE 'UiAutomation|Enabled services' | head -3").strip().replace("\n", " "), flush=True)
+    measure(f"{label} up and down", device, down)
+    measure(f"{label} up and down again", device, down)
+    measure(f"{label} one step at a time", device, slowly)
+    measure(f"{label} along the times", device, across)
+    screen("after")
     pid = sh(f"pidof {APP}").strip()
     before, began = threads(pid), time.time()
     time.sleep(12)
     after = threads(pid)
-    print(f"RESULT {label} playing, nothing pressed: " + ", ".join(
+    print(f"RESULT {label} nothing pressed: " + ", ".join(
         f"{after[t][0]} {(after[t][1] - before.get(t, (0, 0))[1]) / (time.time() - began):.1f}%"
         for t in sorted(after, key=lambda t: before.get(t, (0, 0))[1] - after[t][1])[:8]), flush=True)
     if turn == len(apps) - 1:
