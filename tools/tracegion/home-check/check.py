@@ -132,12 +132,16 @@ def menu():
         else:
             break
         time.sleep(7)
-    for _ in range(2):  # the first Back can go to the top of the page
+    def page():
+        """How bright the page beside the menu is: an open menu dims it."""
+        return sum(d.screenshot().convert("L").crop((500, 200, 1900, 1000)).resize((70, 40)).tobytes())
+
+    for _ in range(4):  # the first Backs can go up the page
+        before = page()
         d.press("back")
         time.sleep(3)
-    if not (d(text="Library").exists and d(text="What's New").exists):  # lower down the page it takes one more
-        d.press("back")
-        time.sleep(3)
+        if page() < before * 0.7:
+            break
     up = strip()
     shot("menu-open")
     d.press("right")
