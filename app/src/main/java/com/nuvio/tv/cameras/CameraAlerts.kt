@@ -137,6 +137,7 @@ object CameraAlerts {
             // The helper is gone.
         } finally {
             closing.cancel()
+            helper.close() // Cancelled while the helper was starting, [closing] never ran
         }
     }
 

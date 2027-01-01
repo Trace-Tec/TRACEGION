@@ -68,21 +68,17 @@ internal class CameraPictures {
         }
     }
 
-    private suspend fun listen(context: Context, cameras: List<Camera>) = coroutineScope {
-        val helper = try {
-            withContext(Dispatchers.IO) { ReolinkHelper.picturing(context, cameras.mapNotNull { it.reolink }) }
-        } catch (_: IOException) { return@coroutineScope }
+    private suspend fun listen(context: Context, cameras: List<Camera>) = withContext(Dispatchers.IO) {
+        val helper = try { ReolinkHelper.picturing(context, cameras.mapNotNull { it.reolink }) } catch (_: IOException) { return@withContext }
         // Reading waits for the cameras and can't be cancelled: closing the helper ends it.
         val closing = launch { try { awaitCancellation() } finally { helper.close() } }
         val facts = LongArray(7)
         try {
             while (isActive) {
-                val (camera, picture) = withContext(Dispatchers.IO) {
-                    val jpeg = helper.next(facts)
-                    if (facts[0].toInt() != ReolinkHelper.PICTURE) null
-                    else cameras.getOrNull(facts[1].toInt())?.let { it to jpeg?.let(::decode) }
-                } ?: continue
-                got(camera, picture)
+                val picture = helper.next(facts)?.let(::decode)
+                if (facts[0].toInt() != ReolinkHelper.PICTURE) continue
+                val camera = cameras.getOrNull(facts[1].toInt()) ?: continue
+                withContext(Dispatchers.Main) { got(camera, picture) }
             }
         } catch (e: CancellationException) {
             throw e
@@ -90,6 +86,7 @@ internal class CameraPictures {
             // The helper is gone.
         } finally {
             closing.cancel()
+            helper.close() // Cancelled while the helper was starting, [closing] never ran
         }
     }
 
