@@ -135,6 +135,9 @@ def menu():
     for _ in range(2):  # the first Back can go to the top of the page
         d.press("back")
         time.sleep(3)
+    if not (d(text="Library").exists and d(text="What's New").exists):  # lower down the page it takes one more
+        d.press("back")
+        time.sleep(3)
     up = strip()
     shot("menu-open")
     d.press("right")
