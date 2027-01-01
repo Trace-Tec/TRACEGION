@@ -119,6 +119,19 @@ def like(a, b):
 
 def menu():
     """The side menu stays a while after the highlight has left it, then it slides away."""
+    for step in range(8):  # what the first start still asks
+        now = words()
+        print("   before the menu:", now[:200], flush=True)
+        shot(f"first{step}")
+        if "Choose your Nuvio experience" in now:
+            keys("center")
+        elif "| Skip" in now:
+            keys("up", "up", "up", "down", "center")
+        elif "Continue without account" in now:
+            keys("right", "right", "center")
+        else:
+            break
+        time.sleep(7)
     for _ in range(2):  # the first Back can go to the top of the page
         d.press("back")
         time.sleep(3)
@@ -143,7 +156,6 @@ home("Home on Home")
 tv_settings(130)
 home("the first Home from elsewhere after it was made the Home app", may=1)
 ours("after that")
-menu()
 tv_settings(130)
 home("Home after two minutes in the TV's settings")
 ours("after the TV's settings")
@@ -172,6 +184,7 @@ ours("after that too")
 time.sleep(130)
 home("Home after two minutes on Home")
 ours("at the end")
+menu()
 for line in sh("logcat -d -b events").splitlines():
     if re.search(r"am_(crash|anr|kill|proc_died)|wm_destroy_activity|wm_on_create_called", line) and ("nuvio" in line or "tracegion" in line):
         print("   event:", line[:220])
