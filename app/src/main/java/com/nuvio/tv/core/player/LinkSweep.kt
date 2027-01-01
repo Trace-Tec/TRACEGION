@@ -64,7 +64,10 @@ internal object LinkSweep {
     /** Every source automatic selection could pick, best first. Resting ones are left out. */
     fun pickOrder(streams: List<Stream>, settings: PlayerSettings, installedAddonNames: Set<String>): List<Stream> {
         // With manual selection there is no automatic pick to follow, so the best quality leads.
-        val mode = settings.streamAutoPlayMode.takeIf { it != StreamAutoPlayMode.MANUAL } ?: StreamAutoPlayMode.QUALITY_RANK
+        // So it does where the first add-on's best plain source is picked ([PlainSources]), not its first.
+        val mode = settings.streamAutoPlayMode.takeIf {
+            it != StreamAutoPlayMode.MANUAL && !(PlainSources.on && it == StreamAutoPlayMode.FIRST_STREAM)
+        } ?: StreamAutoPlayMode.QUALITY_RANK
         fun pick(from: List<Stream>, how: StreamAutoPlayMode) = StreamAutoPlaySelector.selectAutoPlayStream(
             streams = from, mode = how, regexPattern = settings.streamAutoPlayRegex, source = settings.streamAutoPlaySource,
             installedAddonNames = installedAddonNames, selectedAddons = settings.streamAutoPlaySelectedAddons,
@@ -77,6 +80,7 @@ internal object LinkSweep {
         val single = if (mode == StreamAutoPlayMode.QUALITY_RANK) StreamAutoPlayMode.FIRST_STREAM else mode
         val ordered = if (mode == StreamAutoPlayMode.QUALITY_RANK)
             StreamQualityRank.rank(pool, settings.streamQualityRules, settings.streamLowQualityGroups) else pool
-        return listOf(first) + ordered.filter { it !== first && pick(listOf(it), single) != null }
+        val placed = if (PlainSources.on) ordered.filter(PlainSources::plays).sortedBy(PlainSources::place) else ordered
+        return listOf(first) + placed.filter { it !== first && pick(listOf(it), single) != null }
     }
 }

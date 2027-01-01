@@ -290,7 +290,7 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                     watchedAddonName
                 )
                 return orderedStreams.flattenInSearchOrder().firstOrNull { stream ->
-                    !stream.isExternal() &&
+                    !stream.isExternal() && com.nuvio.tv.core.player.PlainSources.plays(stream) &&
                         com.nuvio.tv.core.player.FilenameEpisodeMatcher.matches(
                             stream.behaviorHints?.filename, nextFilename
                         )

@@ -155,6 +155,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         PerformanceMode.init(this)
         com.nuvio.tv.livetv.sports.SportsStrings.init(this)
         com.nuvio.tv.data.local.BadStreamLinks.init(this)
+        com.nuvio.tv.core.player.PlainSources.init(this)
         com.nuvio.tv.core.player.StreamThroughputStore.init(this)
         com.nuvio.tv.livetv.sports.SportsLeagueLogos.install(this)
         com.nuvio.tv.core.player.PlaybackDeviceSupport.init(this)

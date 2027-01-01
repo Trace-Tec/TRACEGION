@@ -116,8 +116,9 @@ private fun bestPick(streams: List<Stream>, settings: PlayerSettings): Stream? =
 /** "Picked for this TV: plays 4K and Dolby Vision · internet about 180 Mbps". */
 @Composable
 private fun whyText(): String {
-    val first = if (PlaybackDeviceSupport.decodes4k) "4K" else stringResource(R.string.stream_picked_up_to_1080p)
+    val first = if (PlaybackDeviceSupport.decodes4k && !com.nuvio.tv.core.player.PlainSources.on) "4K" else stringResource(R.string.stream_picked_up_to_1080p)
     val screen = when {
+        com.nuvio.tv.core.player.PlainSources.on -> null
         PlaybackDeviceSupport.dolbyVisionScreen -> "Dolby Vision"
         PlaybackDeviceSupport.hdrScreen -> "HDR"
         else -> null

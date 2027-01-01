@@ -87,7 +87,7 @@ object StreamAutoPlaySelector {
      */
     fun selectBingeGroupMatch(streams: List<Stream>, targetBingeGroup: String): Stream? {
         if (targetBingeGroup.isBlank()) return null
-        val playableStreams = streams.filter { !it.isExternal() && isPlayable(it) }
+        val playableStreams = streams.filter { !it.isExternal() && isPlayable(it) && PlainSources.plays(it) }
         if (playableStreams.isEmpty()) return null
 
         val exact = playableStreams.firstOrNull { it.behaviorHints?.bingeGroup == targetBingeGroup }
@@ -110,13 +110,14 @@ object StreamAutoPlaySelector {
     fun selectEarlyBingeGroupMatch(streams: List<Stream>, targetBingeGroup: String): Stream? {
         if (targetBingeGroup.isBlank()) return null
         // Links marked as not working on this TV are never picked, not even to carry on a binge group.
-        val visible = streams.filter { !it.isExternal() && !com.nuvio.tv.data.local.BadStreamLinks.isBad(it) }
+        val visible = streams.filter { !it.isExternal() && !com.nuvio.tv.data.local.BadStreamLinks.isBad(it) && PlainSources.plays(it) }
         val exact = visible.firstOrNull { it.behaviorHints?.bingeGroup == targetBingeGroup }
         if (exact != null) return exact
         if (scraperIdFromPluginBingeGroup(targetBingeGroup) == null) return null
         return selectBingeGroupMatch(visible, targetBingeGroup)
     }
 
+    /** The source to play without asking. What [PlainSources] holds back is never one. */
     fun selectAutoPlayStream(
         streams: List<Stream>,
         mode: StreamAutoPlayMode,
@@ -130,6 +131,35 @@ object StreamAutoPlaySelector {
         bingeGroupOnly: Boolean = false,
         qualityRules: com.nuvio.tv.domain.model.DebridStreamPreferences? = null,
         lowQualityGroups: LowQualityGroups = LowQualityGroups.PUSH_DOWN
+    ): Stream? {
+        fun pick(from: List<Stream>, how: StreamAutoPlayMode = mode, binge: Boolean = preferBingeGroupInSelection, bingeOnly: Boolean = bingeGroupOnly) =
+            select(from, how, regexPattern, source, installedAddonNames, selectedAddons, selectedPlugins,
+                preferredBingeGroup, binge, bingeOnly, qualityRules, lowQualityGroups)
+        if (!PlainSources.on) return pick(streams)
+        val plain = streams.filter(PlainSources::plays)
+        if (bingeGroupOnly) return pick(plain)
+        // Carrying on with the release you were watching comes before the first add-on.
+        if (preferBingeGroupInSelection) pick(plain, bingeOnly = true)?.let { return it }
+        // The first link of an add-on is rarely its best plain one.
+        val how = if (mode == StreamAutoPlayMode.FIRST_STREAM) StreamAutoPlayMode.QUALITY_RANK else mode
+        val places = plain.groupBy(PlainSources::place)
+        for (place in 0..2) places[place]?.let { group -> pick(group, how, binge = false)?.let { return it } }
+        return null
+    }
+
+    private fun select(
+        streams: List<Stream>,
+        mode: StreamAutoPlayMode,
+        regexPattern: String,
+        source: StreamAutoPlaySource,
+        installedAddonNames: Set<String>,
+        selectedAddons: Set<String>,
+        selectedPlugins: Set<String>,
+        preferredBingeGroup: String?,
+        preferBingeGroupInSelection: Boolean,
+        bingeGroupOnly: Boolean,
+        qualityRules: com.nuvio.tv.domain.model.DebridStreamPreferences?,
+        lowQualityGroups: LowQualityGroups
     ): Stream? {
         if (streams.isEmpty()) return null
 

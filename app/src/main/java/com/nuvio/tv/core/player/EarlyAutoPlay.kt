@@ -25,6 +25,8 @@ object EarlyAutoPlay {
     /** Quick sources answer within this of each other: the best of them is picked, not the very first. */
     internal const val HEAD_START_MS = 1_500L
     private const val LOOK_EVERY_MS = 200L
+    /** How long the add-on that goes first ([PlainSources]) is waited for, where the time set is shorter. */
+    private const val FIRST_ADDON_MS = 8_000L
 
     /**
      * Waits until [found] holds a good enough source, at most [timeoutMs]. [found] gives the groups in the order the
@@ -34,8 +36,12 @@ object EarlyAutoPlay {
         var waited = 0L
         var firstAt = -1L
         var looked: List<AddonStreams>? = null
-        while (waited < timeoutMs) {
-            val step = minOf(LOOK_EVERY_MS, timeoutMs - waited)
+        fun firstMissing(): Boolean {
+            if (order().none(PlainSources::isFirst)) return false
+            return found().orEmpty().none { PlainSources.isFirst(it.addonName) }
+        }
+        while (waited < timeoutMs || (waited < FIRST_ADDON_MS && firstMissing())) {
+            val step = if (waited < timeoutMs) minOf(LOOK_EVERY_MS, timeoutMs - waited) else LOOK_EVERY_MS
             delay(step)
             waited += step
             val groups = found()?.takeIf { it.isNotEmpty() } ?: continue
@@ -59,6 +65,13 @@ object EarlyAutoPlay {
             qualityRules = settings.streamQualityRules,
             lowQualityGroups = settings.streamLowQualityGroups
         ) ?: return false
+        if (PlainSources.on && settings.streamAutoPlayMode != StreamAutoPlayMode.MANUAL) {
+            // Nothing comes before a good one of the first add-on; another's is only good once that one has answered.
+            val first = PlainSources.isFirst(pick.addonName)
+            if (!first && order.any(PlainSources::isFirst) && groups.none { PlainSources.isFirst(it.addonName) }) return false
+            if (first && isWaiting(pick)) return false
+            return (first || isReady(pick)) && isBestPicture(pick, settings.streamQualityRules)
+        }
         return when (settings.streamAutoPlayMode) {
             StreamAutoPlayMode.QUALITY_RANK -> isReady(pick) && isBestPicture(pick, settings.streamQualityRules)
             StreamAutoPlayMode.FIRST_STREAM, StreamAutoPlayMode.REGEX_MATCH -> {
@@ -89,7 +102,7 @@ object EarlyAutoPlay {
     /** Nothing that comes later can look clearly better on this device. */
     private fun isBestPicture(stream: Stream, rules: DebridStreamPreferences?): Boolean {
         val facts = DirectDebridStreamFilter.factsFor(stream, rules ?: QualityRules.DEFAULT)
-        return facts.resolution.value >= sharpestAllowed(rules, DeviceMatchScore.maxComfortableLines()) && facts.quality in GOOD &&
+        return facts.resolution.value >= sharpestAllowed(rules, DeviceMatchScore.maxComfortableLines().let { if (PlainSources.on) minOf(it, 1080) else it }) && facts.quality in GOOD &&
             !QualityRules.isLowQualityGroup(facts.releaseGroup)
     }
 

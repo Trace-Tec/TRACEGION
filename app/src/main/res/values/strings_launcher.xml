@@ -356,6 +356,11 @@
     <string name="launcher_settings_top_bar_order_desc">Choose what shows at the top right of Home, and in what order.</string>
     <string name="launcher_settings_camera_button">Camera Button on Home</string>
     <string name="launcher_settings_camera_button_desc">Turn it off if you have no cameras. They stay in Quick Settings.</string>
+    <string name="plain_sources_title">Only 1080p and 720p on This TV</string>
+    <string name="plain_sources_sub">What plays by itself says 1080p or 720p, and is never 4K, HDR or Dolby Vision. If there is none, you get the list. You can still pick anything yourself.</string>
+    <string name="plain_sources_first_title">First Add-on</string>
+    <string name="plain_sources_first_sub">Its sources are tried before every other add-on\'s.</string>
+    <string name="plain_sources_first_none">None</string>
     <string name="top_bar_editor_hint">Left and Right choose a piece. OK picks it up to move it, and OK again puts it down. Press Down to hide or show it.</string>
     <string name="top_bar_editor_hint_touch">Tap a piece to choose it, then tap the place it should go.</string>
     <string name="top_bar_editor_separate">Separate Profile</string>

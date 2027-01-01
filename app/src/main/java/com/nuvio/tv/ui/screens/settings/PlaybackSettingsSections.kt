@@ -27,6 +27,7 @@ internal object PlaybackSettingsTestTags {
 @Composable
 internal fun PlaybackSettingsSections(
     playerSettings: PlayerSettings,
+    installedAddonNames: List<String>,
     p2p: P2pSettingsUi,
     transparentLetterbox: Boolean,
     zeroDoviLevel5: Boolean,
@@ -69,6 +70,7 @@ internal fun PlaybackSettingsSections(
                     PlaybackSectionContent(
                         section = section,
                         playerSettings = playerSettings,
+                        installedAddonNames = installedAddonNames,
                         p2p = p2p,
                         transparentLetterbox = transparentLetterbox,
                         zeroDoviLevel5 = zeroDoviLevel5,
@@ -89,6 +91,7 @@ internal fun PlaybackSettingsSections(
 private fun PlaybackSectionContent(
     section: PlaybackSection,
     playerSettings: PlayerSettings,
+    installedAddonNames: List<String>,
     p2p: P2pSettingsUi,
     transparentLetterbox: Boolean,
     zeroDoviLevel5: Boolean,
@@ -101,7 +104,7 @@ private fun PlaybackSectionContent(
     when (section) {
         PlaybackSection.TV_SETUP -> PlaybackTvSetupSection()
         PlaybackSection.PLAYER -> PlaybackPlayerSection(playerSettings, releaseDecoderOnBackground, onUpdate, onOpenDialog)
-        PlaybackSection.STREAM_SELECTION -> PlaybackStreamSelectionSection(playerSettings, onUpdate, onOpenDialog)
+        PlaybackSection.STREAM_SELECTION -> PlaybackStreamSelectionSection(playerSettings, installedAddonNames, onUpdate, onOpenDialog)
         PlaybackSection.UP_NEXT -> PlaybackUpNextSection(playerSettings, onUpdate, onOpenDialog)
         PlaybackSection.SKIP_SEGMENTS -> PlaybackSkipSegmentsSection(playerSettings, onUpdate)
         PlaybackSection.PLAYER_INTERFACE -> PlaybackPlayerInterfaceSection(playerSettings, onUpdate)

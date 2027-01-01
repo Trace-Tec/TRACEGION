@@ -509,7 +509,7 @@ class StreamScreenViewModel @Inject constructor(
                 val cached = streamLinkCacheDataStore.getValid(
                     contentKey = streamCacheKey,
                     maxAgeMs = playerSettings.streamReuseLastLinkCacheHours * 60L * 60L * 1000L
-                )
+                )?.takeIf { com.nuvio.tv.core.player.PlainSources.playsAgain(it.streamName, it.streamDescription, it.filename, it.releaseTitle) }
                 // A Usenet release opens again like a chosen result, with today's providers, unless
                 // it has failed since or no provider is enabled; the list then shows as usual.
                 val cachedUsenet = cached?.nzbUrl?.let { nzbUrl ->

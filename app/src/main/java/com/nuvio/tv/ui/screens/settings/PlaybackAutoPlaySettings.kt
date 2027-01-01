@@ -77,6 +77,7 @@ import com.nuvio.tv.ui.util.textBoxKeys
 @Composable
 internal fun PlaybackStreamSelectionSection(
     settings: PlayerSettings,
+    installedAddonNames: List<String>,
     onUpdate: PlaybackSettingsUpdate,
     onOpenDialog: (PlaybackDialog) -> Unit
 ) {
@@ -116,6 +117,8 @@ internal fun PlaybackStreamSelectionSection(
         },
         onClick = { onOpenDialog(PlaybackDialog.STREAM_AUTO_PLAY_MODE) }
     )
+
+    PlainSourcesRows(installedAddonNames)
 
     // Best quality (Quality rules for every source) and the source list order.
     QualityRulesRows(settings = settings, onUpdate = onUpdate)

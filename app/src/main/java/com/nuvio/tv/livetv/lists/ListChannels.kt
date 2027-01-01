@@ -893,6 +893,7 @@ internal object ListChannels {
         // Then known-cached and plain links before the rest, since a miss costs a round trip.
         val rest = candidates.filter { it !== preferred }.sortedWith(
             compareBy<Stream>(
+                { stream -> if (com.nuvio.tv.core.player.PlainSources.plays(stream)) 0 else 1 },
                 { stream -> if (stream.debridCacheStatus?.state == StreamDebridCacheState.CACHED || stream.getStreamUrl() != null) 0 else 1 },
                 { stream -> -downloadScore(stream) },
             ),
