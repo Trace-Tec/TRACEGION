@@ -68,22 +68,31 @@ def start():
     sh(f"monkey -p {APP} -c android.intent.category.LEANBACK_LAUNCHER 1 || monkey -p {APP} -c android.intent.category.LAUNCHER 1")
 
 
+def past(now):
+    """Answers what the app asks at a first start. False when it asks nothing."""
+    print("   asks:", now[:200].replace("\n", " "), flush=True)
+    if "Update available" in now:
+        keys("down", "down", "center")
+    elif "Continue without account" in now:
+        keys("right", "right", "center")
+    elif "| Skip" in now:
+        keys("up", "up", "up", "down", "center")
+    elif "Choose your Nuvio experience" in now:
+        keys("center")
+    elif "Getting Everything Ready" not in now and len(now) > 12:
+        return False
+    return True
+
+
 def setup():
     sh("settings put global window_animation_scale 0; settings put secure show_ime_with_hard_keyboard 0")
     start()
     time.sleep(16)
     for step in range(12):
-        now = words()
-        print("   start:", now[:200], flush=True)
-        if "Continue without account" in now:
-            keys("right", "right", "center")
-        elif "| Skip" in now:
-            keys("up", "up", "up", "down", "center")
-        elif "Choose your Nuvio experience" in now:
-            keys("center")
-        elif now:
+        if not past(words()):
             break
         time.sleep(7)
+    sh(f"cmd package set-home-activity {APP}/com.nuvio.tv.MainActivity")
     shot("home")
     sh(f"am force-stop {APP}")
     provider()
@@ -92,26 +101,23 @@ def setup():
 def open_guide():
     start()
     time.sleep(25)
-    for _ in range(5):
-        if d(text="Live TV").exists and d(text="Library").exists:
+    for _ in range(6):
+        if not past(words()):
             break
-        d.press("back")
-        time.sleep(3)
+        time.sleep(7)
+    shot("home")
+    # Live TV is the sixth page of the menu.
+    keys("left", "left")
     shot("menu")
-    print("   menu:", words()[:300], flush=True)
-    for _ in range(12):
-        here = d(focused=True)
-        said = words() if not here.exists else ""
-        text = (here.info.get("contentDescription") or here.info.get("text") or "") if here.exists else said
-        inner = [x.get_text() for x in here.child(className="android.widget.TextView")] if here.exists else []
-        if "Live TV" in (text + " ".join(inner)):
-            break
-        d.press("down")
-        time.sleep(0.8)
-    d.press("center")
-    time.sleep(25)
+    keys("down", "down", "down", "down", "down")
+    shot("menu-live-tv")
+    keys("center")
+    time.sleep(20)
+    now = words()
     shot("guide")
-    print("   guide:", words()[:400], flush=True)
+    print("   guide:", now[:400], flush=True)
+    if "Channel 1" not in now:
+        sys.exit("the guide isn't there")
 
 
 def play():
