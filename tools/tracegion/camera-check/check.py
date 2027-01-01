@@ -82,7 +82,7 @@ def helpers():
     return [line for line in sh("ps -A -o PID,ARGS").splitlines() if "libnuvio_reolink" in line]
 
 
-def moves(box=None):
+def moves(box=None, colors=0.2):
     """Whether the picture changes, and has the test card's colors."""
     def look():
         image = d.screenshot().convert("RGB")
@@ -93,7 +93,7 @@ def moves(box=None):
     small_a, small_b = a.resize((64, 36)).tobytes(), b.resize((64, 36)).tobytes()
     changed = sum(abs(x - y) > 24 for x, y in zip(small_a, small_b)) / len(small_a)
     bright = sum(max(p) > 200 and min(p) < 60 for p in a.resize((64, 36)).getdata()) / (64 * 36)
-    return changed > 0.01 and bright > 0.2, f"{changed:.0%} changed, {bright:.0%} in strong colors"
+    return changed > 0.01 and bright > colors, f"{changed:.0%} changed, {bright:.0%} in strong colors"
 
 
 def close():
@@ -415,7 +415,7 @@ def main():
         if second == 3:
             shot("grid-soon")
     shot("grid")
-    good, more = moves()
+    good, more = moves(colors=0.03 if TIGHT else 0.2)  # the stand-in's single pictures are plain
     check("grid: the pictures play", good, more)
     played = heard().count("plays stream 1") - before
     if TIGHT:
@@ -431,7 +431,7 @@ def main():
     shot("gone")
     testcam()
     time.sleep(60 if TIGHT else 25)
-    good, more = moves()
+    good, more = moves(colors=0.03 if TIGHT else 0.2)  # the stand-in's single pictures are plain
     check("grid: and come back by themselves", good, more)
     if TIGHT:
         # Cameras that give no single pictures play in turns.

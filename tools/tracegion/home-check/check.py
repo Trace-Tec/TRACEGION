@@ -140,10 +140,10 @@ def menu():
 
 setup()
 home("Home on Home")
-menu()
 tv_settings(130)
 home("the first Home from elsewhere after it was made the Home app", may=1)
 ours("after that")
+menu()
 tv_settings(130)
 home("Home after two minutes in the TV's settings")
 ours("after the TV's settings")
