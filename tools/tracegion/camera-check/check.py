@@ -135,7 +135,7 @@ def cameras():
 
 # The stand-in answers at this many addresses (the workflow sends them all to it).
 SAVED = 6
-# A TV with 1.5 GB or less plays the highlighted camera, and the others in turns.
+# A TV with 1.5 GB or less plays the highlighted camera, and shows a picture of every second of the others.
 TIGHT = int(os.environ.get("RAM", "4096")) <= 1536
 FORM = "Show Password"
 
@@ -320,6 +320,36 @@ def phone_page():
     check("phone: Find My Reolinks adds it", "From Phone" in told(page) and PASSWORD not in page, told(page))
 
 
+def speak():
+    """Sound Alarm, and something said through the camera."""
+    time.sleep(6)
+    keys("center", "right", "right", "right", "right")
+    shot("buttons")
+    keys("center")
+    check("Sound Alarm asks first", wait("Sound the Alarm.") and "alarm mode" not in heard())
+    shot("alarm-asks")
+    keys("center")
+    check("the alarm sounds", wait("The alarm is sounding.*") and "alarm mode" in heard(), heard()[-200:].replace("\n", " | "))
+    shot("alarm")
+    keys("center")
+    if not wait("Stop Alarm", 2):
+        keys("center")
+    keys("right", "right", "right", "right", "center")
+    time.sleep(1)
+    check("and is stopped", "alarm mode=2 on=0" in heard(), heard()[-200:].replace("\n", " | "))
+    time.sleep(7)
+    keys("center", "right", "right", "right", "center")
+    check("Speak has things to say", wait("Hello, can I help you."))
+    shot("speak")
+    first = "Talk into the Remote" in words()
+    print("   the remote can be talked into:", first, "voices:", sh("settings get secure tts_default_synth; pm list packages tts").replace("\n", " "), flush=True)
+    keys(*["down"] * first, "center")
+    said = wait("(Said.|This TV has no voice.*)", 40)
+    shot("said")
+    check("the camera says it", said and re.search(r"heard [1-9]", heard()) and "noise" not in heard(), words()[:200] + " | " + heard()[-200:].replace("\n", " | "))
+    time.sleep(6)
+
+
 def main():
     testcam()
     helper_alone()
@@ -379,13 +409,23 @@ def main():
     before = heard().count("plays stream 1")
     check("the camera button shows all of them", all_cameras() and wait("Test Camera"))
     most = 0
-    for _ in range(45 if TIGHT else 6):
+    for second in range(6):
         time.sleep(1)
         most = max(most, len(helpers()))
+        if second == 3:
+            shot("grid-soon")
     shot("grid")
     good, more = moves()
     check("grid: the pictures play", good, more)
-    check(f"grid: all {SAVED} connect", heard().count("plays stream 1") - before >= SAVED and (most <= 3 if TIGHT else len(helpers()) == SAVED), f"most at once {most}, {heard().count('plays stream 1') - before} {len(helpers())}")
+    played = heard().count("plays stream 1") - before
+    if TIGHT:
+        check(f"grid: all {SAVED} give pictures, and only the highlighted one plays", heard().count("gives pictures") >= SAVED and played == 1 and most <= 2, f"{heard().count('gives pictures')} pictures, {played} played, {most} at once")
+        keys("right")
+        time.sleep(3)
+        check("grid: the highlight takes the playing with it", heard().count("plays stream 1") - before == 2 and len(helpers()) == 2)
+        keys("left")
+    else:
+        check(f"grid: all {SAVED} connect", played >= SAVED and len(helpers()) == SAVED, f"{played} played, {len(helpers())} at once")
     camera.kill()
     check("grid: cameras that are gone say so", wait("Can.t reach the camera.*", 120 if TIGHT else 60))
     shot("gone")
@@ -393,6 +433,16 @@ def main():
     time.sleep(60 if TIGHT else 25)
     good, more = moves()
     check("grid: and come back by themselves", good, more)
+    if TIGHT:
+        # Cameras that give no single pictures play in turns.
+        testcam("-blind")
+        before = heard().count("plays stream 1")
+        time.sleep(75)
+        shot("turns")
+        played = heard().count("plays stream 1") - before
+        check("grid: without pictures they play in turns", played >= SAVED and len(helpers()) <= 3, f"{played} played, {len(helpers())} at once")
+        testcam()
+        time.sleep(30)
     keys("right", "right", "down", "center")
     time.sleep(8)
     shot("full")
@@ -415,8 +465,12 @@ def main():
     d.press("back")
     time.sleep(1)
     check("Back ends moving, still full screen", not d(textMatches="Hold an arrow.*").exists and moves()[0])
+    speak()
     d.press("back")
     time.sleep(3)
+    if not d(text="Manage Cameras").exists:  # the first Back can take only the buttons away
+        d.press("back")
+        time.sleep(3)
     check("Back goes to all the cameras", wait("Manage Cameras"))
     shot("grid-again")
     keys("center")

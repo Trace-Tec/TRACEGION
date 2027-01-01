@@ -108,8 +108,39 @@ def ours(what):
         failed.append(what)
 
 
+def strip():
+    """What is where the side menu goes."""
+    return d.screenshot().convert("L").crop((0, 200, 260, 900)).resize((52, 140))
+
+
+def like(a, b):
+    return sum(abs(x - y) < 20 for x, y in zip(a.tobytes(), b.tobytes())) / len(a.tobytes())
+
+
+def menu():
+    """The side menu stays a while after the highlight has left it, then it slides away."""
+    for _ in range(2):  # the first Back can go to the top of the page
+        d.press("back")
+        time.sleep(3)
+    up = strip()
+    shot("menu-open")
+    d.press("right")
+    time.sleep(4)
+    left = strip()
+    shot("menu-left")
+    time.sleep(8)
+    gone = strip()
+    shot("menu-gone")
+    stays, goes = like(up, left), like(up, gone)
+    good = stays > 0.75 and goes < stays - 0.15
+    print(("PASS  " if good else "FAIL  ") + f"the menu stays four seconds after it was left, and is gone after twelve  ({stays:.0%} the same, then {goes:.0%})", flush=True)
+    if not good:
+        failed.append("menu")
+
+
 setup()
 home("Home on Home")
+menu()
 tv_settings(130)
 home("the first Home from elsewhere after it was made the Home app", may=1)
 ours("after that")

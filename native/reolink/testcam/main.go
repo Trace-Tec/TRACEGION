@@ -13,6 +13,10 @@ import (
 	"encoding/binary"
 	"flag"
 	"fmt"
+	"image"
+	"image/color"
+	"image/draw"
+	"image/jpeg"
 	"io"
 	"log"
 	"net"
@@ -119,6 +123,7 @@ type camera struct {
 	refuse            int
 	person            time.Duration
 	full, drop, fixed bool
+	blind             bool
 }
 
 type conn struct {
@@ -147,6 +152,7 @@ func (c *conn) send(id uint32, stream byte, num, code, class uint16, extension, 
 func (cam *camera) serve(raw net.Conn) {
 	c := &conn{Conn: raw, key: bc.DeriveAESKey(nonce, password)}
 	defer c.Close()
+	talking, heard, shots := false, 0, 0
 	stops := map[byte]chan struct{}{}
 	defer func() {
 		for _, s := range stops {
@@ -214,6 +220,47 @@ func (cam *camera) serve(raw net.Conn) {
 					}
 				}()
 			}
+		case id == 109:
+			ext := c.lock(`<?xml version="1.0" encoding="UTF-8" ?><Extension version="1.1"><binaryData>1</binaryData><channelId>0</channelId></Extension>`)
+			if cam.blind {
+				c.send(109, stream, num, 400, classOffset, nil, nil)
+				continue
+			}
+			now := shot(shots)
+			shots++
+			c.send(109, stream, num, 200, classOffset, nil, c.lock(fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8" ?><body><Snap version="1.1"><channelId>0</channelId><pictureSize>%d</pictureSize></Snap></body>`, len(now))))
+			for at := 0; at < len(now); at += 4000 {
+				c.send(109, stream, num, 200, classOffset, ext, now[at:min(at+4000, len(now))])
+			}
+			if shots == 1 {
+				log.Print("gives pictures")
+			}
+		case id == 263:
+			command := open(c, body)
+			log.Printf("alarm mode=%s on=%s", inside(command, "playMode"), inside(command, "onOff"))
+			c.send(263, stream, num, map[bool]uint16{false: 200, true: 400}[cam.fixed], classOffset, nil, nil)
+		case id == 10:
+			c.send(10, stream, num, 200, classOffset, nil, c.lock(`<?xml version="1.0" encoding="UTF-8" ?><body><TalkAbility version="1.1"><duplexList><duplex>FDX</duplex></duplexList><audioStreamModeList><audioStreamMode>followVideoStream</audioStreamMode></audioStreamModeList><audioConfigList><audioConfig><priority>0</priority><audioType>adpcm</audioType><sampleRate>16000</sampleRate><samplePrecision>16</samplePrecision><lengthPerEncoder>1024</lengthPerEncoder><soundTrack>mono</soundTrack></audioConfig></audioConfigList></TalkAbility></body>`))
+		case id == 201:
+			talking, heard = !talking, 0
+			if !talking { // the last talk was never ended
+				c.send(201, stream, num, 422, classOffset, nil, nil)
+				continue
+			}
+			log.Printf("is talked through at %s", inside(open(c, body), "sampleRate"))
+			c.send(201, stream, num, 200, classOffset, nil, nil)
+		case id == 202:
+			if i := bytes.Index(body, []byte("01wb")); i < 0 || (len(body)-i)%528 != 0 {
+				log.Printf("noise: %d bytes", len(body))
+			} else {
+				heard += (len(body) - i) / 528
+			}
+		case id == 11:
+			if talking {
+				log.Printf("heard %.1f s", float64(heard)*1025/16000)
+			}
+			talking = false
+			c.send(11, stream, num, 200, classOffset, nil, nil)
 		case id == 18:
 			log.Printf("moves %s", unlock(c, body))
 			c.send(18, stream, num, map[bool]uint16{false: 200, true: 400}[cam.fixed], classOffset, nil, nil)
@@ -287,17 +334,41 @@ func (c *conn) lock(xml string) []byte {
 	return out
 }
 
+// shot is a picture that is different each time.
+func shot(n int) []byte {
+	img := image.NewRGBA(image.Rect(0, 0, 640, 360))
+	draw.Draw(img, img.Bounds(), &image.Uniform{color.RGBA{uint8(40 + n*37%200), 90, 120, 255}}, image.Point{}, draw.Src)
+	draw.Draw(img, image.Rect(n*40%600, 100, n*40%600+40, 260), image.White, image.Point{}, draw.Src)
+	var out bytes.Buffer
+	_ = jpeg.Encode(&out, img, nil)
+	return out.Bytes()
+}
+
+func inside(text, tag string) string {
+	_, rest, _ := strings.Cut(text, "<"+tag+">")
+	value, _, _ := strings.Cut(rest, "<")
+	return value
+}
+
 // unlock reads the command out of a move.
 func unlock(c *conn, body []byte) string {
-	block, _ := aes.NewCipher(c.key[:])
-	for from := 0; from < len(body); from++ { // the extension comes first, locked apart
-		out := make([]byte, len(body)-from)
-		cipher.NewCFBDecrypter(block, []byte("0123456789abcdef")).XORKeyStream(out, body[from:])
-		if i := bytes.Index(out, []byte("<command>")); i >= 0 && bytes.HasPrefix(out, []byte("<?xml")) {
-			return string(out[i+9 : i+9+bytes.IndexByte(out[i+9:], '<')])
-		}
+	if command := inside(open(c, body), "command"); command != "" {
+		return command
 	}
 	return "?"
+}
+
+// open reads what was asked; an extension comes first, locked apart.
+func open(c *conn, body []byte) string {
+	block, _ := aes.NewCipher(c.key[:])
+	for from := 0; from < len(body); from++ {
+		out := make([]byte, len(body)-from)
+		cipher.NewCFBDecrypter(block, []byte("0123456789abcdef")).XORKeyStream(out, body[from:])
+		if bytes.HasPrefix(out, []byte("<?xml")) && bytes.Contains(out, []byte("<body>")) {
+			return string(out)
+		}
+	}
+	return ""
 }
 
 func main() {
@@ -306,7 +377,8 @@ func main() {
 	cam := &camera{}
 	flag.BoolVar(&cam.full, "full", false, "both high-resolution places are taken")
 	flag.BoolVar(&cam.drop, "drop", false, "hang up after ten seconds")
-	flag.BoolVar(&cam.fixed, "fixed", false, "it can't be moved")
+	flag.BoolVar(&cam.blind, "blind", false, "it gives no pictures, only video")
+	flag.BoolVar(&cam.fixed, "fixed", false, "it can't be moved and has no alarm")
 	flag.DurationVar(&cam.slow, "slow", 0, "how long the high-resolution picture takes to come")
 	flag.DurationVar(&cam.person, "person", 0, "how long after someone listens it sees a person, every time again")
 	flag.IntVar(&cam.refuse, "refuse", 0, "the code it turns the right login away with")
