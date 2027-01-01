@@ -1,0 +1,65 @@
+name: Guide check
+
+# Scrolls the guide while a channel plays, in apps built from this branch, in an emulator, and measures the work.
+# tools/tracegion/guide-check/builds: the build runs to compare, one a line. It publishes and installs nothing.
+on:
+  push:
+    branches: [reolink-cameras]
+    paths: [tools/tracegion/guide-check/**, .github/workflows/tracegion-guide-check.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm64-v8a]
+        ram: [1536]
+    steps:
+      - uses: actions/checkout@v4
+      - name: The app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          for run in $(cat tools/tracegion/guide-check/builds); do
+            number=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" -q .run_number)
+            artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" -q '.artifacts[] | select(.name | endswith(".apk")) | .id')
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/$number.apk"
+            echo "$RUNNER_TEMP/$number.apk" >> "$RUNNER_TEMP/apps"
+          done
+          cat "$RUNNER_TEMP/apps"
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q uiautomator2 pillow opencv-python-headless
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulator
+        env:
+          SHOTS: ${{ runner.temp }}/shots
+        run: |
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          # This image runs ARM programs too.
+          image="system-images;android-30;google_apis;x86_64"
+          yes | sdkmanager --install emulator platform-tools "$image" >/dev/null
+          echo no | avdmanager create avd -n tv -k "$image" --force >/dev/null
+          printf '%s\n' hw.lcd.width=1920 hw.lcd.height=1080 hw.lcd.density=280 hw.screen=no-touch hw.keyboard=yes hw.dPad=yes hw.ramSize=${{ matrix.ram }} hw.initialOrientation=landscape disk.dataPartition.size=6G >> "$ANDROID_AVD_HOME/tv.avd/config.ini"
+          nohup emulator -avd tv ${{ matrix.ram < 2048 && '-lowram -memory 1536' || '' }} -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 4 > "$SHOTS/emulator.txt" 2>&1 &
+          timeout 400 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
+          sleep 10; adb root; sleep 3; adb wait-for-device
+          adb shell 'head -1 /proc/meminfo; getprop ro.product.cpu.abilist; settings put system accelerometer_rotation 0; logcat -G 16M'
+          adb install --abi ${{ matrix.abi }} -g "$(head -1 "$RUNNER_TEMP/apps")"
+          nohup python3 -u tools/tracegion/guide-check/stand_in.py "$RUNNER_TEMP/provider" > "$SHOTS/provider.txt" 2>&1 &
+          timeout 120 sh -c 'until grep -q ready "$SHOTS/provider.txt"; do sleep 1; done'
+          python3 -u tools/tracegion/guide-check/check.py $(cat "$RUNNER_TEMP/apps")
+      - name: Pictures
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/shots"
+          for f in *.png; do [ -f "$f" ] || continue; echo "PICTURE $f"; base64 -w 4000 "$f" | sed 's/^/B64 /'; echo "END $f"; done
+          for f in *.trace; do [ -f "$f" ] || continue; echo "PICTURE $f.gz"; gzip -c "$f" | base64 -w 4000 | sed 's/^/B64 /'; echo "END $f.gz"; done
