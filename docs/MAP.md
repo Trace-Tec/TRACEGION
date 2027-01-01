@@ -74,8 +74,11 @@ shared helpers: `docs/HELPERS.md`.
 - `CameraAlerts.kt`: CameraAlert, CameraAlerts
 - `CameraGrid.kt`: GRID_CAMERAS, gridColumns(), gridTileWidth(), CameraStills, CameraGrid()
 - `CameraPhoneServer.kt`: CameraPhoneServer, checkHomeAssistant()
+- `CameraPictures.kt`: CameraPictures, pictureSample(), KeepPicturing()
 - `CameraPlayer.kt`: CameraPlayer
+- `CameraSpeak.kt`: CameraSpeaker, rememberCameraSpeaker(), rememberCameraMicrophone(), SpeakDialog(), AlarmDialog()
 - `CameraView.kt`: CameraView, rememberCameraPlayer(), CameraPicture(), CameraFullScreen()
+- `CameraVoice.kt`: CameraVoice, SpokenSound, spokenSound()
 - `Cameras.kt`: Camera, ReolinkLogin, HomeAssistantLogin, Cameras, cameraFrom(), reolinkFrom(), lightLink()
 - `CamerasPanel.kt`: CamerasPanel(), FormDialog(), loginRefused(), addReolink()
 - `HomeAssistantCameras.kt`: HomeAssistantCameras
@@ -1252,6 +1255,7 @@ shared helpers: `docs/HELPERS.md`.
 - `CameraAlertsTest.kt`: CameraAlertsTest
 - `CameraGridTest.kt`: CameraGridTest
 - `CameraPhoneServerTest.kt`: CameraPhoneServerTest
+- `CameraVoiceTest.kt`: CameraVoiceTest
 - `CamerasTest.kt`: CamerasTest
 - `ReolinkFinderTest.kt`: ReolinkFinderTest
 
@@ -2071,12 +2075,6 @@ shared helpers: `docs/HELPERS.md`.
 - `ModernSidebarBlurPanel.kt`: ModernSidebarBlurPanel()
 - `NuvioApplication.kt`: NuvioApplication
 - `SidebarLabels.kt`: SidebarLabelSizes, SidebarLabel()
-
-## tv/cameras
-
-- `CameraPictures.kt`: CameraPictures, pictureSample(), KeepPicturing()
-- `CameraSpeak.kt`: CameraSpeaker, rememberCameraSpeaker(), rememberCameraMicrophone(), SpeakDialog(), AlarmDialog()
-- `CameraVoice.kt`: CameraVoice, SpokenSound, spokenSound()
 
 ## tv/core/auth
 
