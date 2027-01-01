@@ -1387,6 +1387,7 @@ shared helpers: `docs/HELPERS.md`.
 
 ## app/src/test/java/com/nuvio/tv/data/local
 
+- `AutoPlayEveryProfileTest.kt`: AutoPlayEveryProfileTest
 - `DiscoverMixStoreTest.kt`: DiscoverMixStoreTest
 - `DiscoverStoreGenreRowsTest.kt`: DiscoverStoreGenreRowsTest
 - `DiscoverStoreSyncTest.kt`: DiscoverStoreSyncTest
