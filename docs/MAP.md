@@ -291,6 +291,7 @@ shared helpers: `docs/HELPERS.md`.
 - `FrameRateHttpProbe.kt`: detectFrameRateWithOkHttpProbe(), probeMkvFromHeadAndSparseTracks()
 - `FrameRateLocal.kt`: allowMkvLocalTimestampSampling(), detectFrameRateFromLocalFile(), detectFrameRateWithFfmpegFromLocalFile(), detectFrameRateWithFfmpeg(), detectFrameRateWithExtractor(), shouldUseFfmpegProbe(), isLiveStreamUrl(), isMkvSource(), parseUriScheme(), parseUriHost(), +2
 - `LinkSweep.kt`: LinkSweep
+- `PlainSources.kt`: PlainSources
 - `PlainWebLink.kt`: PlainWebLink
 - `PlaybackLinkCheck.kt`: PlaybackLinkCheck
 - `SourceHealth.kt`: SourceHealth
@@ -1071,6 +1072,7 @@ shared helpers: `docs/HELPERS.md`.
 - `PageSettingsPanels.kt`: LocalAllSettings, SettingsPanelPage, pageSettingsButton(), settingsPanel(), AllSettingsRow(), PageSettingsPanel(), PanelSwitch(), NuTubePanel(), RecordEarlyPicker(), RecordLatePicker(), +2
 - `PerformanceModeRow.kt`: PerformanceModeRow()
 - `PictureBrowserDialog.kt`: imagePermission(), hasImagePermission(), PictureBrowserDialog()
+- `PlainSourcesSettings.kt`: PlainSourcesRows()
 - `ProfileIdleSettingsSection.kt`: ProfilePickerStandbyRow(), ProfilePickerAfterRow()
 - `SecondSubtitleSettingsItems.kt`: SecondSubtitleSettingsItems()
 - `SettingsDetailHeader.kt`: SettingsDetailHeader()
@@ -1362,6 +1364,7 @@ shared helpers: `docs/HELPERS.md`.
 - `EarlyAutoPlayTest.kt`: EarlyAutoPlayTest
 - `EarlyVideoTest.kt`: EarlyVideoTest
 - `LinkSweepTest.kt`: LinkSweepTest
+- `PlainSourcesTest.kt`: PlainSourcesTest
 - `PlainWebLinkTest.kt`: PlainWebLinkTest
 
 ## app/src/test/java/com/nuvio/tv/core/server
@@ -2227,7 +2230,6 @@ shared helpers: `docs/HELPERS.md`.
 - `MovieStartupWorkers.kt`: MovieStartupWorkers
 - `OpenSubtitlesHasher.kt`: OpenSubtitlesHasher
 - `PgsPassthroughSubtitleParserFactory.kt`: PgsPassthroughSubtitleParserFactory, isPgs(), decodeRawPgs()
-- `PlainSources.kt`: PlainSources
 - `PlaybackDeviceSupport.kt`: PlaybackDeviceSupport
 - `PlayerSessionTracker.kt`: PlayerSessionTracker
 - `QualityRules.kt`: LowQualityGroups, QualityRules, QualityRulesJson
@@ -3970,7 +3972,6 @@ shared helpers: `docs/HELPERS.md`.
 - `MemoryBudget.kt`: MemoryBudget, MemoryUsageStatus
 - `NetworkFolderDialog.kt`: NetworkFolderDialog()
 - `NetworkSettingsScreen.kt`: AdvancedSettingsContent()
-- `PlainSourcesSettings.kt`: PlainSourcesRows()
 - `PlaybackAudioSettings.kt`: PlaybackAudioSection(), audioLanguageLabel(), decoderPriorityLabel(), AudioSettingsDialogs(), DecoderPriorityDialog()
 - `PlaybackAutoPlaySettings.kt`: PlaybackStreamSelectionSection(), PlaybackUpNextSection(), AutoPlaySettingsDialogs()
 - `PlaybackBufferNetworkSettings.kt`: PlaybackBufferNetworkSection(), PlaybackMemoryUsageCard()
