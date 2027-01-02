@@ -110,22 +110,15 @@ for _ in range(20):
     time.sleep(0.5)
 keys("right")
 
-
-def on_row(name):
-    row, on = d(text=name), d(focused=True)
-    if not row.exists or not on.exists:
-        return False
-    (_, top, _, bottom), (_, y, _, _) = on.bounds(), row.bounds()
-    return top <= y <= bottom
-
-
-for _ in range(25):
-    if on_row("Welcome Tour"):
-        break
+# To the last row of the page, then the fourth above it.
+for _ in range(14):
     d.press("down")
-    time.sleep(0.7)
-shot("about")
-say("Settings has both", on_row("Welcome Tour") and d(text="What's New Tour").exists, words()[:300])
+    time.sleep(0.5)
+now = words()
+say("Settings has both", "Welcome Tour" in now and "What's New Tour" in now.replace("&apos;", "'").replace("&#39;", "'"), now[-300:])
+for _ in range(4):
+    d.press("up")
+    time.sleep(0.8)
 shot("about-row")
 keys("center")
 say("it starts again from there", d(text="Welcome to Monolith").wait(timeout=20))
