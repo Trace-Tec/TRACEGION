@@ -178,6 +178,7 @@ internal fun CameraGrid() {
                 if (pages.size > 1) NuvioMenuRow(stringResource(R.string.cameras_more), onClick = { page = (page + 1) % pages.size }, modifier = Modifier.weight(1f))
             }
         }
+        Box(Modifier.fillMaxSize()) { CameraClock() }
         if (managing) com.nuvio.tv.mobile.MobileCamerasDialog { managing = false }
     }
 }

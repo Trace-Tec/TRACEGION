@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,11 +40,21 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.nuvio.tv.livetv.model.LiveTvSettings
+import com.nuvio.tv.livetv.ui.OnScreenClock
 import com.nuvio.tv.mobile.mobileRowScroll
 import com.nuvio.tv.ui.components.SkinPanelKind
 import com.nuvio.tv.ui.components.skinPanel
 import com.nuvio.tv.ui.theme.NuvioButtonColors
 import com.nuvio.tv.ui.theme.NuvioTheme
+
+/** The time in the top right corner, the same clock as over Live TV. */
+@Composable
+internal fun BoxScope.CameraClock() {
+    val context = LocalContext.current
+    val settings = remember { LiveTvSettings(use24HourClock = android.text.format.DateFormat.is24HourFormat(context)) }
+    OnScreenClock(settings, visible = true)
+}
 
 /** What is under a full-screen camera: its name with [dot] in front, a line about it, and the [buttons] in one glass bar. */
 @Composable

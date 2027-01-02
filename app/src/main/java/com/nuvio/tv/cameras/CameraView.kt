@@ -308,6 +308,7 @@ internal fun CameraFullScreen(player: CameraPlayer) {
                     }
             ) {
                 Box(Modifier.fillMaxSize().focusRequester(picture).clickable(remember { MutableInteractionSource() }, indication = null) { controls = if (com.nuvio.tv.mobile.keyHintsShown) true else !controls }.mobileSwipeAcross(::step)) { SharpeningPicture(camera, player) }
+                CameraClock()
                 if (moving) Text(
                     stringResource(if (fixed) R.string.camera_cannot_move else R.string.camera_move_hint),
                     style = MaterialTheme.typography.titleMedium,

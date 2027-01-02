@@ -74,7 +74,7 @@ shared helpers: `docs/HELPERS.md`.
 
 - `CameraAlertHost.kt`: CameraAlertHost(), MUTE_TIMES
 - `CameraAlerts.kt`: CameraAlert, CameraAlerts
-- `CameraButtons.kt`: CameraBar(), CameraButton()
+- `CameraButtons.kt`: CameraClock(), CameraBar(), CameraButton()
 - `CameraGrid.kt`: GRID_CAMERAS, gridColumns(), gridTileWidth(), CameraStills, GridPictures, CameraGrid()
 - `CameraMoments.kt`: CameraClip, CameraMoment
 - `CameraPhoneServer.kt`: CameraPhoneServer, checkHomeAssistant()
