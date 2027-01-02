@@ -1998,10 +1998,12 @@ shared helpers: `docs/HELPERS.md`.
 ## vpn-android/src/main/java/com/nuvio/vpn/android
 
 - `VpnIptvBypass.java`
+- `VpnKeepUp.java`
 
 ## vpn-android/src/test/java/com/nuvio/vpn/android
 
 - `VpnIptvBypassTest.java`
+- `VpnKeepUpTest.java`
 
 # Part 2: came with NuvioPlusIPTV
 
