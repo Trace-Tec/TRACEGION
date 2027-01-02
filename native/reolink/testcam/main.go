@@ -35,6 +35,9 @@ const (
 	classOffset, classNew = 0x6414, 0x6614
 )
 
+// began: its card tells of times from here.
+var began = time.Now()
+
 type frame struct {
 	key  bool
 	data []byte
@@ -121,7 +124,8 @@ type camera struct {
 	sound             [][]byte
 	slow              time.Duration
 	refuse            int
-	person            time.Duration
+	person, later     time.Duration
+	old               bool
 	full, drop, fixed bool
 	blind             bool
 	card              string
@@ -175,6 +179,7 @@ func (cam *camera) serve(raw net.Conn) {
 		body := make([]byte, size)
 		io.ReadFull(c, body)
 		switch {
+		case id == 93 && cam.old:
 		case id == 1 && size == 0:
 			xml := fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8" ?><body><Encryption version="1.1"><type>md5</type><nonce>%s</nonce></Encryption></body>`, nonce)
 			c.send(1, 0, num, 0xDD02, classNew, nil, bc.BCXOR(0, []byte(xml)))
@@ -205,7 +210,13 @@ func (cam *camera) serve(raw net.Conn) {
 			log.Printf("stops stream %d", stream)
 			c.send(4, stream, num, 200, classOffset, nil, nil)
 		case id == 31:
-			c.send(31, stream, num, 200, classOffset, nil, nil)
+			if cam.old && h[12] != 251 {
+				c.send(31, stream, num, 400, classOffset, nil, nil)
+				continue
+			}
+			if !cam.old {
+				c.send(31, stream, num, 200, classOffset, nil, nil)
+			}
 			log.Print("is listened to")
 			if cam.person > 0 {
 				go func() {
@@ -218,7 +229,11 @@ func (cam *camera) serve(raw net.Conn) {
 						if sees == "none" {
 							status = "none"
 						}
-						c.send(33, 0, 0, 200, classOffset, nil, c.lock(`<?xml version="1.0" encoding="UTF-8" ?><body><AlarmEventList version="1.1"><AlarmEvent version="1.1"><channelId>0</channelId><status>`+status+`</status><AItype>`+kind+`</AItype></AlarmEvent></AlarmEventList></body>`))
+						lock := c.lock
+						if cam.old {
+							lock = func(text string) []byte { return bc.BCXOR(0, []byte(text)) }
+						}
+						c.send(33, 0, 0, 200, classOffset, nil, lock(`<?xml version="1.0" encoding="UTF-8" ?><body><AlarmEventList version="1.1"><AlarmEvent version="1.1"><channelId>0</channelId><status>`+status+`</status><AItype>`+kind+`</AItype></AlarmEvent></AlarmEventList></body>`))
 					}
 				}()
 			}
@@ -284,7 +299,7 @@ func (cam *camera) serve(raw net.Conn) {
 			if page < 2 { // two pages of what was seen, a quarter of an hour apart, the last one five minutes ago
 				finished = page
 				for i := range 3 {
-					at := time.Now().Add(-5*time.Minute - time.Duration((1-page)*3+2-i)*15*time.Minute)
+					at := began.Add(-5*time.Minute - time.Duration((1-page)*3+2-i)*15*time.Minute)
 					if at.YearDay() != day.YearDay() {
 						continue
 					}
@@ -298,6 +313,9 @@ func (cam *camera) serve(raw net.Conn) {
 						list += `<alarmVideo><fileName>01` + at.Format("20060102150405") + `</fileName><alarmType>` + kind + `</alarmType>` + outTime("startTime", at) + outTime("endTime", at.Add(20*time.Second)) + `</alarmVideo>`
 					}
 				}
+			}
+			if at := began.Add(cam.later); page == 1 && cam.later > 0 && time.Now().After(at) && at.YearDay() == day.YearDay() && !at.Before(day) {
+				list += `<alarmVideo><alarmType>people</alarmType>` + outTime("startTime", at) + outTime("endTime", at.Add(20*time.Second)) + `</alarmVideo>`
 			}
 			page++
 			if id == 15 {
@@ -500,6 +518,8 @@ func main() {
 	flag.BoolVar(&cam.fixed, "fixed", false, "it can't be moved and has no alarm")
 	flag.DurationVar(&cam.slow, "slow", 0, "how long the high-resolution picture takes to come")
 	flag.DurationVar(&cam.person, "person", 0, "how long after someone listens it sees a person, every time again")
+	flag.DurationVar(&cam.later, "later", 0, "how long after the start its card has one more person, told of nowhere else")
+	flag.BoolVar(&cam.old, "old", false, "it refuses to be listened to, tells in the old way all the same, and answers no pings")
 	flag.StringVar(&cam.card, "card", "events", "events, files (an older camera) or none")
 	flag.IntVar(&cam.refuse, "refuse", 0, "the code it turns the right login away with")
 	hevc := flag.Bool("hevc", false, "main.h265 in place of main.h264")

@@ -15,6 +15,9 @@ import time
 import uiautomator2
 from PIL import Image
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import tours
+
 APP = "com.tracegion.launcher"
 SHOTS = os.environ["SHOTS"]
 d = uiautomator2.connect()
@@ -87,6 +90,10 @@ def past(now):
 
 
 def setup():
+    start()
+    time.sleep(3)
+    sh(f"am force-stop {APP}")
+    tours.remember(False, 99)
     # One in the night, when the guide's page reaches to the next midnight.
     ahead = (1 - time.gmtime().tm_hour) % 24
     sh(f"setprop persist.sys.timezone Etc/GMT{'-' if ahead <= 12 else '+'}{ahead if ahead <= 12 else 24 - ahead}")

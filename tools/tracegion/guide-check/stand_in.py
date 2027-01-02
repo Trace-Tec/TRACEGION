@@ -1,11 +1,14 @@
-"""A TV provider that exists only for the check: 150 channels, a guide with pictures, and one video for all of them."""
+"""A TV provider that exists only for the check: 150 channels, a guide with pictures, and one video for all of them.
+With "sports" after the folder, its first channels show the games that are really on, or soon."""
 import datetime
 import http.server
 import io
+import json
 import os
 import subprocess
 import sys
 import time
+import urllib.request
 
 from PIL import Image, ImageDraw
 
@@ -16,6 +19,31 @@ NAMES = ["News at the Hour", "The Long Road Home", "Morning in the Kitchen", "Ge
          "The Price of Gold", "Late Show", "Under the Southern Sky", "Storm Chasers", "Family Table", "Sunday Football Countdown"]
 WORDS = ("A family finds an old letter in the attic and follows it across three states, while back home a storm closes in on "
          "the town and the sheriff has to choose between the people he has sworn to protect. With special guests.")
+
+
+LEAGUES = [("football/nfl", "NFL Football"), ("football/college-football", "College Football"), ("basketball/nba", "NBA Basketball"),
+           ("basketball/mens-college-basketball", "College Basketball"), ("basketball/womens-college-basketball", "Women's College Basketball"),
+           ("basketball/wnba", "WNBA Basketball"), ("hockey/nhl", "NHL Hockey"), ("soccer/eng.1", "Premier League Soccer")]
+
+
+def games():
+    """What is on a few channels: (title, start) of games on now or within hours."""
+    out = []
+    for league, name in LEAGUES:
+        try:
+            url = f"https://site.api.espn.com/apis/site/v2/sports/{league}/scoreboard?limit=300" + ("&groups=50" if "college-basketball" in league else "")
+            events = json.load(urllib.request.urlopen(url, timeout=20))["events"]
+        except Exception as e:
+            print("no games of", league, e, flush=True)
+            continue
+        states = [e["status"]["type"]["state"] for e in events]
+        print("games", league, {s: states.count(s) for s in set(states)}, flush=True)
+        for wanted, most in (("in", 5), ("pre", 3)):
+            for e in [e for e in events if e["status"]["type"]["state"] == wanted][:most]:
+                out.append((f"{name}: {e['name']}", datetime.datetime.strptime(e["date"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=datetime.timezone.utc)))
+    for n, (title, at) in enumerate(out):
+        print(f"channel {n + 1}: {title} {at:%H:%M}", flush=True)
+    return out
 
 
 def files():
@@ -32,7 +60,10 @@ def files():
         out.write("<?xml version='1.0' encoding='UTF-8'?>\n<tv>\n")
         for n in range(CHANNELS):
             out.write(f'<channel id="c{n}"><display-name>Channel {n + 1}</display-name></channel>\n')
-        for n in range(CHANNELS):
+        on = [(t.replace("&", "&amp;"), at) for t, at in (games() if "sports" in sys.argv else [])]
+        for n, (title, at) in enumerate(on):
+            out.write(f'<programme start="{at:%Y%m%d%H%M%S} +0000" stop="{at + datetime.timedelta(hours=4):%Y%m%d%H%M%S} +0000" channel="c{n}"><title>{title}</title><category>Sports</category></programme>\n')
+        for n in range(len(on), CHANNELS):
             at = start
             for k in range(40):
                 end = at + datetime.timedelta(minutes=[30, 60, 30, 90][(n + k) % 4])

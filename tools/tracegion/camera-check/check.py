@@ -259,7 +259,12 @@ def alerts():
     check("no camera tells anything until asked to", "is listened to" not in heard())
     keys("center")
     check("OK turns on people for a camera", wait("People"))
+    check("it says that it listens", wait("Connected.*", 20))
     shot("alerts")
+    keys(*["down"] * SAVED, "center")
+    check("the test alert shows, without the cameras", wait("Person at .*", 8))
+    shot("test-alert")
+    time.sleep(13)
     close()
     in_front()
     check("only motion shows nothing", not d(textMatches="(Activity|Person) at .*").wait(timeout=4))
@@ -277,7 +282,7 @@ def alerts():
     close()
     manage()
     keys(*["down"] * SAVED, "center")
-    keys(*["down"] * SAVED, "center")
+    keys(*["down"] * (SAVED + 1), "center")
     check("alerts can be muted from their page", wait("For 8 Hours"))
     keys("center")
     check("they say until when", wait("Until .*"))
@@ -595,6 +600,17 @@ def main():
     time.sleep(2)
     tours.remember(False, 0)
     sh(f"am start -n {APP}/com.nuvio.tv.MainActivity")
+    # Home's first questions, if they are still to come.
+    for _ in range(10):
+        time.sleep(6)
+        if d(text="Skip Tour").exists:
+            break
+        if d(text="Choose your Nuvio experience").exists:
+            d.press("center")
+        elif d(text="Continue without account").exists:
+            keys("right", "right", "center")
+        elif d(text="Skip").exists:
+            keys("up", "up", "up", "down", "center")
     cards = tours.walk(d, shot, "tour", 120)
     titles = [title for title, _ in cards]
     print("   cards:", cards, flush=True)

@@ -91,17 +91,28 @@ say("and it ends on Home too", at_home())
 
 # From Settings, skipped on the way.
 keys("back")
-time.sleep(1)
+shot("menu")
+front = lambda: APP in sh("dumpsys activity activities | grep -m1 mResumedActivity")
+say("Back on Home after a tour stays in the app", front(), words()[:200])
 for _ in range(14):
     d.press("down")
-    time.sleep(0.2)
+    time.sleep(0.25)
+shot("menu-end")
 keys("center")
 time.sleep(5)
-for _ in range(30):
-    if d(text="Welcome Tour").exists:
+shot("settings")
+print("   settings:", words()[:400], front())
+for _ in range(20):
+    if d(text="About").exists:
+        break
+    d.press("down")
+    time.sleep(0.5)
+for _ in range(25):
+    if d(text="Welcome Tour").exists or not front():
         break
     d.press("down")
     time.sleep(0.7)
+print("   then:", words()[:400], front())
 shot("about")
 say("Settings has both", d(text="Welcome Tour").exists and d(text="What's New Tour").exists)
 keys("right")
