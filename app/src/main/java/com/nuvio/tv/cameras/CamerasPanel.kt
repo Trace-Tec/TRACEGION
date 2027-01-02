@@ -142,6 +142,7 @@ private fun AlertsDialog(cameras: List<Camera>, onDismiss: () -> Unit) {
     val levels by CameraAlerts.levels.collectAsState()
     val quiet by CameraAlerts.quietAtNight.collectAsState()
     val muted by CameraAlerts.mutedUntil.collectAsState()
+    val heard by CameraAlerts.heard.collectAsState()
     var muting by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { CameraAlerts.load(context) }
     if (muting) FormDialog(R.string.camera_alerts_mute, onDismiss = { muting = false }) { first ->
@@ -166,10 +167,16 @@ private fun AlertsDialog(cameras: List<Camera>, onDismiss: () -> Unit) {
                             CameraAlerts.Level.ANY -> R.string.camera_alerts_any
                         }
                     ),
+                    description = if (level == CameraAlerts.Level.OFF) null else heardWords(heard[camera.reolink?.host]),
                     modifier = Modifier.fillMaxWidth().then(if (index == 0) Modifier.focusRequester(first) else Modifier),
                     focusedScale = PANEL_ROW_SCALE
                 )
             }
+            val tested = cameras.firstOrNull { CameraAlerts.levelOf(it, levels) != CameraAlerts.Level.OFF } ?: cameras.firstOrNull()
+            if (tested != null) NuvioMenuRow(
+                stringResource(R.string.camera_alerts_test), onClick = { onDismiss(); CameraAlerts.test(tested) },
+                description = stringResource(R.string.camera_alerts_test_sub), modifier = Modifier.fillMaxWidth(), focusedScale = PANEL_ROW_SCALE
+            )
             val mutedNow = System.currentTimeMillis() < muted
             NuvioMenuRow(
                 stringResource(R.string.camera_alerts_mute), onClick = { if (mutedNow) CameraAlerts.mute(context, 0L) else muting = true },
@@ -187,6 +194,23 @@ private fun AlertsDialog(cameras: List<Camera>, onDismiss: () -> Unit) {
             )
         }
     }
+}
+
+/** Whether a camera is listened to, and what it told last. */
+@Composable
+private fun heardWords(heard: CameraAlerts.Heard?): String {
+    if (heard?.listening != true) return stringResource(R.string.camera_alerts_connecting)
+    val what = heard.last ?: return stringResource(R.string.camera_alerts_nothing_yet)
+    val word = stringResource(
+        when (what) {
+            CameraAlert.Seen.PERSON -> R.string.camera_heard_person
+            CameraAlert.Seen.VISITOR -> R.string.camera_alert_rang
+            CameraAlert.Seen.VEHICLE -> R.string.camera_heard_vehicle
+            CameraAlert.Seen.ANIMAL -> R.string.camera_heard_animal
+            CameraAlert.Seen.MOTION -> R.string.camera_heard_motion
+        }
+    )
+    return stringResource(R.string.camera_alerts_last, word, android.text.format.DateFormat.getTimeFormat(LocalContext.current).format(heard.at))
 }
 
 /** The ways to add a camera; [first] goes on the one at the top. */

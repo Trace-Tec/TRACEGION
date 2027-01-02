@@ -13,7 +13,8 @@ import (
 )
 
 // watch tells what the cameras see, without their pictures: one program for all of them. Each time someone or something
-// comes into view it writes kindSeen, with the camera's place in the list where a frame has its time, and what it is.
+// comes into view it writes kindSeen, with the camera's place in the list where a frame has its time, and what it is;
+// "ready" and "gone" say whether it listens to that camera.
 func watch(in *bufio.Reader, out io.Writer, cameras []request, port int) {
 	each(in, out, cameras, func(ctx context.Context, cfg bc.Config, tell func(kind int64, what []byte)) error {
 		return watchOne(ctx, cfg, func(what string) { tell(kindSeen, []byte(what)) })
@@ -48,11 +49,15 @@ func each(in *bufio.Reader, out io.Writer, cameras []request, do func(context.Co
 			for ctx.Err() == nil {
 				began := time.Now()
 				err := do(ctx, bc.Config{Host: q.Host, Port: port, Username: q.User, Password: q.Password, Timeout: 8 * time.Second}, func(kind int64, what []byte) { tell(kind, i, what) })
-				if why := code(err); why == "LOGIN" || why == "ACCOUNT" {
-					return // asking again and again would lock the camera
+				why := code(err)
+				if why == "ACCOUNT" {
+					return
 				}
 				if time.Since(began) > time.Minute {
 					wait = first
+				}
+				if why == "LOGIN" { // asking often would lock the camera; it also says this when too many watch it
+					wait = refused
 				}
 				select {
 				case <-ctx.Done():
@@ -67,6 +72,12 @@ func each(in *bufio.Reader, out io.Writer, cameras []request, do func(context.Co
 
 const first = 5 * time.Second
 
+// refused: how long to wait after a camera turned the login down.
+const refused = 10 * time.Minute
+
+// stale: someone last told of this long ago is news when told again.
+const stale = time.Minute
+
 func watchOne(ctx context.Context, cfg bc.Config, saw func(string)) error {
 	c, err := bc.Dial(ctx, cfg)
 	if err != nil {
@@ -78,8 +89,15 @@ func watchOne(ctx context.Context, cfg bc.Config, saw func(string)) error {
 	if err := c.Login(in); err != nil {
 		return err
 	}
+	saw("ready")
+	defer saw("gone")
 	var before bc.Seen
+	var at time.Time
 	err = c.Watch(ctx, func(now bc.Seen) {
+		if time.Since(at) > stale { // the word that it left never came
+			before = bc.Seen{}
+		}
+		at = time.Now()
 		switch { // only what has just come into view
 		case now.Visitor && !before.Visitor:
 			saw("visitor")

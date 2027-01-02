@@ -809,6 +809,15 @@
     <string name="camera_alerts_on">On</string>
     <string name="camera_alerts_people">People</string>
     <string name="camera_alerts_any">Any Activity</string>
+    <string name="camera_alerts_test">Show a Test Alert</string>
+    <string name="camera_alerts_test_sub">Closes the cameras and shows what an alert looks like</string>
+    <string name="camera_alerts_connecting">Connecting to this camera…</string>
+    <string name="camera_alerts_nothing_yet">Connected. It hasn\'t seen anything yet.</string>
+    <string name="camera_alerts_last">Connected. Last: %1$s, %2$s</string>
+    <string name="camera_heard_person">Person</string>
+    <string name="camera_heard_vehicle">Vehicle</string>
+    <string name="camera_heard_animal">Animal</string>
+    <string name="camera_heard_motion">Activity</string>
     <string name="camera_alerts_quiet">Quiet from 10 PM to 7 AM</string>
     <string name="camera_alert_person">Person at %1$s</string>
     <string name="camera_alert_visitor">Someone rang at %1$s</string>

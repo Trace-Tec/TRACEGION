@@ -51,6 +51,7 @@ object CameraAlerts {
     internal const val SHOWN_MS = 12_000L
     private const val HOLD_MS = 500L
     private const val TRY_AGAIN_MS = 30_000L
+    private const val TEST_MS = 700L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val started = AtomicBoolean(false)
@@ -67,6 +68,27 @@ object CameraAlerts {
     val asking: StateFlow<CameraAlert?> = _asking.asStateFlow()
     private val _showing = MutableStateFlow<CameraAlert?>(null)
     val showing: StateFlow<CameraAlert?> = _showing.asStateFlow()
+
+    /** What came of listening to a camera since the launcher started: whether it is listened to now, and what it told last. */
+    data class Heard(val listening: Boolean = false, val last: CameraAlert.Seen? = null, val at: Long = 0L)
+
+    private val _heard = MutableStateFlow<Map<String, Heard>>(emptyMap())
+    /** [Heard] of each camera, by its address. */
+    val heard: StateFlow<Map<String, Heard>> = _heard.asStateFlow()
+
+    private fun heard(camera: Camera, change: Heard.() -> Heard) {
+        val host = camera.reolink?.host ?: return
+        _heard.value += host to (_heard.value[host] ?: Heard()).change()
+    }
+
+    /** A bubble for [camera] now, to see that they show and where. */
+    fun test(camera: Camera) {
+        CameraView.closeAll()
+        scope.launch(Dispatchers.Main) {
+            delay(TEST_MS)
+            _showing.value = CameraAlert(camera, CameraAlert.Seen.PERSON)
+        }
+    }
 
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -138,6 +160,7 @@ object CameraAlerts {
         } catch (_: IOException) {
             // The helper is gone.
         } finally {
+            _heard.value = _heard.value.mapValues { it.value.copy(listening = false) }
             closing.cancel()
             helper.close() // Cancelled while the helper was starting, [closing] never ran
         }
@@ -172,7 +195,9 @@ object CameraAlerts {
     }
 
     private suspend fun saw(context: Context, camera: Camera, said: String) = withContext(Dispatchers.Main) {
+        if (said == "ready" || said == "gone") heard(camera) { copy(listening = said == "ready") }
         val what = seen(said) ?: return@withContext
+        heard(camera) { Heard(true, what, System.currentTimeMillis()) }
         if (isPerson(what)) keep(context, camera, what)
         val before = last[camera.link]
         val now = SystemClock.elapsedRealtime()

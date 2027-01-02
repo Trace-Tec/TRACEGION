@@ -4,7 +4,11 @@ import (
 	"context"
 	"encoding/xml"
 	"strings"
+	"time"
 )
+
+// Some cameras forget the first time they are asked: they are asked again this often until they tell something.
+const askAgain = 30 * time.Second
 
 // Seen is what a camera sees at the moment.
 type Seen struct{ Person, Visitor, Vehicle, Animal, Motion bool }
@@ -17,14 +21,28 @@ func (c *Client) Watch(ctx context.Context, saw func(Seen)) error {
 	}
 	told, stop := c.Subscribe(msgIDMotion)
 	defer stop()
-	if _, err := c.sendRequest(ctx, request{MsgID: msgIDMotionRequest, ChannelID: 251, Class: classModernWithOffset}); err != nil {
+	// Not every camera answers this, and one that doesn't may still tell.
+	ask := func() error {
+		return c.sendNoReply(request{MsgID: msgIDMotionRequest, ChannelID: 251, Class: classModernWithOffset})
+	}
+	if err := ask(); err != nil {
 		return err
 	}
+	again := time.NewTicker(askAgain)
+	defer again.Stop()
+	heard := false
 	for {
 		select {
 		case msg := <-told:
 			if s, ok := parseSeen(msg.XML); ok {
+				heard = true
 				saw(s)
+			}
+		case <-again.C:
+			if !heard {
+				if err := ask(); err != nil {
+					return err
+				}
 			}
 		case <-c.closed:
 			return c.closeErr.get()
