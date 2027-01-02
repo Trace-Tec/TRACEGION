@@ -72,10 +72,13 @@ shared helpers: `docs/HELPERS.md`.
 
 - `CameraAlertHost.kt`: CameraAlertHost(), MUTE_TIMES
 - `CameraAlerts.kt`: CameraAlert, CameraAlerts
+- `CameraButtons.kt`: CameraBar(), CameraButton()
 - `CameraGrid.kt`: GRID_CAMERAS, gridColumns(), gridTileWidth(), CameraStills, GridPictures, CameraGrid()
+- `CameraMoments.kt`: CameraClip, CameraMoment
 - `CameraPhoneServer.kt`: CameraPhoneServer, checkHomeAssistant()
 - `CameraPictures.kt`: CameraPictures, pictureSample(), KeepPicturing()
 - `CameraPlayer.kt`: CameraPlayer
+- `CameraRecording.kt`: AlertsDialog(), CameraRecording()
 - `CameraSpeak.kt`: CameraSpeaker, rememberCameraSpeaker(), rememberCameraMicrophone(), SpeakDialog(), AlarmDialog()
 - `CameraView.kt`: CameraView, rememberCameraPlayer(), CameraPicture(), CONTROLS_MS, CameraFullScreen()
 - `CameraVoice.kt`: CameraVoice, SpokenSound, spokenSound()
@@ -1256,6 +1259,7 @@ shared helpers: `docs/HELPERS.md`.
 
 - `CameraAlertsTest.kt`: CameraAlertsTest
 - `CameraGridTest.kt`: CameraGridTest
+- `CameraMomentsTest.kt`: CameraMomentsTest
 - `CameraPhoneServerTest.kt`: CameraPhoneServerTest
 - `CameraVoiceTest.kt`: CameraVoiceTest
 - `CamerasTest.kt`: CamerasTest
@@ -2079,12 +2083,6 @@ shared helpers: `docs/HELPERS.md`.
 - `ModernSidebarBlurPanel.kt`: ModernSidebarBlurPanel()
 - `NuvioApplication.kt`: NuvioApplication
 - `SidebarLabels.kt`: SidebarLabelSizes, SidebarLabel()
-
-## tv/cameras
-
-- `CameraButtons.kt`: CameraBar(), CameraButton()
-- `CameraMoments.kt`: CameraClip, CameraMoment
-- `CameraRecording.kt`: AlertsDialog(), CameraRecording()
 
 ## tv/core/auth
 
