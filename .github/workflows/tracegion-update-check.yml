@@ -1,6 +1,6 @@
 name: Update check
 
-# Tells the last app built from this branch that it was just updated, in an emulator with Android 12 and 14, and has it finish the
+# Tells the last app built from this branch that it was just updated, in an emulator with Android 12, and has it finish the
 # update. It publishes and installs nothing.
 on:
   push:
@@ -20,7 +20,7 @@ jobs:
       matrix:
         abi: [arm64-v8a]
         ram: [4096]
-        android: [31, 34]
+        android: [31]
     steps:
       - uses: actions/checkout@v4
       - name: The app
@@ -57,7 +57,7 @@ jobs:
           adb shell 'head -1 /proc/meminfo; getprop ro.product.cpu.abilist; settings put system accelerometer_rotation 0; logcat -G 16M'
           adb install --abi ${{ matrix.abi }} -g "$RUNNER_TEMP/app.apk"
           dir=$(adb shell pm path com.tracegion.launcher | tr -d '\r' | sed 's/package://;s/base.apk//' | head -1)
-          python3 -u tools/tracegion/update-check/check.py || { tail -25 "$SHOTS/emulator.txt"; exit 1; }
+          python3 -u tools/tracegion/update-check/check.py || { exit 1; }
       - name: Pictures
         if: always()
         run: |

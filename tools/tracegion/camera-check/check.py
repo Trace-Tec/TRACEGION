@@ -355,7 +355,7 @@ def recordings():
     keys("center")
     check("the alerts of this camera show", wait("Person Detected", 10))
     shot("alerts-list")
-    check("only people are in it", d(textMatches="(Motion|Vehicle).*").exists is False and d(text="Person Detected").count >= 1, str(d(text="Person Detected").count))
+    check("only people are in it", not d(textMatches="(Motion|Vehicle).*").exists and d(text="Person Detected").count >= 1, str(d(text="Person Detected").count))
     keys("center")
     check("OK plays what the camera recorded", wait(".*Person Detected", 10) and "plays what it kept" in heard(), heard()[-200:].replace("\n", " | "))
     time.sleep(2)
@@ -390,11 +390,13 @@ def speak():
     keys("center")
     check("the alarm sounds", wait("The alarm is sounding.*") and "alarm mode" in heard(), heard()[-200:].replace("\n", " | "))
     shot("alarm")
-    keys("center")
-    if not wait("Stop Alarm", 2):
-        keys("center")
-    keys("right", "right", "right", "right", "center")
-    time.sleep(1)
+    # The highlight is on Stop Alarm, or comes there with the buttons.
+    d.press("center")
+    time.sleep(1.2)
+    shot("stop-alarm")
+    if "alarm mode=2 on=0" not in heard():
+        d.press("center")
+        time.sleep(1.2)
     check("and is stopped", "alarm mode=2 on=0" in heard(), heard()[-200:].replace("\n", " | "))
     time.sleep(7)
     keys("center", "right", "right", "right", "center")

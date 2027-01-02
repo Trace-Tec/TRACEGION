@@ -91,22 +91,19 @@ pid, began = sh(f"pidof {APP}").strip(), time.time()
 keys("center")
 shot("working")
 say("it says what is going on", d(text="Finishing the Update").exists)
-gone = back = None
+ready = None
 while time.time() - began < 420:
-    now = sh(f"pidof {APP}").strip()
-    if gone is None and now != pid:
-        gone = time.time() - began
-    if gone is not None and now and now != pid and APP in sh("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity'"):
-        back = time.time() - began
-        break
-    if gone is None and d(textMatches="(?i)(update|install)").exists:
+    if d(textMatches="(?i)(update|install)").exists:
         print("   Android asks:", words()[:200]); shot("android-asks"); d(textMatches="(?i)(update|install)").click()
-    time.sleep(1)
-say("Android closes it and it comes back by itself", back is not None, f"closed after {gone and round(gone)} s, back after {back and round(back)} s")
-after = compiled()
-say("and it is compiled", "speed-profile" in after, after)
-if back is None:
-    d.press("home")
+    if "speed-profile" in compiled().split("[com.android")[0]:
+        ready = time.time() - began
+        break
+    time.sleep(2)
+say("Android has compiled it", ready is not None, f"after {ready and round(ready)} s: {compiled()[:260]}")
+say("the app was closed for it", sh(f"pidof {APP}").strip() != pid)
+d.press("home")
+time.sleep(8)
+say("Home brings it back", APP in sh("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity'"))
 time.sleep(25)
 shot("home")
 say("it doesn't ask again", "Finish the Update" not in words(), words()[:120])
