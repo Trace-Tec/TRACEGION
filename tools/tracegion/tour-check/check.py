@@ -108,20 +108,24 @@ for _ in range(20):
         break
     d.press("down")
     time.sleep(0.5)
+keys("right")
+
+
+def on_row(name):
+    row, on = d(text=name), d(focused=True)
+    if not row.exists or not on.exists:
+        return False
+    (_, top, _, bottom), (_, y, _, _) = on.bounds(), row.bounds()
+    return top <= y <= bottom
+
+
 for _ in range(25):
-    if d(text="Welcome Tour").exists or not front():
+    if on_row("Welcome Tour"):
         break
     d.press("down")
     time.sleep(0.7)
-print("   then:", words()[:400], front())
 shot("about")
-say("Settings has both", d(text="Welcome Tour").exists and d(text="What's New Tour").exists)
-keys("right")
-for _ in range(12):
-    if d(text="Welcome Tour").exists and d(focused=True).exists and (d(focused=True).child(text="Welcome Tour").exists or d(focused=True, text="Welcome Tour").exists):
-        break
-    d.press("down")
-    time.sleep(0.6)
+say("Settings has both", on_row("Welcome Tour") and d(text="What's New Tour").exists, words()[:300])
 shot("about-row")
 keys("center")
 say("it starts again from there", d(text="Welcome to Monolith").wait(timeout=20))
