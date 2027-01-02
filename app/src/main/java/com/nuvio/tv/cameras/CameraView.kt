@@ -218,6 +218,7 @@ internal fun CameraFullScreen(player: CameraPlayer) {
     DisposableEffect(player) { onDispose { player.move(null) } }
     val picture = remember { FocusRequester() }
     val firstButton = remember { FocusRequester() }
+    val alarmButton = remember { FocusRequester() }
     val speaker = rememberCameraSpeaker(player)
     val microphone = if (player.speaks) rememberCameraMicrophone(speaker) else null
     var speaking by remember(player) { mutableStateOf(false) }
@@ -273,7 +274,10 @@ internal fun CameraFullScreen(player: CameraPlayer) {
         val from = watching
         if (from != null) CameraRecording(camera, moments, from) { watching = null }
         else {
-            LaunchedEffect(controls) { (if (controls) firstButton else picture).requestFocusAfterFrames() }
+            LaunchedEffect(controls) {
+                // While the alarm sounds, stopping it is one press away.
+                (if (!controls) picture else if (speaker.alarm) alarmButton else firstButton).requestFocusAfterFrames()
+            }
             Box(
                 Modifier
                     .fillMaxSize()
@@ -348,7 +352,8 @@ internal fun CameraFullScreen(player: CameraPlayer) {
                             CameraButton(Icons.Default.Mic, stringResource(R.string.camera_speak), onClick = { speaking = true })
                             CameraButton(
                                 Icons.Default.Campaign, stringResource(if (speaker.alarm) R.string.camera_alarm_stop else R.string.camera_alarm),
-                                onClick = { if (speaker.alarm) speaker.quiet() else alarming = true }, urgent = true
+                                onClick = { if (speaker.alarm) speaker.quiet() else alarming = true },
+                                modifier = Modifier.focusRequester(alarmButton), urgent = true
                             )
                         }
                         if (moments.isNotEmpty()) CameraButton(

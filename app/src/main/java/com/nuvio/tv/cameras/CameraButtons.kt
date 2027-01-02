@@ -110,6 +110,6 @@ internal fun CameraButton(icon: ImageVector, label: String, onClick: () -> Unit,
 
 private val BUTTON = 48.dp
 private val ICON = 24.dp
-private val BUTTON_WIDTH = 104.dp
+private val BUTTON_WIDTH = 124.dp
 private val BAR_CORNER = 28.dp
 private val DOT = 8.dp
