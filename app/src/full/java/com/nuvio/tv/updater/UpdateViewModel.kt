@@ -102,6 +102,7 @@ class UpdateViewModel @Inject constructor(
                 checkForUpdates(force = false, showNoUpdateFeedback = false)
             }
         }
+        viewModelScope.launch { UpdateFinish.askIfDue(context, updatePreferences) }
         viewModelScope.launch {
             UpdateInstallEnded.ends.collect { end ->
                 _uiState.update { it.copy(isInstalling = false, showBanner = it.update != null, errorMessage = end.problem) }

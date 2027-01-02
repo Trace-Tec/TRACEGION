@@ -2046,6 +2046,7 @@ shared helpers: `docs/HELPERS.md`.
 - `ApkInstaller.kt`: ApkInstaller
 - `UpdateDexMetadata.kt`: UpdateDexMetadata
 - `UpdateDownloadStore.kt`: UpdateDownloadStore
+- `UpdateFinish.kt`: UpdateFinish
 - `UpdateInstallResultReceiver.kt`: UpdateInstallResultReceiver
 - `UpdateJobService.kt`: UpdateJobService
 - `UpdatePlaybackPolicy.kt`: AutomaticUpdateDeferred, UpdatePlaybackPolicy
@@ -2060,6 +2061,7 @@ shared helpers: `docs/HELPERS.md`.
 
 ## full/tv/updater/ui
 
+- `FinishUpdateDialog.kt`: FinishUpdateDialog()
 - `UpdateBanner.kt`: UpdateBanner()
 - `UpdateBannerHost.kt`: UpdateBannerHost()
 - `UpdateDialogs.kt`: UpdateReleaseNotesDialog(), UpdateOptimizedInstallDialog(), UpdateUnknownSourcesDialog()

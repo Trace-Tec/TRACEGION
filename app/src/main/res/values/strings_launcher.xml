@@ -726,6 +726,12 @@
     <string name="camera_password">Password</string>
     <string name="guide_row_playing">Playing</string>
     <string name="camera_alerts">Alerts</string>
+    <string name="update_finish_title">Finish the Update?</string>
+    <string name="update_finish_sub">Monolith is slower until Android has prepared the new version. That takes a minute or two, and Monolith is closed meanwhile. If it doesn\'t come back by itself, press Home.</string>
+    <string name="update_finish_now">Finish Now</string>
+    <string name="update_finish_later">After the TV Is Turned Off</string>
+    <string name="update_finish_working">Finishing the Update</string>
+    <string name="update_finish_working_sub">Monolith closes in a moment. Give it a minute or two, then press Home if it isn\'t back.</string>
     <string name="camera_alerts_list">People seen at %1$s. Press one to watch what the camera recorded.</string>
     <string name="camera_alert_person_seen">Person Detected</string>
     <string name="camera_alert_rang">Doorbell Rang</string>

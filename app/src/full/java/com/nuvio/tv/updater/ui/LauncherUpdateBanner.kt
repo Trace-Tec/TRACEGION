@@ -231,6 +231,7 @@ fun LauncherUpdateBannerHost(
             }
         }
     }
+    if (overlaysAllowed) FinishUpdateDialog()
     if (showReleaseNotes && update != null) {
         UpdateReleaseNotesDialog(update = update, onDismiss = { showReleaseNotes = false })
     }
