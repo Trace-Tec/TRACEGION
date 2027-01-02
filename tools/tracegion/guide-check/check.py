@@ -208,37 +208,41 @@ def profile(name, device):
 
 
 DOWN, UP, LEFT, RIGHT = 108, 103, 105, 106
+# How Android has the app's code ready: not at all, as right after it is installed by hand; what its own list of often-used
+# code names, as after a night; and all of it.
+READY = {"fresh": "verify", "listed": "speed-profile", "all": "speed"}
 apps = sys.argv[1:]
 device = None
-for turn, app in enumerate(apps + apps[:1] if len(apps) > 1 else apps):
-    label = os.path.basename(app)[:-4] + ("-again" if turn == len(apps) else "")
+for turn, app in enumerate(apps):
+    label = os.path.basename(app)[:-4]
     if turn:
         print(subprocess.run(["adb", "install", "--abi", "arm64-v8a", "-g", "-r", "-d", app], capture_output=True, text=True).stdout.strip())
     else:
         setup()
         device = keyboard()
         print("keyboard", device)
-    sh(f"cmd package compile -f -m speed {APP}")
-    open_guide()
-    down = [(DOWN, 25, 0.15), (UP, 25, 0.15)]
-    across = [(RIGHT, 15, 0.2), (LEFT, 15, 0.2)]
-    slowly = [(DOWN, 12, 0.8), (UP, 12, 0.8)]
-    play()
-    d.stop_uiautomator()
-    time.sleep(4)
-    print("   reads the screen:", sh("settings get secure enabled_accessibility_services").strip(), sh("dumpsys accessibility | grep -iE 'UiAutomation|Enabled services' | head -3").strip().replace("\n", " "), flush=True)
-    measure(f"{label} up and down", device, down)
-    measure(f"{label} up and down again", device, down)
-    measure(f"{label} one step at a time", device, slowly)
-    measure(f"{label} along the times", device, across)
-    screen("after")
-    pid = sh(f"pidof {APP}").strip()
-    before, began = threads(pid), time.time()
-    time.sleep(12)
-    after = threads(pid)
-    print(f"RESULT {label} nothing pressed: " + ", ".join(
-        f"{after[t][0]} {(after[t][1] - before.get(t, (0, 0))[1]) / (time.time() - began):.1f}%"
-        for t in sorted(after, key=lambda t: before.get(t, (0, 0))[1] - after[t][1])[:8]), flush=True)
-    if turn == len(apps) - 1:
-        profile(label, device)
+    for how, filter in READY.items():
+        name = f"{label} {how}"
+        sh(f"am force-stop {APP}")
+        if how == "fresh":
+            sh(f"cmd package compile --reset {APP}")
+        if how == "listed":
+            sh(f"cmd package compile --reset {APP}")
+            print("   list:", sh(f"am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE {APP}/androidx.profileinstaller.ProfileInstallReceiver").strip()[-60:])
+            time.sleep(3)
+            sh(f"am force-stop {APP}")
+        sh(f"cmd package compile -f -m {filter} {APP}")
+        print("  ", sh(f"dumpsys package dexopt | grep -A4 '{APP}]' | head -6").strip().replace("\n", " "), flush=True)
+        open_guide()
+        play()
+        d.stop_uiautomator()
+        time.sleep(4)
+        # The first turn is what someone sees who opens the guide after an update.
+        for again in ("first", "second", "third"):
+            measure(f"{name} up and down, {again}", device, [(DOWN, 25, 0.05), (UP, 25, 0.05)])
+        measure(f"{name} one step at a time", device, [(DOWN, 12, 0.8), (UP, 12, 0.8)])
+        measure(f"{name} along the times", device, [(RIGHT, 15, 0.2), (LEFT, 15, 0.2)])
+        screen("after")
+        if turn == len(apps) - 1 and how == "all":
+            profile(label, device)
     sh(f"am force-stop {APP}")

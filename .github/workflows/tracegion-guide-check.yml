@@ -32,6 +32,8 @@ jobs:
             artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" -q '.artifacts[] | select(.name | endswith(".apk")) | .id')
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/$number.apk"
             echo "$RUNNER_TEMP/$number.apk" >> "$RUNNER_TEMP/apps"
+            names=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" -q '.artifacts[] | select(.name == "names") | .id')
+            [ -z "$names" ] || { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$names/zip" > "$RUNNER_TEMP/names.zip"; unzip -qo "$RUNNER_TEMP/names.zip" -d "$RUNNER_TEMP/names"; }
           done
           cat "$RUNNER_TEMP/apps"
           sudo apt-get install -y -qq ffmpeg >/dev/null
@@ -57,6 +59,9 @@ jobs:
           nohup python3 -u tools/tracegion/guide-check/stand_in.py "$RUNNER_TEMP/provider" > "$SHOTS/provider.txt" 2>&1 &
           timeout 120 sh -c 'until grep -q ready "$SHOTS/provider.txt"; do sleep 1; done'
           python3 -u tools/tracegion/guide-check/check.py $(cat "$RUNNER_TEMP/apps")
+      - name: Where the time goes
+        if: always()
+        run: for f in "$RUNNER_TEMP"/shots/*.trace; do python3 tools/tracegion/guide-check/trace.py "$f" "$RUNNER_TEMP/names/mapping.txt" 130; done
       - name: Pictures
         if: always()
         run: |
