@@ -94,6 +94,7 @@ keys("back")
 shot("menu")
 front = lambda: APP in sh("dumpsys activity activities | grep -m1 mResumedActivity")
 say("Back on Home after a tour stays in the app", front(), words()[:200])
+keys("left", "left")
 for _ in range(14):
     d.press("down")
     time.sleep(0.25)

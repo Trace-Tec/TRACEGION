@@ -252,7 +252,7 @@ def alerts():
     sh(f"am start -n {APP}/com.nuvio.tv.MainActivity")
     time.sleep(6)
     close()
-    testcam("-person", "9s")
+    testcam()
     manage()
     keys(*["down"] * SAVED, "center")
     check("the alerts open", wait("Quiet from 10 PM to 7 AM"))
@@ -264,8 +264,13 @@ def alerts():
     keys(*["down"] * SAVED, "center")
     check("the test alert shows, without the cameras", wait("Person at .*", 8))
     shot("test-alert")
+    box = d(textMatches="Person at .*").bounds()
+    w, h = d.window_size()
+    check("small, in the top right corner", box[0] > w * 0.6 and box[3] < h * 0.25, str(box))
     time.sleep(13)
     close()
+    # One that refuses to be listened to, and tells all the same in the old way.
+    testcam("-old", "-person", "9s")
     in_front()
     check("only motion shows nothing", not d(textMatches="(Activity|Person) at .*").wait(timeout=4))
     check("a person shows the bubble", wait("Person at .*", 25))
@@ -616,7 +621,8 @@ def main():
     print("   cards:", cards, flush=True)
     check("the What's New Tour shows the cameras", "The Time on Your Cameras" in titles and "See Who Was There" in titles and titles[-1] == "You're All Set!", str(len(titles)))
     time.sleep(4)
-    check("and leaves them, for Home", not helpers() and not d(text="Skip Tour").exists, str(len(helpers())))
+    # The one helper left listens for the alerts.
+    check("and leaves them, for Home", len(helpers()) <= 1 and not d(text="Skip Tour").exists and not d(text="Manage Cameras").exists, str(len(helpers())))
     shot("tour-over")
 
     log = sh("logcat -d")
