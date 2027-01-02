@@ -7,7 +7,7 @@ Beside these, every screen's plain colours (`NuvioTheme.colors`, `Mui`) follow t
 
 ## Panels
 
-The body of a dialog, menu, drawer or side panel (`skinPanel`, and the Live TV panels built on it). 81 in 58 files.
+The body of a dialog, menu, drawer or side panel (`skinPanel`, and the Live TV panels built on it). 82 in 59 files.
 
 - `./`
   - `MainSidebarLegacy.kt`
@@ -15,6 +15,7 @@ The body of a dialog, menu, drawer or side panel (`skinPanel`, and the Live TV p
   - `ModernSidebarBlurPanel.kt`
 - `cameras/`
   - `CameraAlertHost.kt`
+  - `CameraButtons.kt`
 - `livetv/mui/`
   - `MuiBackups.kt`
   - `MuiGamePage.kt`
@@ -89,10 +90,11 @@ The body of a dialog, menu, drawer or side panel (`skinPanel`, and the Live TV p
 
 ## Dialogs and menus
 
-`NuvioDialog`, `NuvioMenuDialog`, `LiveDialog`, `SportsDialog` and the redesign's `MuiMenu` family. 311 in 186 files.
+`NuvioDialog`, `NuvioMenuDialog`, `LiveDialog`, `SportsDialog` and the redesign's `MuiMenu` family. 312 in 187 files.
 
 - `cameras/`
   - `CameraAlertHost.kt`
+  - `CameraRecording.kt`
   - `CamerasPanel.kt` ×3
 - `launcher/`
   - `LauncherMenuNames.kt`
@@ -313,13 +315,13 @@ The body of a dialog, menu, drawer or side panel (`skinPanel`, and the Live TV p
 
 ## Menu rows
 
-`NuvioMenuRow`. 225 in 57 files.
+`NuvioMenuRow`. 219 in 57 files.
 
 - `cameras/`
   - `CameraAlertHost.kt` ×2
   - `CameraGrid.kt` ×2
+  - `CameraRecording.kt`
   - `CameraSpeak.kt` ×4
-  - `CameraView.kt` ×7
   - `CamerasPanel.kt` ×27
 - `launcher/`
   - `SidebarPageMenu.kt` ×2

@@ -44,6 +44,14 @@ import kotlin.concurrent.thread
 internal class ReolinkHelper private constructor(context: Context, request: JSONObject) : Closeable {
     constructor(context: Context, login: ReolinkLogin, high: Boolean, ask: Boolean = false) : this(context, of(login).put("High", high).put("Ask", ask))
 
+    /** Plays what [login]'s camera recorded ([clip]), or with [alertsOn] (a day, 2027-01-31) only tells what it saw: [ALERTS], as JSON. */
+    constructor(context: Context, login: ReolinkLogin, high: Boolean, clip: CameraClip?, alertsOn: String? = null) : this(
+        context, of(login).put("High", high).apply {
+            if (clip != null) put("From", clip.from).put("To", clip.to)
+            if (alertsOn != null) put("Events", alertsOn)
+        }
+    )
+
     private val program = ProcessBuilder(File(context.applicationInfo.nativeLibraryDir, "libnuvio_reolink.so").absolutePath).start()
     private val frames = DataInputStream(program.inputStream.buffered(1 shl 16))
 
@@ -92,6 +100,8 @@ internal class ReolinkHelper private constructor(context: Context, request: JSON
         const val DONE = 8
         /** A JPEG of one of the cameras: which one is where a frame has its time. Empty: it gives none. */
         const val PICTURE = 9
+        /** What the camera has seen and recorded, as JSON. */
+        const val ALERTS = 10
 
         private fun of(login: ReolinkLogin) = JSONObject().put("Host", login.host).put("User", login.user).put("Password", login.password)
 
@@ -115,7 +125,7 @@ internal class ReolinkPlayer(private val context: Context, private val software:
     /** What decodes at the moment. */
     private var onProcessor = software
     /** Why playing ended. */
-    enum class End { STOPPED, WRONG_LOGIN, ACCOUNT_ONLY, LOCKED, FULL, NO_ANSWER, NO_PICTURE, OTHER_DECODER }
+    enum class End { STOPPED, WRONG_LOGIN, ACCOUNT_ONLY, LOCKED, FULL, NO_ANSWER, NO_PICTURE, OTHER_DECODER, /** The recording has played to its end. */ FINISHED }
 
     @Volatile var hears = false
 
@@ -187,10 +197,10 @@ internal class ReolinkPlayer(private val context: Context, private val software:
         }
     }
 
-    /** Plays [login]'s camera until it stops. [onShape] gets width over height, [onLive] the first picture. */
-    suspend fun play(login: ReolinkLogin, high: Boolean, onShape: (Float) -> Unit, onLive: () -> Unit): End = turn.withLock {
+    /** Plays [login]'s camera until it stops, or what it recorded ([clip]) to its end. [onShape] gets width over height, [onLive] the first picture. */
+    suspend fun play(login: ReolinkLogin, high: Boolean, clip: CameraClip? = null, onShape: (Float) -> Unit, onLive: () -> Unit): End = turn.withLock {
         withContext(Dispatchers.IO) {
-            val connection = try { ReolinkHelper(context, login, high && !lowOnly) } catch (_: IOException) { return@withContext End.NO_ANSWER }
+            val connection = try { ReolinkHelper(context, login, high && !lowOnly, clip) } catch (_: IOException) { return@withContext End.NO_ANSWER }
             helper = connection
             val picture = Picture(onLive)
             var sound: Sound? = null
@@ -199,7 +209,7 @@ internal class ReolinkPlayer(private val context: Context, private val software:
                 while (currentCoroutineContext().isActive) {
                     val data = connection.next(facts)
                     val kind = facts[0].toInt()
-                    if (kind == ReolinkHelper.OVER) return@withContext if (picture.shown) End.STOPPED else end(data)
+                    if (kind == ReolinkHelper.OVER) return@withContext if (clip != null && data?.decodeToString() == "DONE") End.FINISHED else if (picture.shown) End.STOPPED else end(data)
                     if (kind == ReolinkHelper.FIXED) { _fixed.value = true; continue }
                     if (kind == ReolinkHelper.DONE) { data?.let { _told.tryEmit(it.decodeToString()) }; continue }
                     if (data == null) { picture.check(); continue }

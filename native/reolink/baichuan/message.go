@@ -128,6 +128,15 @@ func (c *Client) readMessage() (*Message, error) {
 		c.binaryMu.RUnlock()
 	}
 
+	// A recording can come bare: after the answer to the request, what has no extension is video.
+	if header.MsgID == msgIDCut {
+		c.subMu.RLock()
+		if c.cutAnswered && extLen == 0 {
+			binaryPayload = true
+		}
+		c.subMu.RUnlock()
+	}
+
 	var payload []byte
 	var xmlText string
 	if len(payloadEncrypted) > 0 {

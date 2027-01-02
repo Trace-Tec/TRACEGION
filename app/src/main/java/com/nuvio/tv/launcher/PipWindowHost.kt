@@ -133,8 +133,10 @@ fun BoxScope.PipWindowHost() {
     LaunchedEffect(live != null, videoId, film) { if (live != null || videoId != null || film != null) CameraView.closeAll() }
     LaunchedEffect(live != null) { if (live != null) PhoneFilmWindow.session?.close() }
     LaunchedEffect(camera != null || CameraView.grid) { if (camera != null || CameraView.grid) closeOther() }
+    // The grid stays behind a camera opened from it: no page shows in between, and its small picture is there at once.
+    if (CameraView.grid) com.nuvio.tv.cameras.CameraGrid()
     if (camera != null && CameraView.fullScreen) { CameraFullScreen(camera); return }
-    if (camera == null && CameraView.grid) { com.nuvio.tv.cameras.CameraGrid(); return }
+    if (camera == null && CameraView.grid) return
     if (live == null && videoId == null && camera == null && film == null) return
 
     // Before anything is drawn, so the window starts at its place instead of sliding there.

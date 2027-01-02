@@ -40,11 +40,11 @@ import kotlinx.coroutines.withTimeoutOrNull
  * picture every second instead. How the player is set up is from Glassio (GPL-3.0, github.com/mohammadmrh12/glassio).
  *
  * [light]: a film is playing too. TVs have few hardware video decoders, so on a small or older one the camera's small
- * stream is decoded by the processor instead of taking the film's. Everything here runs on the main thread.
+ * stream is decoded by the processor instead of taking the film's. [clip]: not live, but what the camera recorded. Everything here runs on the main thread.
  */
 @OptIn(UnstableApi::class)
-internal class CameraPlayer(private val context: Context, private val camera: Camera, light: Boolean, private val scope: CoroutineScope, small: Boolean = false) {
-    enum class State { CONNECTING, LIVE, PAUSED, FAILED }
+internal class CameraPlayer(private val context: Context, private val camera: Camera, light: Boolean, private val scope: CoroutineScope, small: Boolean = false, private val clip: CameraClip? = null) {
+    enum class State { CONNECTING, LIVE, PAUSED, FAILED, /** A recording has played to its end. */ OVER }
 
     private enum class Stream { WAITING, PLAYING, OVER }
 
@@ -70,6 +70,10 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
     private val _picture = MutableStateFlow<Bitmap?>(null)
     val picture: StateFlow<Bitmap?> = _picture.asStateFlow()
 
+    /** It plays what the camera recorded ([clip]). */
+    val recording: Boolean get() = clip != null
+    /** The words for [State.CONNECTING]. */
+    val waitingWords: Int get() = if (clip != null) R.string.camera_alert_opening else R.string.camera_connecting
     /** The words for [State.FAILED]. */
     var failedBecause = R.string.camera_cannot_reach
         private set
@@ -105,6 +109,13 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
             }
         })
         hear(false)
+    }
+
+    /** Takes a picture of what is on screen, for whoever shows this camera next. */
+    var still: (() -> Bitmap?)? = null
+
+    fun keepStill() {
+        if (_state.value == State.LIVE && clip == null) runCatching { still?.invoke() }.getOrNull()?.let { CameraStills[link] = it }
     }
 
     fun start(after: Long = 0) {
@@ -181,7 +192,13 @@ internal class CameraPlayer(private val context: Context, private val camera: Ca
         var failures = 0
         while (true) {
             if (failures < TRIES) _state.value = State.CONNECTING
-            val end = player.play(login, high = !smallPicture, onShape = { _shape.value = it }, onLive = { _state.value = State.LIVE })
+            val end = player.play(login, high = !smallPicture, clip, onShape = { _shape.value = it }, onLive = { _state.value = State.LIVE })
+            if (end == ReolinkPlayer.End.FINISHED) { _state.value = State.OVER; return }
+            // It can say there is none at once, and is asked only twice more when it doesn't answer.
+            if (clip != null && (end == ReolinkPlayer.End.NO_PICTURE || end == ReolinkPlayer.End.STOPPED || failures > 1)) {
+                failedBecause = if (end == ReolinkPlayer.End.NO_PICTURE) R.string.camera_alert_no_recording else cannotReach(context)
+                break
+            }
             failedBecause = when (end) {
                 ReolinkPlayer.End.WRONG_LOGIN, ReolinkPlayer.End.ACCOUNT_ONLY, ReolinkPlayer.End.LOCKED -> loginRefused(end)
                 ReolinkPlayer.End.FULL -> R.string.camera_full

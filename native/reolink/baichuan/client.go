@@ -38,6 +38,13 @@ type Client struct {
 	subMu sync.RWMutex
 	subs  map[uint32]map[chan *Message]struct{}
 
+	// The recording being sent (clips.go), under subMu. The first message is the answer, the rest is the recording.
+	cut         chan *Message
+	cutDone     chan struct{}
+	cutAnswered bool
+	uidOnce     sync.Once
+	uidXML      string
+
 	closed    chan struct{}
 	closeOnce sync.Once
 	closeErr  closeState
@@ -112,6 +119,10 @@ func (c *Client) readLoop() {
 		if err != nil {
 			c.shutdown(err)
 			return
+		}
+
+		if msg.Header.MsgID == msgIDCut && c.toCut(msg) {
+			continue
 		}
 
 		c.pendingMu.Lock()

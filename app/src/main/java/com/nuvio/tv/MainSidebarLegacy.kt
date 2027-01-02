@@ -273,7 +273,7 @@ internal fun LegacySidebarScaffold(
         drawerState.setValue(DrawerValue.Closed)
     }
 
-    // Left for the page beside it, the menu stays up as long again, over the page, before it slides away. Not over a page
+    // Left for the page beside it, the menu stays up as long again, as a strip of icons over the page, before it slides away. Not over a page
     // without a menu (full screen), nor on a phone, where it would be in the way of a finger.
     val menuOpen = drawerState.currentValue == DrawerValue.Open
     LaunchedEffect(menuOpen, slides, showSidebar) {
@@ -289,19 +289,20 @@ internal fun LegacySidebarScaffold(
         label = "sidebarAway" // theme-check: ok: animation debug label
     )
 
-    // Home's strip of icons. It leaves as the strip it was; out of sight it turns into the whole menu, ready to come back.
-    var strip by remember { mutableStateOf(!slides) }
+    // Closed, it is a strip of icons at once, and leaves as one; out of sight it turns into the whole menu, ready to come back.
+    var strip by remember { mutableStateOf(true) }
     LaunchedEffect(slides, menuOpen, menuStays) {
-        if (slides && !menuOpen && !menuStays) kotlinx.coroutines.delay(SLIDE_MS + 50L)
-        strip = !slides
+        val leaves = slides && !menuOpen && !menuStays
+        if (leaves) kotlinx.coroutines.delay(SLIDE_MS + 50L)
+        strip = !leaves
     }
-    val whole = menuOpen || (slides && (!strip || menuStays))
+    val whole = menuOpen || !strip
 
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = { drawerValue ->
             if (showSidebar || legacySidebarPresence > 0.01f) {
-                // A menu that slides away is always laid out open, and only moved: nothing is measured again on its way.
+                // One that has slid away waits laid out open, and is only moved: nothing is measured again on its way back.
                 val drawerWidth = if (whole || drawerValue == DrawerValue.Open) openDrawerWidth else closedDrawerWidth
                 Box(
                     modifier = Modifier

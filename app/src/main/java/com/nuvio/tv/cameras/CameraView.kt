@@ -9,16 +9,23 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Campaign
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.OpenWith
+import androidx.compose.material.icons.filled.PictureInPictureAlt
+import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -50,7 +57,6 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.KeepScreenAwake
-import com.nuvio.tv.ui.components.NuvioMenuRow
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
@@ -73,10 +79,17 @@ object CameraView {
     var lastWatched: String? = null
         private set
 
+    /** [camera], opened from the grid, plays by itself now: the grid behind it rests. */
+    var sharp by mutableStateOf<String?>(null)
+
+    /** The grid's own small pictures ([GridPictures]), while it is there. */
+    internal var fromGrid by mutableStateOf<GridPictures?>(null)
+
     fun open(camera: Camera, fullScreen: Boolean = true) {
         this.camera = camera
         this.fullScreen = fullScreen
         lastWatched = camera.link
+        sharp = null
         if (!fullScreen) grid = false
     }
 
@@ -116,22 +129,23 @@ internal fun rememberCameraPlayer(filmPlaying: Boolean): CameraPlayer? {
 /**
  * The camera's picture in its own shape, and what's going on while there is none. [inTurns]: it plays now and then, and
  * its last picture stays up in between, without words. [under]: a picture of this second, to show until it plays.
+ * [over]: something moving is behind it already, so until it plays it shows nothing of its own but what is wrong.
  */
 @Composable
-internal fun BoxScope.CameraPicture(player: CameraPlayer, inTurns: Boolean = false, under: android.graphics.Bitmap? = null) {
+internal fun BoxScope.CameraPicture(player: CameraPlayer, inTurns: Boolean = false, under: android.graphics.Bitmap? = null, over: Boolean = false) {
     val state by player.state.collectAsState()
     var seen by remember(player) { mutableStateOf(false) }
     LaunchedEffect(player, state) { if (state == CameraPlayer.State.LIVE) seen = true }
     val shape by player.shape.collectAsState()
     val still by player.picture.collectAsState()
     KeepScreenAwake(state == CameraPlayer.State.LIVE)
-    BoxWithConstraints(Modifier.matchParentSize().background(Color.Black), contentAlignment = Alignment.Center) { // theme-check: ok: black around the video
+    BoxWithConstraints(if (over) Modifier.matchParentSize() else Modifier.matchParentSize().background(Color.Black), contentAlignment = Alignment.Center) { // theme-check: ok: black around the video
         val picture = Modifier.aspectRatio(shape, matchHeightConstraintsFirst = shape < maxWidth / maxHeight)
         val image = still
         // While it connects, what it showed last: dimmed, under the words.
-        val kept = remember(player) { CameraStills[player.link] }
+        val kept = remember(player) { if (player.recording) null else CameraStills[player.link] }
         val before = under ?: kept
-        if (image == null && before != null && state != CameraPlayer.State.LIVE) {
+        if (!over && image == null && before != null && state != CameraPlayer.State.LIVE) {
             Image(before.asImageBitmap(), contentDescription = null, modifier = picture, alpha = if (under != null) 1f else 0.5f)
         }
         if (image != null) Image(image.asImageBitmap(), contentDescription = null, modifier = picture)
@@ -142,7 +156,7 @@ internal fun BoxScope.CameraPicture(player: CameraPlayer, inTurns: Boolean = fal
                 if (state != CameraPlayer.State.LIVE) return@LaunchedEffect
                 delay(STILL_AFTER_MS)
                 while (true) {
-                    if (view.isAvailable) runCatching { view.getBitmap(STILL_WIDTH, STILL_WIDTH * 9 / 16) }.getOrNull()?.let { CameraStills[player.link] = it }
+                    player.keepStill()
                     delay(STILL_EVERY_MS)
                 }
             }
@@ -152,11 +166,18 @@ internal fun BoxScope.CameraPicture(player: CameraPlayer, inTurns: Boolean = fal
                 modifier = picture,
                 onRelease = { player.hide(it) }
             )
+            DisposableEffect(texture) {
+                val view = texture
+                val still = { if (view?.isAvailable == true) view.getBitmap(STILL_WIDTH, STILL_WIDTH * 9 / 16) else null }
+                player.still = still
+                onDispose { if (player.still === still) player.still = null }
+            }
         }
     }
+    if (over && state == CameraPlayer.State.CONNECTING) return
     if (inTurns && (seen || under != null) && state == CameraPlayer.State.CONNECTING) return
     val words = when (state) {
-        CameraPlayer.State.CONNECTING -> R.string.camera_connecting
+        CameraPlayer.State.CONNECTING -> player.waitingWords
         CameraPlayer.State.FAILED -> player.failedBecause
         else -> return
     }
@@ -175,7 +196,7 @@ private const val STILL_EVERY_MS = 60_000L
 private const val STILL_WIDTH = 480
 
 /** How long the name and buttons stay up. */
-private const val CONTROLS_MS = 5_000L
+internal const val CONTROLS_MS = 5_000L
 
 private val MOVES = mapOf(
     KeyEvent.KEYCODE_DPAD_UP to "up", KeyEvent.KEYCODE_DPAD_DOWN to "down",
@@ -207,6 +228,32 @@ internal fun CameraFullScreen(player: CameraPlayer) {
     // The window is silent.
     DisposableEffect(player) { onDispose { player.hear(false) } }
     LaunchedEffect(Unit) { Cameras.load(context) }
+    val state by player.state.collectAsState()
+    // Its own picture is there: the small one from the grid can go.
+    LaunchedEffect(player, state) {
+        if (state != CameraPlayer.State.LIVE) return@LaunchedEffect
+        delay(SETTLE_MS)
+        CameraView.sharp = camera.link
+    }
+    // Who was here, from the camera's card and from what it told the launcher.
+    var moments by remember(camera.link) { mutableStateOf(CameraAlerts.people(context, camera)) }
+    var listing by remember(player) { mutableStateOf(false) }
+    var watching by remember(player) { mutableStateOf<Int?>(null) }
+    var rests by remember(player) { mutableStateOf(false) }
+    val playsNow = state == CameraPlayer.State.LIVE && watching == null
+    LaunchedEffect(camera.link, playsNow) {
+        if (!playsNow || camera.reolink == null) return@LaunchedEffect
+        delay(ASK_AFTER_MS) // The picture comes first
+        while (true) {
+            val card = CameraMoment.ask(context, camera)
+            if (!listing) moments = CameraMoment.together(card, CameraAlerts.people(context, camera))
+            delay(ASK_AGAIN_MS)
+        }
+    }
+    // One at a time: a TV has few decoders, and the camera few places.
+    LaunchedEffect(watching != null) {
+        if (watching != null) { player.stopPlaying(); rests = true } else if (rests) { player.start(); rests = false }
+    }
     LaunchedEffect(controls, pressed) {
         if (!controls) return@LaunchedEffect
         delay(CONTROLS_MS)
@@ -220,102 +267,97 @@ internal fun CameraFullScreen(player: CameraPlayer) {
     }
     com.nuvio.tv.mobile.MobileFullscreenLandscape()
     Dialog(
-        onDismissRequest = { if (moving) { player.move(null); moving = false } else if (controls && com.nuvio.tv.mobile.keyHintsShown) controls = false else CameraView.close() },
+        onDismissRequest = { if (watching != null) watching = null else if (moving) { player.move(null); moving = false } else if (controls && com.nuvio.tv.mobile.keyHintsShown) controls = false else CameraView.close() },
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
-        LaunchedEffect(controls) { (if (controls) firstButton else picture).requestFocusAfterFrames() }
-        Box(
-            Modifier
-                .fillMaxSize()
-                .onPreviewKeyEvent { event ->
-                    val key = event.nativeKeyEvent
-                    val down = key.action == KeyEvent.ACTION_DOWN
-                    if (key.keyCode == KeyEvent.KEYCODE_HOME && !down) CameraView.closeAll()
-                    if (down) pressed++
-                    if (moving) {
-                        val way = MOVES[key.keyCode] ?: return@onPreviewKeyEvent false
-                        if (!down) player.move(null) else if (key.repeatCount == 0) player.move(way)
-                        return@onPreviewKeyEvent true
-                    }
-                    if (controls) return@onPreviewKeyEvent false
-                    val by = when (key.keyCode) {
-                        KeyEvent.KEYCODE_DPAD_LEFT -> -1
-                        KeyEvent.KEYCODE_DPAD_RIGHT -> 1
-                        // On release: the press itself must not reach a button that has just come up.
-                        KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
-                        KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
-                            if (!down) controls = true
+        val from = watching
+        if (from != null) CameraRecording(camera, moments, from) { watching = null }
+        else {
+            LaunchedEffect(controls) { (if (controls) firstButton else picture).requestFocusAfterFrames() }
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .onPreviewKeyEvent { event ->
+                        val key = event.nativeKeyEvent
+                        val down = key.action == KeyEvent.ACTION_DOWN
+                        if (key.keyCode == KeyEvent.KEYCODE_HOME && !down) CameraView.closeAll()
+                        if (down) pressed++
+                        if (moving) {
+                            val way = MOVES[key.keyCode] ?: return@onPreviewKeyEvent false
+                            if (!down) player.move(null) else if (key.repeatCount == 0) player.move(way)
                             return@onPreviewKeyEvent true
                         }
-                        else -> return@onPreviewKeyEvent false
+                        if (controls) return@onPreviewKeyEvent false
+                        val by = when (key.keyCode) {
+                            KeyEvent.KEYCODE_DPAD_LEFT -> -1
+                            KeyEvent.KEYCODE_DPAD_RIGHT -> 1
+                            // On release: the press itself must not reach a button that has just come up.
+                            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
+                            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
+                                if (!down) controls = true
+                                return@onPreviewKeyEvent true
+                            }
+                            else -> return@onPreviewKeyEvent false
+                        }
+                        if (down && key.repeatCount == 0) step(by)
+                        true
                     }
-                    if (down && key.repeatCount == 0) step(by)
-                    true
-                }
-        ) {
-            Box(Modifier.fillMaxSize().focusRequester(picture).clickable(remember { MutableInteractionSource() }, indication = null) { controls = if (com.nuvio.tv.mobile.keyHintsShown) true else !controls }.mobileSwipeAcross(::step)) { CameraPicture(player) }
-            if (moving) Text(
-                stringResource(if (fixed) R.string.camera_cannot_move else R.string.camera_move_hint),
-                style = MaterialTheme.typography.titleMedium,
-                color = NuvioTheme.colors.TextPrimary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, NuvioTheme.colors.VideoControlsScrim)))
-                    .padding(NuvioTheme.spacing.xl)
-            )
-            speaker.now?.let { now ->
-                Text(
-                    if (now == CameraSpeaker.Now.SAYING) stringResource(now.text, speaker.words) else stringResource(now.text),
+            ) {
+                Box(Modifier.fillMaxSize().focusRequester(picture).clickable(remember { MutableInteractionSource() }, indication = null) { controls = if (com.nuvio.tv.mobile.keyHintsShown) true else !controls }.mobileSwipeAcross(::step)) { SharpeningPicture(camera, player) }
+                if (moving) Text(
+                    stringResource(if (fixed) R.string.camera_cannot_move else R.string.camera_move_hint),
                     style = MaterialTheme.typography.titleMedium,
                     color = NuvioTheme.colors.TextPrimary,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(NuvioTheme.colors.VideoControlsScrim, Color.Transparent)))
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, NuvioTheme.colors.VideoControlsScrim)))
                         .padding(NuvioTheme.spacing.xl)
                 )
-            }
-            if (speaking) SpeakDialog(speaker, microphone) { speaking = false }
-            if (alarming) AlarmDialog(speaker) { alarming = false }
-            AnimatedVisibility(controls, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, NuvioTheme.colors.VideoControlsScrim)))
-                        .padding(NuvioTheme.spacing.xxl),
-                    verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
-                ) {
-                    Text(camera.name, style = MaterialTheme.typography.headlineSmall, color = NuvioTheme.colors.TextPrimary)
-                    if (cameras.size > 1 && com.nuvio.tv.mobile.keyHintsShown) {
-                        Text(stringResource(R.string.camera_switch_hint), style = MaterialTheme.typography.bodyMedium, color = NuvioTheme.colors.TextSecondary)
-                    }
-                    Row(Modifier.fillMaxWidth(if (com.nuvio.tv.mobile.rememberIsPhoneDevice() || player.speaks) 1f else 0.6f), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
-                        NuvioMenuRow(
-                            stringResource(R.string.camera_picture_in_picture),
-                            onClick = { CameraView.toWindow() },
-                            modifier = Modifier.weight(1f).focusRequester(firstButton)
+                speaker.now?.let { now ->
+                    Text(
+                        if (now == CameraSpeaker.Now.SAYING) stringResource(now.text, speaker.words) else stringResource(now.text),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = NuvioTheme.colors.TextPrimary,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()
+                            .background(Brush.verticalGradient(listOf(NuvioTheme.colors.VideoControlsScrim, Color.Transparent)))
+                            .padding(NuvioTheme.spacing.xl)
+                    )
+                }
+                if (speaking) SpeakDialog(speaker, microphone) { speaking = false }
+                if (alarming) AlarmDialog(speaker) { alarming = false }
+                if (listing) AlertsDialog(camera, moments, onPlay = { listing = false; watching = it }) { listing = false }
+                AnimatedVisibility(controls, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
+                    CameraBar(
+                        camera.name,
+                        dot = if (playsNow) NuvioTheme.colors.Success else null,
+                        line = if (cameras.size > 1 && com.nuvio.tv.mobile.keyHintsShown) stringResource(R.string.camera_switch_hint) else null
+                    ) {
+                        CameraButton(
+                            Icons.Default.PictureInPictureAlt, stringResource(R.string.camera_picture_in_picture),
+                            onClick = { CameraView.toWindow() }, modifier = Modifier.focusRequester(firstButton)
                         )
-                        NuvioMenuRow(
-                            stringResource(if (sound) R.string.camera_mute else R.string.camera_sound_on),
-                            onClick = { sound = !sound },
-                            modifier = Modifier.weight(1f)
+                        CameraButton(
+                            if (sound) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+                            stringResource(if (sound) R.string.camera_mute else R.string.camera_sound_on), onClick = { sound = !sound }
                         )
-                        if (player.movable && com.nuvio.tv.mobile.keyHintsShown) NuvioMenuRow(
-                            stringResource(R.string.camera_move),
-                            onClick = { controls = false; moving = true },
-                            modifier = Modifier.weight(1f)
+                        if (player.movable && com.nuvio.tv.mobile.keyHintsShown) CameraButton(
+                            Icons.Default.OpenWith, stringResource(R.string.camera_move), onClick = { controls = false; moving = true }
                         )
                         if (player.speaks) {
-                            NuvioMenuRow(stringResource(R.string.camera_speak), onClick = { speaking = true }, modifier = Modifier.weight(1f))
-                            NuvioMenuRow(
-                                stringResource(if (speaker.alarm) R.string.camera_alarm_stop else R.string.camera_alarm),
-                                onClick = { if (speaker.alarm) speaker.quiet() else alarming = true },
-                                modifier = Modifier.weight(1f)
+                            CameraButton(Icons.Default.Mic, stringResource(R.string.camera_speak), onClick = { speaking = true })
+                            CameraButton(
+                                Icons.Default.Campaign, stringResource(if (speaker.alarm) R.string.camera_alarm_stop else R.string.camera_alarm),
+                                onClick = { if (speaker.alarm) speaker.quiet() else alarming = true }, urgent = true
                             )
                         }
+                        if (moments.isNotEmpty()) CameraButton(
+                            Icons.Default.NotificationsActive, stringResource(R.string.camera_alerts), onClick = { listing = true }
+                        )
                         // A phone has no remote to change camera or leave with.
                         if (com.nuvio.tv.mobile.rememberIsPhoneDevice()) {
-                            if (cameras.size > 1) NuvioMenuRow(stringResource(R.string.now_playing_next), onClick = { pressed++; step(1) }, modifier = Modifier.weight(1f))
-                            NuvioMenuRow(stringResource(R.string.pip_close), onClick = { CameraView.close() }, modifier = Modifier.weight(1f))
+                            if (cameras.size > 1) CameraButton(Icons.Default.SkipNext, stringResource(R.string.now_playing_next), onClick = { pressed++; step(1) })
+                            CameraButton(Icons.Default.Close, stringResource(R.string.pip_close), onClick = { CameraView.close() })
                         }
                     }
                 }
@@ -323,3 +365,29 @@ internal fun CameraFullScreen(player: CameraPlayer) {
         }
     }
 }
+
+/**
+ * A camera coming up full screen. What the grid has of it shows at once, moving where the grid had it moving; its own
+ * sharp picture takes that one's place as soon as it is there.
+ */
+@Composable
+private fun BoxScope.SharpeningPicture(camera: Camera, player: CameraPlayer) {
+    val sharp = CameraView.sharp == camera.link
+    val grid = CameraView.fromGrid
+    val small = if (sharp) null else grid?.player(camera)
+    val kept = remember(camera.link) { CameraStills.fresh(camera.link) }
+    val now = if (sharp) null else grid?.still(camera) ?: kept
+    val smallState = small?.state?.collectAsState()?.value
+    if (now != null) BoxWithConstraints(Modifier.matchParentSize().background(Color.Black), contentAlignment = Alignment.Center) { // theme-check: ok: black around the video
+        val shape = (small ?: player).shape.collectAsState().value
+        Image(now.asImageBitmap(), contentDescription = null, modifier = Modifier.aspectRatio(shape, matchHeightConstraintsFirst = shape < maxWidth / maxHeight))
+    }
+    if (small != null && smallState != CameraPlayer.State.FAILED) key(small) { CameraPicture(small, over = now != null) }
+    CameraPicture(player, over = now != null || smallState == CameraPlayer.State.LIVE)
+}
+
+/** How long the sharp picture is up before the small one under it goes. */
+private const val SETTLE_MS = 300L
+/** When the camera is asked who was there, and when again. */
+private const val ASK_AFTER_MS = 1_500L
+private const val ASK_AGAIN_MS = 120_000L

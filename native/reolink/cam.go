@@ -34,6 +34,7 @@ const (
 	kindSeen                                         = 7  // someone or something came into view (watch.go)
 	kindDone                                         = 8  // a "say", "alarm" or "quiet" is over: its name, and " no" when the camera refused
 	kindPicture                                      = 9  // a JPEG of one of the cameras (pictures.go)
+	kindEvents                                       = 10 // what the camera saw, as JSON, the last first (clips.go)
 	maxQueued                                        = 20 // video frames waiting before we skip ahead
 )
 
@@ -122,7 +123,7 @@ func code(err error) string {
 	return "UNREACHABLE"
 }
 
-func (s *session) run(ctx context.Context, cfg bc.Config, high, ask bool) {
+func (s *session) run(ctx context.Context, cfg bc.Config, q request) {
 	c, err := bc.Dial(ctx, cfg)
 	if err != nil {
 		s.finish("UNREACHABLE")
@@ -135,13 +136,22 @@ func (s *session) run(ctx context.Context, cfg bc.Config, high, ask bool) {
 		s.finish(code(err))
 		return
 	}
-	if ask { // only whether the login is right, and the camera's name
+	if q.Ask { // only whether the login is right, and the camera's name
 		nctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 		defer cancel()
 		name, _ := c.Name(nctx)
 		s.finish("NAME " + name)
 		return
 	}
+	if q.Events != "" {
+		s.events(ctx, c, q.Events)
+		return
+	}
+	if q.From != "" {
+		s.clip(ctx, c, q)
+		return
+	}
+	high := q.High
 	go s.steer(ctx, c)
 	go s.act(ctx, c)
 	st := bc.StreamSub
@@ -317,6 +327,8 @@ type request struct {
 	Host, User, Password string
 	High                 bool
 	Ask                  bool      // don't play: end with "NAME " and the camera's name
+	Events               string    // don't play: tell what the camera saw on this day (2027-01-31) and the one before
+	From, To             string    // play what it recorded between these (2027-01-31 23:25:00), on its own clock
 	Watch                []request // don't play: tell what these cameras see
 	Pictures             []request // don't play: a picture of each of these cameras, over and over
 }
@@ -410,7 +422,7 @@ func serve(in io.Reader, out io.Writer, port int) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		s.run(ctx, bc.Config{Host: q.Host, Port: port, Username: q.User, Password: q.Password, Timeout: 8 * time.Second}, q.High, q.Ask)
+		s.run(ctx, bc.Config{Host: q.Host, Port: port, Username: q.User, Password: q.Password, Timeout: 8 * time.Second}, q)
 	}()
 	for {
 		facts, data := s.next()

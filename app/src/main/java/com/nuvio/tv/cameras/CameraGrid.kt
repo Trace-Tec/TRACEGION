@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import android.os.SystemClock
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -81,8 +82,36 @@ internal object CameraStills {
         override fun removeEldestEntry(eldest: Map.Entry<String, Bitmap>) = size > 12
     }
 
+    private val taken = HashMap<String, Long>()
+
+    /** [get], only when it was taken in the last seconds: it can pass for what the camera sees now. */
+    @Synchronized fun fresh(link: String): Bitmap? = stills[link]?.takeIf { SystemClock.elapsedRealtime() - (taken[link] ?: 0L) < FRESH_MS }
+
+    private const val FRESH_MS = 8_000L
+
     @Synchronized operator fun get(link: String): Bitmap? = stills[link]
-    @Synchronized operator fun set(link: String, picture: Bitmap) { stills[link] = picture }
+    @Synchronized operator fun set(link: String, picture: Bitmap) { stills[link] = picture; taken[link] = SystemClock.elapsedRealtime() }
+}
+
+/** What the grid has of each camera, for the full screen over it: the small videos that play, and pictures of this second. */
+@androidx.compose.runtime.Stable
+internal class GridPictures(private val stills: CameraPictures) {
+    private val players = androidx.compose.runtime.mutableStateMapOf<String, CameraPlayer>()
+    fun player(camera: Camera): CameraPlayer? = players[camera.link]
+    fun still(camera: Camera): Bitmap? = stills[camera]
+    fun has(link: String, player: CameraPlayer) { players[link] = player }
+    fun lost(link: String, player: CameraPlayer) { if (players[link] === player) players.remove(link) }
+}
+
+/** The small video of [camera], drawn here or, while [camera] is being opened, full screen. */
+@Composable
+private fun BoxScope.TilePicture(camera: Camera, player: CameraPlayer, inTurns: Boolean = false, under: Bitmap? = null) {
+    DisposableEffect(player) {
+        val grid = CameraView.fromGrid
+        grid?.has(camera.link, player)
+        onDispose { grid?.lost(camera.link, player) }
+    }
+    if (CameraView.camera?.link != camera.link) CameraPicture(player, inTurns, under)
 }
 
 /** Every camera at once, silent and in its small picture. OK watches one full screen; Back from there comes back here. */
@@ -97,13 +126,24 @@ internal fun CameraGrid() {
     val first = remember { FocusRequester() }
     val turns = remember { Mutex() }
     val pictures = remember { CameraPictures() }
-    if (PerformanceMode.tightBox && !managing) KeepPicturing(pictures, shown)
+    // While one of them opens full screen only that one goes on, and once that plays none does.
+    val opening = CameraView.camera
+    val going = when {
+        managing -> emptyList()
+        opening == null -> shown
+        CameraView.sharp == opening.link -> emptyList()
+        else -> shown.filter { it.link == opening.link }
+    }
+    val handing = remember { GridPictures(pictures) }
+    remember(handing) { CameraView.fromGrid = handing }
+    DisposableEffect(handing) { onDispose { if (CameraView.fromGrid === handing) CameraView.fromGrid = null } }
+    if (PerformanceMode.tightBox) KeepPicturing(pictures, if (going.isEmpty()) going else shown)
     LaunchedEffect(Unit) {
         // Up to six videos are about to start: a small box closed the whole launcher when it ran out of memory.
         if (PerformanceMode.smallBox) MemoryPressure.makeRoom(context)
         Cameras.load(context)
     }
-    LaunchedEffect(page, shown.isEmpty(), managing) { if (!managing) first.requestFocusAfterFrames() }
+    LaunchedEffect(page, shown.isEmpty(), managing, opening == null) { if (!managing && opening == null) first.requestFocusAfterFrames() }
     MobileTouchDialog(onDismissRequest = CameraView::closeAll, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
         Column(
             Modifier.fillMaxSize().background(NuvioTheme.colors.Background).padding(NuvioTheme.spacing.xl)
@@ -124,7 +164,7 @@ internal fun CameraGrid() {
                         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                             line.forEachIndexed { column, camera ->
                                 val index = row * gridColumns(shown.size) + column
-                                key(camera.link) { GridTile(camera, index, !managing, turns, pictures, Modifier.width(wide).then(if (index == at) Modifier.focusRequester(first) else Modifier)) }
+                                key(camera.link) { GridTile(camera, index, camera in going, turns, pictures, Modifier.width(wide).then(if (index == at) Modifier.focusRequester(first) else Modifier)) }
                             }
                         }
                     }
@@ -145,13 +185,13 @@ internal fun CameraGrid() {
 @Composable
 private fun GridTile(camera: Camera, index: Int, plays: Boolean, turns: Mutex, pictures: CameraPictures, modifier: Modifier) {
     var on by remember { mutableStateOf(false) }
-    NuvioTile(onClick = { CameraView.open(camera) }, modifier = modifier.onFocusChanged { on = it.hasFocus }) {
+    NuvioTile(onClick = { CameraView.fromGrid?.player(camera)?.keepStill(); CameraView.open(camera) }, modifier = modifier.onFocusChanged { on = it.hasFocus }) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
             // Not behind the page that adds cameras: six videos leave a small box no time to follow what is typed.
             if (plays && PerformanceMode.tightBox) {
-                if (camera.reolink != null && pictures.expected(camera)) GridStill(camera, on, pictures) else GridTurn(camera, on, turns)
+                if (camera.reolink != null && pictures.expected(camera)) GridStill(camera, on || CameraView.camera?.link == camera.link, pictures) else GridTurn(camera, on, turns)
             }
-            else if (plays) GridPicture(camera, index)
+            else if (plays) GridPicture(camera, if (CameraView.camera == null) index else 0)
             else CameraStills[camera.link]?.let { Image(it.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize(), alpha = 0.5f) }
             Text(
                 camera.name,
@@ -178,7 +218,7 @@ private fun BoxScope.GridPicture(camera: Camera, index: Int) {
         onStopOrDispose { player.stopPlaying() }
     }
     DisposableEffect(player) { onDispose { player.release() } }
-    CameraPicture(player)
+    TilePicture(camera, player)
 }
 
 /**
@@ -202,7 +242,7 @@ private fun BoxScope.GridStill(camera: Camera, highlighted: Boolean, pictures: C
             onStopOrDispose { player.stopPlaying() }
         }
         DisposableEffect(player) { onDispose { player.release() } }
-        CameraPicture(player, inTurns = now != null, under = now)
+        TilePicture(camera, player, inTurns = now != null, under = now)
         return
     }
     val before = now ?: CameraStills[camera.link]
@@ -251,7 +291,7 @@ private fun BoxScope.GridTurn(camera: Camera, highlighted: Boolean, turns: Mutex
         }
     }
     DisposableEffect(player) { onDispose { player.release() } }
-    CameraPicture(player, inTurns = true)
+    TilePicture(camera, player, inTurns = true)
 }
 
 private const val GRID_STEP_MS = 120L

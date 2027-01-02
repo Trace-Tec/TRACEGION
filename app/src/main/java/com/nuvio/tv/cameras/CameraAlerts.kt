@@ -42,6 +42,8 @@ object CameraAlerts {
     private const val KEY_LEVEL = "level_"
     private const val KEY_QUIET = "quiet_at_night"
     private const val KEY_MUTED = "muted_until"
+    private const val KEY_SEEN = "seen_"
+    private const val KEPT = 30
     /** Muted until it is turned back on. */
     const val FOR_GOOD = Long.MAX_VALUE
     /** One bubble a minute for a camera: someone in front of it is seen again and again. */
@@ -129,7 +131,7 @@ object CameraAlerts {
         try {
             while (isActive) {
                 val said = helper.next(facts)?.decodeToString() ?: continue
-                if (facts[0].toInt() == ReolinkHelper.SEEN) cameras.getOrNull(facts[1].toInt())?.let { saw(it, said) }
+                if (facts[0].toInt() == ReolinkHelper.SEEN) cameras.getOrNull(facts[1].toInt())?.let { saw(context, it, said) }
             }
         } catch (e: CancellationException) {
             throw e
@@ -143,8 +145,35 @@ object CameraAlerts {
 
     private val last = HashMap<String, Pair<CameraAlert.Seen, Long>>()
 
-    private suspend fun saw(camera: Camera, said: String) = withContext(Dispatchers.Main) {
+    /** The people the launcher was told of at [camera], the last first, whether or not a bubble showed. */
+    internal fun people(context: Context, camera: Camera): List<CameraMoment> {
+        val host = camera.reolink?.host ?: return emptyList()
+        return readSeen(prefs(context).getString(KEY_SEEN + host, null)).map { (at, what) -> CameraMoment.own(at, what) }
+    }
+
+    internal fun readSeen(kept: String?): List<Pair<Long, CameraAlert.Seen>> = kept.orEmpty().split(' ').mapNotNull { one ->
+        val at = one.substringBefore(':').toLongOrNull() ?: return@mapNotNull null
+        val what = CameraAlert.Seen.entries.firstOrNull { it.name == one.substringAfter(':') } ?: return@mapNotNull null
+        at to what
+    }
+
+    /** [kept] with someone seen at [now]; as it was when they are still there. */
+    internal fun withSeen(kept: String?, now: Long, what: CameraAlert.Seen): String {
+        val before = readSeen(kept)
+        if (before.firstOrNull()?.let { now - it.first in 0 until AGAIN_MS } == true) return kept.orEmpty()
+        return (listOf(now to what) + before).take(KEPT).joinToString(" ") { "${it.first}:${it.second.name}" }
+    }
+
+    private fun keep(context: Context, camera: Camera, what: CameraAlert.Seen) {
+        val key = KEY_SEEN + (camera.reolink?.host ?: return)
+        val kept = prefs(context).getString(key, null)
+        val now = withSeen(kept, System.currentTimeMillis(), what)
+        if (now != kept) prefs(context).edit().putString(key, now).apply()
+    }
+
+    private suspend fun saw(context: Context, camera: Camera, said: String) = withContext(Dispatchers.Main) {
         val what = seen(said) ?: return@withContext
+        if (isPerson(what)) keep(context, camera, what)
         val before = last[camera.link]
         val now = SystemClock.elapsedRealtime()
         if (!tells(what, levelOf(camera, _levels.value), before?.first, before?.let { now - it.second })) return@withContext
