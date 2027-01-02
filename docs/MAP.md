@@ -909,6 +909,7 @@ shared helpers: `docs/HELPERS.md`.
 - `PiaVpn.kt`: PiaVpn, rememberPiaInstalled()
 - `SetupCompileCover.kt`: SetupCompileCover()
 - `VpnIpCheck.kt`: VpnIp, VpnIpCheck, VpnIpDialog(), VpnIpReport()
+- `VpnSpeed.kt`: VpnSpeed, VpnSpeedTest, VpnSpeedReport()
 
 ## tv/ui/screens/library
 
@@ -1620,6 +1621,7 @@ shared helpers: `docs/HELPERS.md`.
 - `NotificationsDrawerTest.kt`: NotificationsDrawerTest
 - `PhoneHeroRowTest.kt`: PhoneHeroRowTest
 - `PiaVpnTest.kt`: PiaVpnTest
+- `VpnSpeedTestTest.kt`: VpnSpeedTestTest
 
 ## app/src/test/java/com/nuvio/tv/ui/screens/player
 
@@ -3671,7 +3673,6 @@ shared helpers: `docs/HELPERS.md`.
 - `ModernHomeStores.kt`: CardEnrichedArt, EnrichedCardArtStore, TargetFocusStore, FocusTargetClaimEffect(), rememberIsFocusTarget(), PLACEHOLDER_SHIMMER_DURATION_NANOS, PLACEHOLDER_SHIMMER_PARKED_OFFSET, computePlaceholderShimmerOffset(), PlaceholderShimmerClock, SharedPlaceholderShimmerDriver(), +1
 - `RewatchRunNextUpSeeds.kt`: SERIES_CONTENT_TYPE, applyRewatchRunPositions(), mergeOptimisticRewatchRuns(), changedRewatchRunKeys(), accountCaughtUpWithOptimisticRun(), isAtOrPast(), withoutLiveRewatchDismissals(), runsLeadingTheirSeries(), isRewatchRunCard()
 - `SimklContinueWatchingDiagnostics.kt`: SimklCwDiagnosticOrigin, SimklCwDiagnosticFinding, SimklCwDiagnosticItemKind, SimklCwDiagnosticEpisode, SimklCwDisplayDiagnosticRecord, SimklCwDisplayDiagnosticReport, buildSimklCwDisplayDiagnosticReport(), SimklContinueWatchingDisplayLogger, logSimklAsyncNextUpResolution()
-- `VpnSpeed.kt`: VpnSpeed, VpnSpeedTest, VpnSpeedReport()
 
 ## tv/ui/screens/library
 
