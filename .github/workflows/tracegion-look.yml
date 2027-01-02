@@ -41,11 +41,14 @@ jobs:
           export NUVIO_RELEASE_STORE_FILE="$key" NUVIO_RELEASE_KEY_ALIAS=look NUVIO_RELEASE_KEY_PASSWORD=android NUVIO_RELEASE_STORE_PASSWORD=android
           args=()
           set -f
-          for t in $TESTS; do args+=(--tests "$t"); done
-          ./gradlew :app:testFullDebugUnitTest "${args[@]}" --continue --console=plain
+          # The VPN is a module of its own.
+          vpn=()
+          for t in $TESTS; do case "$t" in com.nuvio.vpn.*) vpn+=(--tests "$t");; *) args+=(--tests "$t");; esac; done
+          [ ${#vpn[@]} = 0 ] || ./gradlew :vpn-android:testDebugUnitTest "${vpn[@]}" --continue --console=plain
+          [ ${#args[@]} = 0 ] || ./gradlew :app:testFullDebugUnitTest "${args[@]}" --continue --console=plain
       - name: Why tests failed
         if: failure()
-        run: grep -hA2 '<failure' app/build/test-results/testFullDebugUnitTest/*.xml | cut -c1-700 | sed 's/^/WHY /' | head -60
+        run: grep -hA2 '<failure' app/build/test-results/testFullDebugUnitTest/*.xml vpn-android/build/test-results/testDebugUnitTest/*.xml | cut -c1-700 | sed 's/^/WHY /' | head -60
       # Printed as text too, so they can be looked at from the log.
       - name: Pictures
         if: always()

@@ -166,6 +166,12 @@ public final class VpnConnectionService extends android.net.VpnService {
     /** The connection was working and then stopped (or dropped); its next success counts as a recovery. */
     private boolean lostAfterWorking;
     private long verifiedSession;
+    private final VpnKeepUp keepUp = new VpnKeepUp();
+    private int unreadable;
+    /** The Full app connection to make again by itself, when, and how often that didn't work so far. */
+    private String retryProfile;
+    private long retryAt, verifiedAt;
+    private int retries;
     private VpnVerificationReport verificationReport = new VpnVerificationReport();
     private boolean demandFailed;
     private String egress;
@@ -254,7 +260,7 @@ public final class VpnConnectionService extends android.net.VpnService {
             });
         } else if (CHANGED.equals(action)) {
             generation.incrementAndGet();
-            worker.execute(() -> { if (!matchesSettings()) end(); });
+            worker.execute(() -> { if (settingsDiffer()) { noteDrop(Drop.SWITCHED); end(); } });
         }
         return START_NOT_STICKY;
     }
@@ -262,6 +268,7 @@ public final class VpnConnectionService extends android.net.VpnService {
                        List<HomeBypassRoutes.Cidr> lan) {
         try {
             if (engine != null) throw new IllegalStateException("Disconnect before reconnecting.");
+            if (!java.util.Objects.equals(expected, retryProfile)) { retryProfile = null; retries = 0; }
             VpnPreferences settings = new AndroidVpnSettings(this).read();
             if (mode == ProtectionMode.OFF || settings.getMode() != mode || (!standby && expected == null)
                     || !java.util.Objects.equals(expected, settings.getSelectedProfileId()) || generation.get() != token)
@@ -313,6 +320,7 @@ public final class VpnConnectionService extends android.net.VpnService {
                     ? failure.getMessage() : "The VPN could not start. Check the profile and its login.");
             event("vpn_connect_failed: " + failure.getClass().getSimpleName());
             closeEngine();
+            if (expected != null && expected.equals(retryProfile)) retryAt = SystemClock.elapsedRealtime() + VpnKeepUp.retryDelay(++retries);
             if (!destroyed) { current = new Snapshot(Phase.ERROR, 0, 0); updateNotification(); }
         }
     }
@@ -333,13 +341,39 @@ public final class VpnConnectionService extends android.net.VpnService {
                 && (scope != ProtectionMode.APP_WIDE || bypassKey.equals(VpnHomeBypass.key(this)));
         } catch (Exception failure) { return false; }
     }
+    /** Whether the saved settings ask for something else. Settings that can't be read for a moment don't. */
+    private boolean settingsDiffer() {
+        try { new AndroidVpnSettings(this).read(); }
+        catch (Exception failure) { return ++unreadable > VpnKeepUp.UNREADABLE_LOOKS; }
+        unreadable = 0;
+        return !matchesSettings();
+    }
+    /** Closes the connection and makes it again after [wait]. Whoever asked for it still has it asked for. */
+    private void again(long wait) {
+        retryProfile = profile;
+        retryAt = SystemClock.elapsedRealtime() + wait;
+        List<HomeBypassRoutes.Cidr> lan = connectedLan;
+        closeEngine();
+        connectedLan = lan;
+        VpnHttpClient.invalidate();
+    }
+    private void retry() {
+        if (retryProfile == null || SystemClock.elapsedRealtime() < retryAt || !ownsProfile(retryProfile, ProtectionMode.APP_WIDE)) return;
+        event("vpn_connecting_again: try " + (retries + 1));
+        current = new Snapshot(Phase.CONNECTING, 0, 0);
+        epoch.incrementAndGet();
+        updateNotification();
+        List<HomeBypassRoutes.Cidr> lan = VpnLanAccess.connectedPrefixes(this);
+        begin(retryProfile, ProtectionMode.APP_WIDE, false, generation.get(), lan.isEmpty() && VpnLanAccess.enabled(this) ? connectedLan : lan);
+    }
     private void poll() {
-        if (destroyed || engine == null) return;
+        if (destroyed) return;
+        if (engine == null) { retry(); return; }
         long token = generation.get();
         long previousSession = verifiedSession;
         boolean previouslyConnected = current.phase == Phase.CONNECTED;
         try {
-            if (!matchesSettings()) { end(); return; }
+            if (settingsDiffer()) { noteDrop(Drop.SWITCHED); end(); return; }
             if (engine instanceof HttpStreamTunnel && !((HttpStreamTunnel) engine).isConfigured()) {
                 current = new Snapshot(demandFailed ? Phase.ERROR : Phase.STANDBY, 0, 0);
                 updateNotification();
@@ -350,9 +384,13 @@ public final class VpnConnectionService extends android.net.VpnService {
                 noteFailure((engine.authRejected() ? "The VPN server rejected the login."
                         : "The VPN connection dropped or the server stopped answering.")
                         + (detail == null ? "" : " (" + detail + ")"));
+                noteDrop(Drop.SERVER);
                 if (current.phase == Phase.CONNECTED) lostAfterWorking = true;
-                current = new Snapshot(Phase.ERROR, 0, 0, null, engine.authRejected());
+                boolean rejected = engine.authRejected();
+                current = new Snapshot(Phase.ERROR, 0, 0, null, rejected);
                 updateNotification();
+                // A login that was turned down isn't tried again by itself.
+                if (scope == ProtectionMode.APP_WIDE && !rejected) again(VpnKeepUp.retryDelay(retries++));
                 return;
             }
             long now = SystemClock.elapsedRealtime();
@@ -406,6 +444,7 @@ public final class VpnConnectionService extends android.net.VpnService {
                 } else {
                     event("vpn_stalled: no traffic for " + ((now - receivedGrewAt) / 1000) + " s and "
                             + STALL_FAILURES + " checks in a row failed");
+                    noteDrop(Drop.STALLED);
                     probeVerified = false;
                     unverifiedSince = now;
                     lastProbe = now;
@@ -424,7 +463,10 @@ public final class VpnConnectionService extends android.net.VpnService {
             Phase phase = verified ? Phase.CONNECTED : now - started > 30000 ? Phase.WAITING : Phase.CONNECTING;
             boolean enteredWaiting = phase == Phase.WAITING && current.phase != phase;
             if (phase != current.phase) event(verified ? "vpn_handshake_and_tunneled_probe_verified" : "vpn_waiting_for_verified_connection");
-            if (current.phase == Phase.CONNECTED && phase != Phase.CONNECTED) lostAfterWorking = true;
+            if (current.phase == Phase.CONNECTED && phase != Phase.CONNECTED) { lostAfterWorking = true; noteDrop(Drop.SERVER); }
+            if (!verified) verifiedAt = 0;
+            else if (verifiedAt == 0) verifiedAt = now;
+            else if (now - verifiedAt > 60_000) retries = 0;
             if (verified && current.phase != Phase.CONNECTED && lostAfterWorking) {
                 lostAfterWorking = false;
                 event("vpn_recovered");
@@ -451,7 +493,8 @@ public final class VpnConnectionService extends android.net.VpnService {
     }
     private boolean refreshLanRoutes(long token) {
         List<HomeBypassRoutes.Cidr> next = VpnLanAccess.connectedPrefixes(this);
-        if (connectedLan.equals(next) || !ownsProfile(profile, scope)) return false;
+        if (!keepUp.lanMoved(connectedLan, next, VpnLanAccess.enabled(this)) || !ownsProfile(profile, scope)) return false;
+        noteDrop(Drop.NETWORK);
         // Keep the prefixes observed with the VPN up. Rediscovering them after dropping
         // the VPN can loop on devices that cannot identify a VPN's physical underlay.
         String expected = profile;
@@ -527,6 +570,8 @@ public final class VpnConnectionService extends android.net.VpnService {
         current = new Snapshot(Phase.IDLE, 0, 0);
         requestedProfile = null;
         requestedMode = ProtectionMode.OFF;
+        retryProfile = null;
+        retries = 0;
         closeEngine();
         event("vpn_disconnected");
         stopForeground(true);
@@ -544,6 +589,18 @@ public final class VpnConnectionService extends android.net.VpnService {
                 .setContentText(getString(message)).setContentIntent(open).setOngoing(true)
                 .setCategory(Notification.CATEGORY_SERVICE).setVisibility(Notification.VISIBILITY_PRIVATE)
                 .addAction(new Notification.Action.Builder(null, getString(R.string.vpn_turn_off), stop).build()).build();
+    }
+    /** Why a connection that worked went away last, and when (clock time), for the VPN's own window. */
+    enum Drop { NETWORK, SWITCHED, SERVER, STALLED }
+    private static volatile Drop lastDrop;
+    private static volatile long lastDropAt;
+    static Drop lastDrop() { return lastDrop; }
+    static long lastDropAt() { return lastDropAt; }
+    private void noteDrop(Drop why) {
+        if (current.phase != Phase.CONNECTED) return;
+        lastDrop = why;
+        lastDropAt = System.currentTimeMillis();
+        event("vpn_dropped: " + why.name());
     }
     private void updateNotification() { getSystemService(NotificationManager.class).notify(NOTIFICATION, notification()); }
     // Why the latest connection attempt did not work, in words a person can act on. Never holds secrets.

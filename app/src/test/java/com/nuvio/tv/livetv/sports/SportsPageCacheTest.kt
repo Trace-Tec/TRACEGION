@@ -39,6 +39,16 @@ class SportsPageCacheTest {
         assertSame(old, old.refresh(SportsUpdates()))
     }
 
+    @Test fun aScoreKeepsTheGamesOfLiveNow() {
+        val rows = listOf(LiveNowRow(LiveNowRow.Kind.LEAGUE, "nfl", listOf(live)), LiveNowRow(LiveNowRow.Kind.SOON, null, listOf(later)))
+        val old = SportsPageData(query.copy(chip = CHIP_LIVE), emptyList(), emptyList(), null,
+            DaySections(emptyList(), emptyList(), emptyList(), emptyList(), 0), null, liveNow = rows)
+        val event = live.copy(status = "Q2")
+        val updated = old.refresh(requireNotNull(input(event).replacements(input())))
+        assertSame(event, updated.liveNow.first().events.single())
+        assertSame(rows[1], updated.liveNow[1])
+    }
+
     @Test fun scheduleProfileAndMinuteChangesInvalidatePages() {
         assertNull(input(live.copy(state = GameState.POST)).replacements(input()))
         assertNull(input(live.copy(startMs = 20)).replacements(input()))

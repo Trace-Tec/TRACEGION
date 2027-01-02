@@ -123,11 +123,6 @@ private fun Tour(navController: NavHostController, route: String?, kind: Tours.K
             navigateToDrawerRoute(navController, now, step.route)
             delay(PAGE_MS)
         }
-        // What is pointed at on Home is at its top.
-        if (step.route == Screen.Home.route && step.spot?.startsWith("home:") == true) {
-            navigateToDrawerRoute(navController, Screen.Home.route, Screen.Home.route)
-            delay(PAGE_MS)
-        }
         val camera = Cameras.saved.value.firstOrNull()
         if (camera != null && step.place != TourPlace.PAGE) {
             val opens = if (step.place == TourPlace.CAMERAS) !CameraView.grid || CameraView.camera != null else CameraView.camera == null
@@ -139,6 +134,12 @@ private fun Tour(navController: NavHostController, route: String?, kind: Tours.K
             }
         }
         untilSmooth(CALM_MS)
+        // What is pointed at on Home is at its top. Home first goes to where it was, so it is asked once it is there.
+        if (step.route == Screen.Home.route && step.spot?.startsWith("home:") == true) {
+            navigateToDrawerRoute(navController, Screen.Home.route, Screen.Home.route)
+            delay(TOP_MS)
+            untilSmooth(CALM_MS)
+        }
         shown = step
     }
     // The Home button on the remote: that is the end of it.
@@ -287,6 +288,7 @@ private const val HOME_MS = 30_000L
 private const val START_MS = 2_500L
 private const val FADE_MS = 160
 private const val PAGE_MS = 120L
+private const val TOP_MS = 250L
 private const val CALM_MS = 1_200L
 private const val CALM_FRAMES = 6
 private const val CLOSING_MS = 320

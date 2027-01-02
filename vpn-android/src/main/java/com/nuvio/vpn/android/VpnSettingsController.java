@@ -71,6 +71,13 @@ public final class VpnSettingsController {
     public static final int LINK_OFF = 0, LINK_CONNECTING = 1, LINK_CONNECTED = 2, LINK_FAILED = 3;
 
     /** How the app's own connection is doing, for a small indicator. Cheap. */
+    /** Why a connection that worked went away last: NETWORK, SWITCHED, SERVER or STALLED; null when none did. */
+    public static String lastDrop() {
+        VpnConnectionService.Drop why = VpnConnectionService.lastDrop();
+        return why == null ? null : why.name();
+    }
+    public static long lastDropAt() { return VpnConnectionService.lastDropAt(); }
+
     public static int link() {
         if (!VpnConnectionService.isRunning()) return LINK_OFF;
         switch (VpnConnectionService.snapshot().phase) {

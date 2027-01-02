@@ -91,8 +91,11 @@ internal fun SportsPageData.refresh(changes: SportsUpdates): SportsPageData {
         }
         if (changed) MyTeamsPage(heroes, result) else page
     }
-    if (day === dayEvents && updatedSections === sections && updatedRows === rows) return this
-    return SportsPageData(query, day, allSports, allSport, updatedSections, updatedRows, sportLeagues, league, nextDay)
+    val both = if (liveNow.isEmpty()) emptyMap() else changes.known + changes.events
+    val updatedLive = liveNow.map { row -> row.events.updated(both).let { if (it === row.events) row else row.copy(events = it) } }
+    val sameLive = updatedLive.indices.all { updatedLive[it] === liveNow[it] }
+    if (day === dayEvents && updatedSections === sections && updatedRows === rows && sameLive) return this
+    return SportsPageData(query, day, allSports, allSport, updatedSections, updatedRows, sportLeagues, league, nextDay, updatedLive)
 }
 
 internal class SportsPageSet(val profile: Int, val current: SportsPageData, val pages: Map<SportsPageQuery, SportsPageData>)

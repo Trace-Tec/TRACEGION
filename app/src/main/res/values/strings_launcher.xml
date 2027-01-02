@@ -732,6 +732,11 @@
     <string name="sports_live_hint_touch">Tap: watch a live game  ·  Press and hold: game info</string>
     <string name="sports_live_on_n">On %1$d of your channels  ·  Press OK to watch</string>
     <string name="sports_live_on_n_touch">On %1$d of your channels  ·  Tap to watch</string>
+    <string name="vpn_drop">Last disconnected at %1$s: %2$s</string>
+    <string name="vpn_drop_network">the home network changed</string>
+    <string name="vpn_drop_switched">its settings were changed, here or on your other TV</string>
+    <string name="vpn_drop_server">the VPN server stopped answering</string>
+    <string name="vpn_drop_stalled">nothing came through it anymore</string>
     <string name="vpn_speed_test">Speed Test</string>
     <string name="vpn_speed_testing">Testing the speed…</string>
     <string name="vpn_speed_failed">The speed test got no answer. Try again in a moment.</string>

@@ -149,12 +149,18 @@ now = words()
 shot("sports")
 print("   page:", now)
 check("Sports opens on Live Now, with nothing over it", "Live Now" in now and "Pick" not in now)
-at = [now.find(f"| {name} |") for name in MAIN + ["Coming Up", "More Live Sports"]]
-found = [n for n in at if n >= 0]
-check("its rows are in order", bool(found) and found == sorted(found), str(at))
-keys("down")
-shot("one-down")
-keys("up")
+rows = []
+for node in re.findall(r"<node [^>]*>", d.dump_hierarchy()):
+    text, box = re.search(r' text="([^"]*)"', node).group(1).replace("&apos;", "'").replace("&#39;", "'"), re.search(r'bounds="\[(\d+),(\d+)\]', node)
+    if text in MAIN + ["Coming Up", "More Live Sports"] and int(box.group(1)) < 300:
+        rows.append((int(box.group(2)), text))
+rows = [text for _, text in sorted(rows)]
+wanted = MAIN + ["Coming Up", "More Live Sports"]
+check("its rows are in order", bool(rows) and rows == sorted(rows, key=wanted.index), str(rows))
+while rows and rows[0] == "Coming Up" and "More Live Sports" in rows:  # none of these leagues plays now
+    keys("down")
+    rows = []
+shot("first-live")
 on = d(focused=True).info if d(focused=True).exists else {}
 print("   highlight:", on.get("bounds"), on.get("text"))
 keys("center")
@@ -177,6 +183,13 @@ time.sleep(2)
 for _ in range(4):
     keys("down")
     shot("further-down")
+# Scores come in meanwhile: the games stay.
+gone = 0
+for _ in range(20):
+    time.sleep(6)
+    gone += "Nothing on right now" in words()
+check("the games stay while scores come in", not gone, str(gone))
+shot("later")
 for line in sh("logcat -d").splitlines():
     if re.search(r"FATAL EXCEPTION|E AndroidRuntime|ANR in", line):
         print("   log:", line[:260])

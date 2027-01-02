@@ -31,6 +31,7 @@ import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.vpn.android.VpnSettingsController
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
@@ -168,6 +169,7 @@ internal fun VpnIpDialog(own: HomeVpnSwitch, press: VpnPress, onSetUp: () -> Uni
     val on = press == VpnPress.OWN_OFF
     NuvioDialog(onDismiss = onDismiss, title = stringResource(R.string.vpn_ip_title)) {
         VpnIpReport(result)
+        if (!busy) LastDrop()
         speed?.let { VpnSpeedReport(it) }
         // The first and last buttons change their words, not their place, so the highlight stays put as the VPN goes on or off.
         SettingsDialogActionButton(
@@ -201,6 +203,23 @@ internal fun VpnIpDialog(own: HomeVpnSwitch, press: VpnPress, onSetUp: () -> Uni
             onClick = { if (on) start(VpnStep.TURN_OFF) else onDismiss() }, modifier = Modifier.fillMaxWidth(),
         )
     }
+}
+
+/** When the app's own VPN last went away by itself, and why, so that can be told. */
+@Composable
+private fun LastDrop() {
+    val why = when (VpnSettingsController.lastDrop()) {
+        "NETWORK" -> R.string.vpn_drop_network
+        "SWITCHED" -> R.string.vpn_drop_switched
+        "SERVER" -> R.string.vpn_drop_server
+        "STALLED" -> R.string.vpn_drop_stalled
+        else -> return
+    }
+    val at = android.text.format.DateFormat.getTimeFormat(LocalContext.current).format(VpnSettingsController.lastDropAt())
+    Text(
+        stringResource(R.string.vpn_drop, at, stringResource(why)), style = MaterialTheme.typography.bodyMedium, color = NuvioTheme.colors.TextSecondary,
+        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
+    )
 }
 
 @Composable
