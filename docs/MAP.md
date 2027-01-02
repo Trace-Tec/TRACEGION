@@ -32,6 +32,7 @@ shared helpers: `docs/HELPERS.md`.
 - `UpdateFinish.kt`: UpdateFinish
 - `UpdateInstallEnded.kt`: UpdateInstallEnded
 - `UpdateInstallRoute.kt`: UpdateInstallRoute, updateInstallRoute()
+- `UpdateNetwork.kt`: UpdateNetwork
 - `UpdateOnWake.kt`: UpdateOnWake
 - `UpdateOptimizeLater.kt`: UpdateOptimizeLater
 
@@ -1681,6 +1682,7 @@ shared helpers: `docs/HELPERS.md`.
 ## app/src/test/java/com/nuvio/tv/updater
 
 - `UpdateInstallRouteTest.kt`: UpdateInstallRouteTest
+- `UpdateNetworkTest.kt`: UpdateNetworkTest
 
 ## app/src/test/java/com/nuvio/tv/whatsnew
 
@@ -2061,7 +2063,6 @@ shared helpers: `docs/HELPERS.md`.
 - `UpdateDownloadStore.kt`: UpdateDownloadStore
 - `UpdateInstallResultReceiver.kt`: UpdateInstallResultReceiver
 - `UpdateJobService.kt`: UpdateJobService
-- `UpdateNetwork.kt`: UpdateNetwork
 - `UpdatePlaybackPolicy.kt`: AutomaticUpdateDeferred, UpdatePlaybackPolicy
 - `UpdatePreferences.kt`: updateStoreForSetupSync(), UpdatePreferences
 - `UpdateRelaunchReceiver.kt`: UpdateRelaunchReceiver
