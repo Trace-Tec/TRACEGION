@@ -6,6 +6,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -118,7 +119,7 @@ internal object VpnIpCheck {
     }
 }
 
-private enum class VpnStep { CHECK, RECONNECT, TURN_ON, TURN_OFF }
+private enum class VpnStep { CHECK, RECONNECT, TURN_ON, TURN_OFF, SPEED }
 
 /**
  * Home's VPN button: the VPN's IP number, or in plain words that it has none, and the switch for it. While the VPN is on the
@@ -130,11 +131,23 @@ internal fun VpnIpDialog(own: HomeVpnSwitch, press: VpnPress, onSetUp: () -> Uni
     var result by remember { mutableStateOf(VpnIp(VpnIp.State.CHECKING)) }
     var asked by remember { mutableIntStateOf(0) }
     var step by remember { mutableStateOf(VpnStep.CHECK) }
+    var speed by remember { mutableStateOf<VpnSpeed?>(null) }
     LaunchedEffect(asked) {
         val now = step
         step = VpnStep.CHECK
+        speed = null
         when (now) {
             VpnStep.CHECK -> Unit
+            VpnStep.SPEED -> {
+                val onVpn = result.state == VpnIp.State.WORKING || result.state == VpnIp.State.NO_NAMES
+                var test = VpnSpeed(onVpn).also { speed = it }
+                fun show(next: VpnSpeed) { test = next; speed = next }
+                val used = VpnSpeedTest.run(outside = false) { show(test.copy(used = it)) }
+                // Only the app's own VPN can be gone around; with another app's both would be the same.
+                if (onVpn && own.on && used != null) VpnSpeedTest.run(outside = true) { show(test.copy(without = it)) }
+                show(test.copy(running = false))
+                return@LaunchedEffect
+            }
             VpnStep.RECONNECT -> { result = VpnIp(VpnIp.State.RECONNECTING); own.reconnect() }
             VpnStep.TURN_ON -> { result = VpnIp(VpnIp.State.CONNECTING); own.turnOn() }
             VpnStep.TURN_OFF -> { result = VpnIp(VpnIp.State.TURNING_OFF); own.turnOff() }
@@ -150,11 +163,12 @@ internal fun VpnIpDialog(own: HomeVpnSwitch, press: VpnPress, onSetUp: () -> Uni
     }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { first.requestFocusAfterFrames() }
-    val busy = result.state.busy
+    val busy = result.state.busy || speed?.running == true
     fun start(next: VpnStep) { if (!busy) { step = next; asked++ } }
     val on = press == VpnPress.OWN_OFF
     NuvioDialog(onDismiss = onDismiss, title = stringResource(R.string.vpn_ip_title)) {
         VpnIpReport(result)
+        speed?.let { VpnSpeedReport(it) }
         // The first and last buttons change their words, not their place, so the highlight stays put as the VPN goes on or off.
         SettingsDialogActionButton(
             text = stringResource(
@@ -175,9 +189,10 @@ internal fun VpnIpDialog(own: HomeVpnSwitch, press: VpnPress, onSetUp: () -> Uni
             },
             primary = true, modifier = Modifier.fillMaxWidth().focusRequester(first),
         )
-        SettingsDialogActionButton(
-            text = stringResource(R.string.vpn_ip_again), onClick = { start(VpnStep.CHECK) }, modifier = Modifier.fillMaxWidth(),
-        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
+            SettingsDialogActionButton(text = stringResource(R.string.vpn_ip_again), onClick = { start(VpnStep.CHECK) }, modifier = Modifier.weight(1f))
+            SettingsDialogActionButton(text = stringResource(R.string.vpn_speed_test), onClick = { start(VpnStep.SPEED) }, modifier = Modifier.weight(1f))
+        }
         if (on && !own.playbackOnly) SettingsDialogActionButton(
             text = stringResource(R.string.vpn_ip_reconnect), onClick = { start(VpnStep.RECONNECT) }, modifier = Modifier.fillMaxWidth(),
         )

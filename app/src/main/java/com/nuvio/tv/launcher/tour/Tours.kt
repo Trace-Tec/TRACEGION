@@ -137,7 +137,8 @@ internal object Tours {
         TourStep(Icons.Default.Videocam, R.string.tour_news_buttons, R.string.tour_news_buttons_text, Screen.Home.route, "camera:buttons", TourPlace.CAMERA, cameras = true, high = true),
         TourStep(Icons.Default.NotificationsActive, R.string.tour_news_alerts, R.string.tour_news_alerts_text, Screen.Home.route, "camera:alerts", TourPlace.CAMERA, cameras = true, high = true),
         TourStep(Icons.Default.Videocam, R.string.tour_cameras, R.string.tour_news_cameras_text, Screen.Home.route, "home:CAMERAS", cameras = false),
-        TourStep(Icons.Default.Speed, R.string.tour_news_faster, R.string.tour_news_faster_text, Screen.Home.route),
+        TourStep(Icons.Default.Speed, R.string.tour_news_vpn, R.string.tour_news_vpn_text, Screen.Home.route, "home:VPN"),
+        TourStep(Icons.Default.NewReleases, R.string.tour_news_faster, R.string.tour_news_faster_text, Screen.Home.route),
         page(Icons.Default.Settings, R.string.tour_news_tours, R.string.tour_news_tours_text, Screen.Settings),
         TourStep(Icons.Default.Celebration, R.string.tour_done, R.string.tour_news_done_text, Screen.Home.route)
     )

@@ -89,7 +89,12 @@ func (c *Client) Events(ctx context.Context, channel uint8, day time.Time) ([]Ev
 		return nil, err
 	}
 	from := time.Date(day.Year(), day.Month(), day.Day(), 0, 0, 0, 0, time.UTC)
-	to := from.Add(24*time.Hour - time.Second) // a search past midnight finds nothing
+	return c.eventsFrom(ctx, channel, from)
+}
+
+// eventsFrom is Events from some time of the day until its end.
+func (c *Client) eventsFrom(ctx context.Context, channel uint8, from time.Time) ([]Event, error) {
+	to := time.Date(from.Year(), from.Month(), from.Day(), 23, 59, 59, 0, time.UTC) // a search past midnight finds nothing
 	out, err := c.search(ctx, channel, msgIDEventsOpen, "fileHandle",
 		fmt.Sprintf(`<findAlarmVideo version="1.1"><channelId>%d</channelId>%s<logicChnBitmap>255</logicChnBitmap><streamType>0</streamType><notSearchVideo>0</notSearchVideo>%s<alarmType>%s</alarmType></findAlarmVideo>`, channel, c.uid(ctx), span(from, to), eventKinds),
 		`<findAlarmVideo version="1.1"><channelId>%d</channelId><fileHandle>%s</fileHandle></findAlarmVideo>`)

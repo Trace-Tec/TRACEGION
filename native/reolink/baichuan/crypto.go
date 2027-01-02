@@ -1,6 +1,7 @@
 package baichuan
 
 import (
+	"bytes"
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/md5" //#nosec G501
@@ -102,11 +103,22 @@ func decryptXML(offset uint8, buf []byte, mode EncryptionMode, aesKey [16]byte, 
 		if !hasAESKey {
 			return BCXOR(offset, buf)
 		}
-		return aesCFB(buf, aesKey, false)
+		out := aesCFB(buf, aesKey, false)
+		if !isXML(out) { // what a camera tells by itself can come in the old way, or plain, also after a login with AES
+			if old := BCXOR(offset, buf); isXML(old) {
+				return old
+			}
+			if isXML(buf) {
+				return append([]byte(nil), buf...)
+			}
+		}
+		return out
 	default:
 		return append([]byte(nil), buf...)
 	}
 }
+
+func isXML(buf []byte) bool { return bytes.HasPrefix(buf, []byte("<?xml")) }
 
 func aesCFB(buf []byte, key [16]byte, encrypt bool) []byte {
 	block, _ := aes.NewCipher(key[:])

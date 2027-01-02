@@ -51,6 +51,9 @@ func (c *Client) readMessage() (*Message, error) {
 		if timeout <= 0 {
 			timeout = 15 * time.Second
 		}
+		if longer := time.Duration(c.patience.Load()); longer > timeout {
+			timeout = longer
+		}
 		_ = conn.SetReadDeadline(time.Now().Add(timeout))
 	}
 

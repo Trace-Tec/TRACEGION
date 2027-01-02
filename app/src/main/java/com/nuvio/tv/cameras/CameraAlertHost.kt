@@ -53,7 +53,7 @@ import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
 
-/** The bubble of [CameraAlerts], at the right side over every page. It takes neither the highlight nor a key press. */
+/** The bubble of [CameraAlerts], in the top right corner over every page. It takes neither the highlight nor a key press. */
 @Composable
 fun CameraAlertHost() {
     val alert by CameraAlerts.showing.collectAsState()
@@ -72,8 +72,8 @@ fun CameraAlertHost() {
             visible = alert != null,
             enter = slideInHorizontally(tween(260)) { it } + fadeIn(tween(200)),
             exit = slideOutHorizontally(tween(220)) { it } + fadeOut(tween(200)),
-            // Below the clock of full-screen Live TV.
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 84.dp, end = 28.dp)
+            // Small and in the corner, so it is in nobody's way.
+            modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
         ) {
             drawn?.let { Bubble(it) }
         }
@@ -117,15 +117,15 @@ private fun AskDialog(alert: CameraAlert) {
 @Composable
 private fun Bubble(alert: CameraAlert) {
     Row(
-        Modifier.widthIn(max = 420.dp).skinPanel(pageCardShape(18.dp)).padding(12.dp).semantics { liveRegion = LiveRegionMode.Polite },
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        Modifier.widthIn(max = 300.dp).skinPanel(pageCardShape(14.dp)).padding(8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Which camera it is, from the last time it was watched.
         val still = remember(alert) { CameraStills[alert.camera.link] }
         if (still != null) Image(
             still.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop,
-            modifier = Modifier.size(112.dp, 63.dp).clip(pageCardShape(10.dp))
+            modifier = Modifier.size(80.dp, 45.dp).clip(pageCardShape(8.dp))
         ) else Icon(
             when (alert.what) {
                 CameraAlert.Seen.PERSON, CameraAlert.Seen.VISITOR -> Icons.Default.Person
@@ -133,16 +133,16 @@ private fun Bubble(alert: CameraAlert) {
                 CameraAlert.Seen.ANIMAL -> Icons.Default.Pets
                 CameraAlert.Seen.MOTION -> Icons.AutoMirrored.Filled.DirectionsRun
             },
-            contentDescription = null, tint = NuvioTheme.colors.Secondary, modifier = Modifier.size(34.dp)
+            contentDescription = null, tint = NuvioTheme.colors.Secondary, modifier = Modifier.size(24.dp)
         )
         Column(Modifier.weight(1f, fill = false)) {
             Text(
                 alert.words(),
-                style = MaterialTheme.typography.titleMedium, color = NuvioTheme.colors.TextPrimary, maxLines = 2
+                style = MaterialTheme.typography.titleSmall, color = NuvioTheme.colors.TextPrimary, maxLines = 2
             )
             if (com.nuvio.tv.mobile.keyHintsShown) Text(
                 stringResource(R.string.camera_alert_hold),
-                style = MaterialTheme.typography.bodyMedium, color = NuvioTheme.colors.TextSecondary
+                style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary
             )
         }
     }

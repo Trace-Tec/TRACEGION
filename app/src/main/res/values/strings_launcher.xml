@@ -732,6 +732,17 @@
     <string name="sports_live_hint_touch">Tap: watch a live game  ·  Press and hold: game info</string>
     <string name="sports_live_on_n">On %1$d of your channels  ·  Press OK to watch</string>
     <string name="sports_live_on_n_touch">On %1$d of your channels  ·  Tap to watch</string>
+    <string name="vpn_speed_test">Speed Test</string>
+    <string name="vpn_speed_testing">Testing the speed…</string>
+    <string name="vpn_speed_failed">The speed test got no answer. Try again in a moment.</string>
+    <string name="vpn_speed_with">With the VPN: %1$s Mbps</string>
+    <string name="vpn_speed_without">Without the VPN: %1$s Mbps</string>
+    <string name="vpn_speed_plain">Your Speed: %1$s Mbps</string>
+    <string name="vpn_speed_4k">Fast enough for 4K</string>
+    <string name="vpn_speed_hd">Fast enough for HD</string>
+    <string name="vpn_speed_slow">HD may pause to load</string>
+    <string name="tour_news_vpn">VPN Speed Test</string>
+    <string name="tour_news_vpn_text">Press the VPN button for a speed test. It shows how fast you are with the VPN and without it.</string>
     <string name="tour_skip">Skip Tour</string>
     <string name="tour_back">Back</string>
     <string name="tour_next">Next</string>

@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -51,6 +52,9 @@ type Client struct {
 	wg        sync.WaitGroup
 
 	keepAliveOnce sync.Once
+
+	// Nanoseconds without a word before the connection counts as lost, while only listening (events.go). 0: the usual.
+	patience atomic.Int64
 }
 
 type ioReadWriteCloser interface {
