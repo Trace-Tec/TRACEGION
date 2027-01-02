@@ -2061,6 +2061,7 @@ shared helpers: `docs/HELPERS.md`.
 - `UpdateDownloadStore.kt`: UpdateDownloadStore
 - `UpdateInstallResultReceiver.kt`: UpdateInstallResultReceiver
 - `UpdateJobService.kt`: UpdateJobService
+- `UpdateNetwork.kt`: UpdateNetwork
 - `UpdatePlaybackPolicy.kt`: AutomaticUpdateDeferred, UpdatePlaybackPolicy
 - `UpdatePreferences.kt`: updateStoreForSetupSync(), UpdatePreferences
 - `UpdateRelaunchReceiver.kt`: UpdateRelaunchReceiver

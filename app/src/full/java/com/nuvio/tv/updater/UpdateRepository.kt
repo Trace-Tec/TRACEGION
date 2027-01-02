@@ -3,6 +3,7 @@ package com.nuvio.tv.updater
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.data.remote.api.GitHubReleaseApi
 import com.nuvio.tv.updater.model.AppUpdate
+import java.io.IOException
 import java.net.URLEncoder
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,6 +21,7 @@ class UpdateRepository @Inject constructor(
     private val gitHubReleaseApi: GitHubReleaseApi,
     private val okHttpClient: OkHttpClient
 ) {
+    private val outside = UpdateNetwork.outsideVpn(okHttpClient)
 
     suspend fun getLatestUpdate(channel: UpdateChannel, manual: Boolean = false): Result<AppUpdate> {
         // Test builds are their own app: they update only from the tester-only service, never from
@@ -34,12 +36,15 @@ class UpdateRepository @Inject constructor(
 
             val releases = when (channel) {
                 UpdateChannel.STABLE -> {
-                    val response = gitHubReleaseApi.getLatestRelease(owner = owner, repo = repo)
-                    if (response.code() == 404) throw NoEligibleUpdateException(channel)
-                    if (!response.isSuccessful) {
-                        error("GitHub API error: ${response.code()}")
-                    }
-                    listOf(response.body() ?: error("Empty GitHub release response"))
+                    val response = try {
+                        gitHubReleaseApi.getLatestRelease(owner = owner, repo = repo)
+                    } catch (_: IOException) { null }
+                    if (response?.code() == 404) throw NoEligibleUpdateException(channel)
+                    val release = response?.takeIf { it.isSuccessful }?.body()
+                        // Too many questions from this address, or none got through: its page tells the version too.
+                        ?: return@runCatching withContext(Dispatchers.IO) { UpdateNetwork.latestFromPage(outside, owner, repo) }
+                            ?: throw NoEligibleUpdateException(channel)
+                    listOf(release)
                 }
                 UpdateChannel.BETA -> {
                     val response = gitHubReleaseApi.getReleases(owner = owner, repo = repo)

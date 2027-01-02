@@ -775,8 +775,8 @@
     <string name="tour_news_cameras_text">Cameras have a clock, new buttons, and alerts you can play back. Add your cameras with this button.</string>
     <string name="tour_news_sports">Live Games First</string>
     <string name="tour_news_sports_text">Sports opens on what is on now: NFL, college football, NBA, college basketball and WNBA first. Press OK on a live game and it plays. Hold OK for the game\'s details.</string>
-    <string name="tour_news_faster">Faster After an Update</string>
-    <string name="tour_news_faster_text">When Monolith asks to finish an update, say yes. Live TV and everything else run much quicker after that.</string>
+    <string name="tour_news_faster">Easier Updates</string>
+    <string name="tour_news_faster_text">From now on an update closes Monolith just once, for a minute or two, and you no longer have to turn off its VPN first.</string>
     <string name="tour_news_tours">Tours</string>
     <string name="tour_news_tours_text">In Settings, open About to take the Welcome Tour or this one again. After an update with new features, a new tour shows you around.</string>
     <string name="tour_news_done_text">That\'s everything new. Enjoy!</string>
@@ -784,6 +784,7 @@
     <string name="tour_welcome_row_sub">A walk through the launcher, from the start</string>
     <string name="tour_news_row">What\'s New Tour</string>
     <string name="tour_news_row_sub">What the last update with new features added</string>
+    <string name="update_vpn_blocks">The VPN may be blocking the update. Turn the VPN off, then try the update again.</string>
     <string name="update_finish_title">Finish the Update?</string>
     <string name="update_finish_sub">Monolith is slower until Android has prepared the new version. That takes a minute or two. Monolith closes for it and the TV\'s own home screen may show: press Home to come back.</string>
     <string name="update_finish_now">Finish Now</string>

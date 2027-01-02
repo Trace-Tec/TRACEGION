@@ -476,7 +476,8 @@ object NetworkModule {
     fun provideGitHubRetrofit(okHttpClient: OkHttpClient, moshi: Moshi): Retrofit =
         Retrofit.Builder()
             .baseUrl("https://api.github.com/")
-            .client(okHttpClient)
+            // Outside the app's VPN: GitHub answers only so many questions an hour from one address (UpdateNetwork).
+            .client(okHttpClient.newBuilder().socketFactory(com.nuvio.tv.livetv.data.OutsideVpn.socketFactory).build())
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()
 

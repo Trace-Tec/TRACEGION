@@ -68,7 +68,7 @@
     <string name="update_now">Update Now</string>
     <string name="update_installing">Installing update</string>
     <string name="update_downloading_next">It installs by itself when this reaches 100%.</string>
-    <string name="update_installing_next">Monolith will close by itself. Give it about a minute, then open it again.</string>
+    <string name="update_installing_next">Monolith closes by itself for a minute or two, then opens again. If the TV\'s own home screen shows, press Home after that.</string>
     <string name="vpn_ip_title">VPN</string>
     <string name="vpn_ip_checking">Checking the VPN…</string>
     <string name="vpn_ip_reconnecting">Reconnecting the VPN…</string>

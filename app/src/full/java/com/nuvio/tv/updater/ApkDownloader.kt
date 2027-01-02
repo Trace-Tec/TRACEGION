@@ -10,8 +10,9 @@ import javax.inject.Singleton
 
 @Singleton
 class ApkDownloader @Inject constructor(
-    private val okHttpClient: OkHttpClient
+    okHttpClient: OkHttpClient
 ) {
+    private val http = UpdateNetwork.outsideVpn(okHttpClient)
 
     suspend fun download(
         url: String,
@@ -27,7 +28,7 @@ class ApkDownloader @Inject constructor(
                 .url(url)
                 .build()
 
-            okHttpClient.newCall(request).execute().use { response ->
+            http.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     error("Download failed: HTTP ${response.code}")
                 }

@@ -6,7 +6,7 @@ import android.os.Build
 internal enum class UpdateInstallRoute {
     /** Android's installer screen. */
     SYSTEM_INSTALLER,
-    /** The app's own install session, without the compiled profile. */
+    /** The app's own install session; with the compiled profile unless Optimize Updates During Install is off. */
     SESSION,
     /** The app's own install session with the compiled profile (Optimize Updates During Install). */
     SESSION_OPTIMIZED,
@@ -18,8 +18,8 @@ internal enum class UpdateInstallRoute {
  * (Chromecast, Google TV Streamer). The app's own session marks it as an update from its own releases
  * ([ApkInstaller.install]), so from Android 13 every update goes that way.
  *
- * Compiling the profile during the install kept the app closed for minutes on a TV stick, so from Android 13 the update
- * goes in without it and [UpdateOptimizeLater] has it compiled once the TV is off. Older Android can't do that unasked.
+ * The profile is compiled during that install: the app is closed a minute or two, once, and back at full speed. In two
+ * steps (1.3.41 to 1.3.46) it was closed twice. [UpdateFinish] and [UpdateOptimizeLater] finish what those versions put in.
  */
 internal fun updateInstallRoute(sdkInt: Int, optimize: Boolean): UpdateInstallRoute = when {
     sdkInt >= Build.VERSION_CODES.TIRAMISU -> UpdateInstallRoute.SESSION

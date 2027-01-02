@@ -213,7 +213,7 @@ class UpdateViewModel @Inject constructor(
                                 if (error is NoEligibleUpdateException) {
                                     noUpdateFeedback(channel)
                                 } else {
-                                    error.message ?: context.getString(R.string.update_error_check_failed)
+                                    UpdateNetwork.words(context, error.message ?: context.getString(R.string.update_error_check_failed))
                                 }
                             } else {
                                 null
@@ -358,7 +358,7 @@ class UpdateViewModel @Inject constructor(
                             isDownloading = false,
                             downloadProgress = null,
                             downloadedApkPath = null,
-                            errorMessage = error.message ?: context.getString(R.string.update_error_download_failed),
+                            errorMessage = UpdateNetwork.words(context, error.message ?: context.getString(R.string.update_error_download_failed)),
                             showBanner = true
                         )
                     }
@@ -396,10 +396,11 @@ class UpdateViewModel @Inject constructor(
             if (route == UpdateInstallRoute.SESSION) {
                 _uiState.update { it.copy(isInstalling = true, showBanner = true) }
                 val shownAt = android.os.SystemClock.elapsedRealtime()
-                updatePreferences.setOptimizeLaterTag(_uiState.value.update?.tag)
+                updatePreferences.setOptimizeLaterTag(null) // Compiled in this one go
+                val whole = _uiState.value.optimizeDuringInstall
                 // Long enough to read that the app is about to close.
                 kotlinx.coroutines.delay((READ_MS - (android.os.SystemClock.elapsedRealtime() - shownAt)).coerceAtLeast(0))
-                installWithoutProfile(apkFile)
+                installSession(apkFile, whole)
                 return@launch
             }
             if (!updatePreferences.optimizedInstallNoticeShown.first()) {
@@ -428,13 +429,14 @@ class UpdateViewModel @Inject constructor(
         val apkFile = _uiState.value.downloadedApkPath?.let(::File) ?: return
         viewModelScope.launch(Dispatchers.IO) {
             // Fork: from Android 13 the system installer would switch the Home button override off (updateInstallRoute).
-            if (updateInstallRoute(Build.VERSION.SDK_INT, optimize = false) == UpdateInstallRoute.SESSION) installWithoutProfile(apkFile)
+            if (updateInstallRoute(Build.VERSION.SDK_INT, optimize = false) == UpdateInstallRoute.SESSION) installSession(apkFile, compiled = false)
             else launchSystemInstaller(apkFile)
         }
     }
 
-    private fun installWithoutProfile(apkFile: File) {
-        runCatching { ApkInstaller.install(context, apkFile, background = false, withDexMetadata = false) }
+    /** [compiled]: Android prepares the new version in the same go. Should that fail, it goes in without (UpdateInstallResultReceiver). */
+    private fun installSession(apkFile: File, compiled: Boolean) {
+        runCatching { ApkInstaller.install(context, apkFile, background = false, withDexMetadata = compiled) }
             .onFailure {
                 Log.w(TAG, "Session install failed, falling back to the system installer", it)
                 launchSystemInstaller(apkFile)
