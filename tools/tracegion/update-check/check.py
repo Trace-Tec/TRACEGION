@@ -8,6 +8,9 @@ import time
 
 import uiautomator2
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import tours
+
 APP = "com.tracegion.launcher"
 MAIN = f"{APP}/com.nuvio.tv.MainActivity"
 SHOTS, STORE = os.environ["SHOTS"], os.environ["STORE"]
@@ -55,6 +58,7 @@ def start():
 
 
 sh(f"settings put global window_animation_scale 0; pm grant {APP} android.permission.POST_NOTIFICATIONS; appops set {APP} REQUEST_INSTALL_PACKAGES allow")
+tours.remember(False, 99)
 start()
 time.sleep(20)
 for step in range(12):

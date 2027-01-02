@@ -7,6 +7,9 @@ import time
 
 import uiautomator2
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import tours
+
 APP = "com.tracegion.launcher"
 MAIN = f"{APP}/com.nuvio.tv.MainActivity"
 SHOTS = os.environ["SHOTS"]
@@ -63,6 +66,7 @@ def home(what, wait=8, may=0):
 
 
 def setup():
+    tours.remember(False, 99)  # No tour in the way
     sh("settings put global window_animation_scale 0; settings put secure show_ime_with_hard_keyboard 0")
     sh(f"pm grant {APP} android.permission.POST_NOTIFICATIONS")
     # As a person does: installed, opened by its icon, made the Home app during the setup.

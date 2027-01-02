@@ -15,6 +15,9 @@ import cv2
 import numpy
 import uiautomator2
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import tours
+
 APP = "com.tracegion.launcher"
 SHOTS = os.environ["SHOTS"]
 MEDIA = os.environ["MEDIA"]
@@ -80,6 +83,9 @@ def heard():
 
 def helpers():
     return [line for line in sh("ps -A -o PID,ARGS").splitlines() if "libnuvio_reolink" in line]
+
+
+CLOCK = r"\d{1,2}:\d\d(.[AaPp][Mm])?"
 
 
 def moves(box=None, colors=0.2):
@@ -188,6 +194,7 @@ def app_pid():
 
 
 def setup():
+    tours.remember(False, 99)  # No tour in the way
     sh("settings put global window_animation_scale 0; settings put secure show_ime_with_hard_keyboard 0")
     sh(f"pm grant {APP} android.permission.POST_NOTIFICATIONS")
     sh(f"am start -n {APP}/com.nuvio.tv.MainActivity")
@@ -477,6 +484,7 @@ def main():
         if second == 3:
             shot("grid-soon")
     shot("grid")
+    check("the time shows over all the cameras", d(textMatches=CLOCK).exists)
     good, more = moves(colors=0.03 if TIGHT else 0.2)  # the stand-in's single pictures are plain
     check("grid: the pictures play", good, more)
     played = heard().count("plays stream 1") - before
@@ -508,6 +516,7 @@ def main():
     keys("right", "right", "down", "center")
     time.sleep(8)
     shot("full")
+    check("the time shows over a camera", d(textMatches=CLOCK).exists)
     good, more = moves()
     check("full screen: the picture plays", good, more)
     size = d.window_size()
@@ -580,6 +589,19 @@ def main():
     testcam()
     phone_page()
     check("the app never stopped", app_pid() == first, f"{first} {app_pid()}")
+
+    # The tour of what is new goes through the cameras.
+    sh(f"am force-stop {APP}")
+    time.sleep(2)
+    tours.remember(False, 0)
+    sh(f"am start -n {APP}/com.nuvio.tv.MainActivity")
+    cards = tours.walk(d, shot, "tour", 120)
+    titles = [title for title, _ in cards]
+    print("   cards:", cards, flush=True)
+    check("the What's New Tour shows the cameras", "The Time on Your Cameras" in titles and "See Who Was There" in titles and titles[-1] == "You're All Set!", str(len(titles)))
+    time.sleep(4)
+    check("and leaves them, for Home", not helpers() and not d(text="Skip Tour").exists, str(len(helpers())))
+    shot("tour-over")
 
     log = sh("logcat -d")
     check("no address or password in the log", PASSWORD not in log and f"{HOST}:9000" not in log and "wrong\"" not in log)
