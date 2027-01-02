@@ -113,6 +113,11 @@ def strip():
     return d.screenshot().convert("L").crop((0, 200, 260, 900)).resize((52, 140))
 
 
+def icons():
+    """Where the strip of icons stands."""
+    return d.screenshot().convert("L").crop((0, 200, 130, 900)).resize((26, 140))
+
+
 def like(a, b):
     return sum(abs(x - y) < 20 for x, y in zip(a.tobytes(), b.tobytes())) / len(a.tobytes())
 
@@ -149,6 +154,7 @@ def menu():
     shot("home-left")
     time.sleep(10)
     later = strip()
+    beside = icons()
     shot("home-later")
     say("the menu stays on Home", like(left, later) > 0.9, f"{like(left, later):.0%} the same")
     # To the Library, by the menu.
@@ -157,13 +163,14 @@ def menu():
     shot("menu-library")
     d.press("center")
     time.sleep(4)
-    left = strip()
+    left, now = strip(), icons()
     shot("library-left")
     time.sleep(9)
-    gone = strip()
+    gone = icons()
     shot("library-later")
-    stays, goes = like(up, left), like(up, gone)
-    say("on another page it stays four seconds, and is gone after thirteen", stays > 0.75 and goes < stays - 0.15, f"{stays:.0%} the same, then {goes:.0%}")
+    stays, goes, whole = like(beside, now), like(now, gone), like(up, left)
+    say("on another page it is Home's strip of icons after four seconds", stays > 0.7 and whole < 0.9, f"{stays:.0%} as Home's, {whole:.0%} as the open menu")
+    say("and is gone after thirteen", goes < 0.85, f"{goes:.0%} the same")
     home("Home from the Library")
     time.sleep(4)
     shot("home-again")

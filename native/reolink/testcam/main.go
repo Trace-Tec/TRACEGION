@@ -117,13 +117,14 @@ func sound(data []byte) []byte {
 }
 
 type camera struct {
-	main, sub         clip
+	main, sub, kept   clip
 	sound             [][]byte
 	slow              time.Duration
 	refuse            int
 	person            time.Duration
 	full, drop, fixed bool
 	blind             bool
+	card              string
 }
 
 type conn struct {
@@ -153,6 +154,7 @@ func (cam *camera) serve(raw net.Conn) {
 	c := &conn{Conn: raw, key: bc.DeriveAESKey(nonce, password)}
 	defer c.Close()
 	talking, heard, shots := false, 0, 0
+	day, page := time.Time{}, 0
 	stops := map[byte]chan struct{}{}
 	defer func() {
 		for _, s := range stops {
@@ -264,6 +266,68 @@ func (cam *camera) serve(raw net.Conn) {
 		case id == 18:
 			log.Printf("moves %s", unlock(c, body))
 			c.send(18, stream, num, map[bool]uint16{false: 200, true: 400}[cam.fixed], classOffset, nil, nil)
+		case id == 114:
+			c.send(114, stream, num, 200, classOffset, nil, c.lock(`<?xml version="1.0" encoding="UTF-8" ?><body><Uid version="1.1"><uid>95270000TESTCAMERA</uid></Uid></body>`))
+		case (id == 14 || id == 272) && cam.card == "none" || id == 272 && cam.card == "files":
+			c.send(id, stream, num, 400, classOffset, nil, nil)
+		case id == 14 || id == 272:
+			asked := open(c, body)
+			from, _ := inTime(asked, "startTime")
+			to, _ := inTime(asked, "endTime")
+			if from.YearDay() != to.YearDay() {
+				log.Print("searched past midnight")
+			}
+			day, page = from, 0
+			c.send(id, stream, num, 200, classOffset, nil, c.lock(`<?xml version="1.0" encoding="UTF-8" ?><body><findAlarmVideo version="1.1"><channelId>0</channelId><fileHandle>7</fileHandle><handle>7</handle></findAlarmVideo></body>`))
+		case id == 15 || id == 273:
+			list, finished := "", 1
+			if page < 2 { // two pages of what was seen, a quarter of an hour apart, the last one five minutes ago
+				finished = page
+				for i := range 3 {
+					at := time.Now().Add(-5*time.Minute - time.Duration((1-page)*3+2-i)*15*time.Minute)
+					if at.YearDay() != day.YearDay() {
+						continue
+					}
+					kind := []string{"people, md", "md", "vehicle"}[(page*3+i)%3]
+					if page == 1 && i == 2 {
+						kind = "people"
+					}
+					if id == 15 {
+						list += `<FileInfo><name>01` + at.Format("20060102150405") + `</name><recordType>` + kind + `</recordType>` + outTime("startTime", at) + outTime("endTime", at.Add(20*time.Second)) + `</FileInfo>`
+					} else {
+						list += `<alarmVideo><fileName>01` + at.Format("20060102150405") + `</fileName><alarmType>` + kind + `</alarmType>` + outTime("startTime", at) + outTime("endTime", at.Add(20*time.Second)) + `</alarmVideo>`
+					}
+				}
+			}
+			page++
+			if id == 15 {
+				list = `<FileInfoList version="1.1">` + list + `</FileInfoList>`
+			} else {
+				list = fmt.Sprintf(`<alarmVideoInfo version="1.1"><bFinished>%d</bFinished><alarmVideoList>%s</alarmVideoList></alarmVideoInfo>`, finished, list)
+			}
+			c.send(id, stream, num, 200, classOffset, nil, c.lock(`<?xml version="1.0" encoding="UTF-8" ?><body>`+list+`</body>`))
+		case id == 16 || id == 274:
+			log.Print("search closed")
+			c.send(id, stream, num, 200, classOffset, nil, nil)
+		case id == 143:
+			asked := open(c, body)
+			from, ok := inTime(asked, "startTime")
+			to, ok2 := inTime(asked, "endTime")
+			if !ok || !ok2 || !to.After(from) || cam.card == "none" {
+				c.send(143, stream, num, 400, classOffset, nil, nil)
+				continue
+			}
+			log.Printf("plays what it kept: %.0f s of %s", to.Sub(from).Seconds(), inside(asked, "streamType"))
+			c.send(143, stream, num, 200, classOffset, nil, nil)
+			stops[143] = make(chan struct{})
+			go cam.replay(c, num, int(to.Sub(from).Seconds()), stops[143])
+		case id == 144:
+			if s := stops[143]; s != nil {
+				close(s)
+				delete(stops, 143)
+			}
+			log.Print("recording stopped")
+			c.send(144, stream, num, 200, classOffset, nil, nil)
 		case id == 80:
 			c.send(80, stream, num, 200, classOffset, nil, c.lock(`<?xml version="1.0" encoding="UTF-8" ?><body><VersionInfo version="1.1"><name>Front Door</name><type>E1</type></VersionInfo></body>`))
 		default:
@@ -327,6 +391,61 @@ func (cam *camera) play(c *conn, stream byte, num uint16, stop chan struct{}) {
 	}
 }
 
+// replay sends what was recorded, much faster than it happened, and then an empty message. It is the small picture
+// with a white bar of its own (made by the check), or the same as live.
+func (cam *camera) replay(c *conn, num uint16, seconds int, stop chan struct{}) {
+	what := cam.sub
+	if cam.kept.frames != nil {
+		what = cam.kept
+	}
+	info := binary.LittleEndian.AppendUint32(nil, 0x32303031)
+	info = binary.LittleEndian.AppendUint32(info, 32)
+	info = binary.LittleEndian.AppendUint32(info, what.w)
+	info = binary.LittleEndian.AppendUint32(info, what.h)
+	info = append(append(info, 0, fps), make([]byte, 14)...)
+	out := func(data []byte) error {
+		for len(data) > 0 {
+			n := min(len(data), 30000)
+			if err := c.send(143, 0, num, 200, classOffset, nil, data[:n]); err != nil { // bare, as some cameras do
+				return err
+			}
+			data = data[n:]
+		}
+		return nil
+	}
+	out(info)
+	for i := range seconds * fps {
+		select {
+		case <-stop:
+			return
+		default:
+		}
+		if out(video(what, what.frames[i%len(what.frames)], uint32(i*1_000_000/fps))) != nil {
+			return
+		}
+	}
+	log.Print("recording sent")
+	c.send(143, 0, num, 200, classOffset, nil, nil)
+}
+
+func exists(path string) bool { _, err := os.Stat(path); return err == nil }
+
+func outTime(name string, t time.Time) string {
+	return fmt.Sprintf("<%s><year>%d</year><month>%d</month><day>%d</day><hour>%d</hour><minute>%d</minute><second>%d</second></%s>",
+		name, t.Year(), int(t.Month()), t.Day(), t.Hour(), t.Minute(), t.Second(), name)
+}
+
+func inTime(text, name string) (time.Time, bool) {
+	_, text, ok := strings.Cut(text, "<"+name+">")
+	n := make([]int, 6)
+	for i, part := range []string{"year", "month", "day", "hour", "minute", "second"} {
+		if _, err := fmt.Sscan(inside(text, part), &n[i]); err != nil {
+			ok = false
+		}
+	}
+	return time.Date(n[0], time.Month(n[1]), n[2], n[3], n[4], n[5], 0, time.UTC), ok
+}
+
 func (c *conn) lock(xml string) []byte {
 	out := []byte(xml)
 	block, _ := aes.NewCipher(c.key[:])
@@ -381,6 +500,7 @@ func main() {
 	flag.BoolVar(&cam.fixed, "fixed", false, "it can't be moved and has no alarm")
 	flag.DurationVar(&cam.slow, "slow", 0, "how long the high-resolution picture takes to come")
 	flag.DurationVar(&cam.person, "person", 0, "how long after someone listens it sees a person, every time again")
+	flag.StringVar(&cam.card, "card", "events", "events, files (an older camera) or none")
 	flag.IntVar(&cam.refuse, "refuse", 0, "the code it turns the right login away with")
 	hevc := flag.Bool("hevc", false, "main.h265 in place of main.h264")
 	flag.Parse()
@@ -390,6 +510,9 @@ func main() {
 	}
 	cam.main = load(filepath.Join(*dir, name), 1920, 1080)
 	cam.sub = load(filepath.Join(*dir, "sub.h264"), 640, 360)
+	if kept := filepath.Join(*dir, "kept.h264"); exists(kept) {
+		cam.kept = load(kept, 640, 360)
+	}
 	cam.sound = loadSound(filepath.Join(*dir, "sound.aac"))
 	l, err := net.Listen("tcp", *at)
 	if err != nil {

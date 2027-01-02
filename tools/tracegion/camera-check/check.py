@@ -320,6 +320,65 @@ def phone_page():
     check("phone: Find My Reolinks adds it", "From Phone" in told(page) and PASSWORD not in page, told(page))
 
 
+def opening(home):
+    """OK on a camera: a film of what is on screen from the press on. Nothing else may show before the camera does."""
+    film = subprocess.Popen(["adb", "shell", "screenrecord --time-limit 8 --size 960x540 /sdcard/open.mp4"])
+    time.sleep(2)
+    d.press("center")
+    film.wait()
+    subprocess.run(["adb", "pull", "/sdcard/open.mp4", "/tmp/open.mp4"], capture_output=True)
+    small = lambda image: cv2.resize(cv2.cvtColor(image, cv2.COLOR_BGR2RGB), (64, 36)).astype(int)
+    home = cv2.resize(numpy.array(home), (64, 36)).astype(int)
+    video, seen, first = cv2.VideoCapture("/tmp/open.mp4"), [], None
+    while True:
+        good, image = video.read()
+        if not good:
+            break
+        now, at = small(image), video.get(cv2.CAP_PROP_POS_MSEC) / 1000
+        first = now if first is None else first
+        # The grid, until it changes for good; then Home, darkness, or the camera.
+        like = lambda other: float((abs(now - other).max(axis=2) < 30).mean())
+        middle = now[8:24, 8:56]
+        seen.append((at, "home" if like(home) > 0.85 else "dark" if middle.max() < 40 else "grid" if like(first) > 0.6 else "camera"))
+    runs = []
+    for at, what in seen:
+        if not runs or runs[-1][1] != what:
+            runs.append([at, what])
+    told = ", ".join(f"{what} from {at:.2f} s" for at, what in runs) + f"; {len(seen)} pictures"
+    check("opening a camera never shows Home or a dark screen", bool(seen) and not any(what in ("home", "dark") for _, what in runs) and runs[-1][1] == "camera", told)
+
+
+def recordings():
+    """Alerts: who was there, and what the camera recorded of it."""
+    keys("center", "right", "right", "right", "right", "right")
+    shot("buttons-alerts")
+    keys("center")
+    check("the alerts of this camera show", wait("Person Detected", 10))
+    shot("alerts-list")
+    check("only people are in it", d(textMatches="(Motion|Vehicle).*").exists is False and d(text="Person Detected").count >= 1, str(d(text="Person Detected").count))
+    keys("center")
+    check("OK plays what the camera recorded", wait(".*Person Detected", 10) and "plays what it kept" in heard(), heard()[-200:].replace("\n", " | "))
+    time.sleep(2)
+    shot("recording")
+    good, more = moves()
+    check("the recording moves", good, more)
+    check("the live picture rests meanwhile", len(helpers()) == 1, str(len(helpers())))
+    time.sleep(32)
+    shot("recording-over")
+    check("at its end it can be played again", d(text="Play Again").exists)
+    before = heard().count("plays what it kept")
+    keys("right", "center")
+    time.sleep(4)
+    shot("recording-earlier")
+    check("an earlier one plays too", heard().count("plays what it kept") > before and moves()[0])
+    d.press("back")
+    time.sleep(6)
+    shot("live-again")
+    good, more = moves()
+    check("Back goes back to live", good and not d(text="Play Again").exists, more)
+    time.sleep(6)
+
+
 def speak():
     """Sound Alarm, and something said through the camera."""
     time.sleep(6)
@@ -406,6 +465,7 @@ def main():
 
     close()
     shot("home")
+    home = d.screenshot().convert("RGB")
     before = heard().count("plays stream 1")
     check("the camera button shows all of them", all_cameras() and wait("Test Camera"))
     most = 0
@@ -466,6 +526,7 @@ def main():
     time.sleep(1)
     check("Back ends moving, still full screen", not d(textMatches="Hold an arrow.*").exists and moves()[0])
     speak()
+    recordings()
     d.press("back")
     time.sleep(3)
     if not d(text="Manage Cameras").exists:  # the first Back can take only the buttons away
@@ -473,8 +534,11 @@ def main():
         time.sleep(3)
     check("Back goes to all the cameras", wait("Manage Cameras"))
     shot("grid-again")
-    keys("center")
-    time.sleep(5)
+    testcam("-slow", "1500ms")
+    time.sleep(40 if TIGHT else 20)
+    opening(home)
+    testcam()
+    time.sleep(20)
     plays = heard().count("plays stream")
     for turn in range(3):
         time.sleep(6)  # the buttons are gone
