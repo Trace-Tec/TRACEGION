@@ -90,4 +90,14 @@ class PlayerStallWatchdogPolicyTest {
             ),
         )
     }
+
+    @Test
+    fun `after a jump that brings nothing it doesn't wait as long`() {
+        fun after(ms: Long, buffered: Long) = PlayerStallWatchdogPolicy.evaluate(
+            PlayerStallWatchdogPolicy.Input(bufferedPositionMs = buffered, playheadMs = 95_000L, durationMs = 1_400_000L, stalledForMs = ms)
+        )
+        assertEquals(PlayerStallWatchdogPolicy.Decision.KeepWaiting, after(9_000L, 95_000L))
+        assertEquals(PlayerStallWatchdogPolicy.Decision.SkipBufferedNotAhead, after(10_000L, 95_000L))
+        assertEquals(PlayerStallWatchdogPolicy.Decision.KeepWaiting, after(10_000L, 99_000L))
+    }
 }

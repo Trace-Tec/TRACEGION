@@ -899,8 +899,8 @@ internal fun PlayerRuntimeController.maybeScheduleStallWatchdog() {
 
             val nowMs = System.currentTimeMillis()
             val bufferedNow = livePlayer.bufferedPosition
-            if (bufferedNow > lastBufferedPosition) {
-                // Real progress — reset the stall timer.
+            if (bufferedNow != lastBufferedPosition) {
+                // Real progress, or a jump meanwhile: reset the stall timer.
                 lastBufferedPosition = bufferedNow
                 lastAdvanceAtMs = nowMs
                 continue
@@ -939,8 +939,10 @@ internal fun PlayerRuntimeController.maybeScheduleStallWatchdog() {
                         PlayerRuntimeController.TAG,
                         "STALL_WATCHDOG: bufferedPosition stuck at $bufferedNow for ${stalledForMs}ms " +
                             "during STATE_BUFFERING (playhead=${livePlayer.currentPosition.coerceAtLeast(0L)}); " +
-                            "skipping self-seek because buffered position is not ahead"
+                            "opening the stream again there"
                     )
+                    // Waiting on would freeze it for good. Before the first frame the startup checks look after it.
+                    if (hasRenderedFirstFrame) retryCurrentStreamAfterTimeout(livePlayer.currentPosition.coerceAtLeast(0L))
                     return@launch
                 }
                 PlayerStallWatchdogPolicy.Decision.SkipTargetNotForward -> {

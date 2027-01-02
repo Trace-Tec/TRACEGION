@@ -675,7 +675,9 @@ internal fun PlayerRuntimeController.hasActivePlayIntent(): Boolean {
 internal fun PlayerRuntimeController.seekPlaybackTo(
     positionMs: Long,
     seekParameters: SeekParameters = SeekParameters.CLOSEST_SYNC,
-    exact: Boolean = false
+    exact: Boolean = false,
+    /** One jump and then on, as Skip Intro: without the shortcuts for scrubbing, which some TVs' decoders freeze on. */
+    oneJump: Boolean = false
 ) {
     if (isUsingMpvEngine()) {
         mpvView?.let { view ->
@@ -701,7 +703,7 @@ internal fun PlayerRuntimeController.seekPlaybackTo(
                     seekBufferingUiJob?.cancel()
                     _uiState.update { it.copy(isBuffering = true) }
                 }
-                NuvioExoPlayerPerformanceHelper.buildScrubbingParams(
+                if (!oneJump) NuvioExoPlayerPerformanceHelper.buildScrubbingParams(
                     // YouTube VODs skip this: some TV decoders show the previous frame after
                     // a seek when the MediaCodec flush is skipped.
                     allowSkippingMediaCodecFlush = !com.nuvio.tv.youtube.YouTubeProgress.isYouTubeId(contentId)

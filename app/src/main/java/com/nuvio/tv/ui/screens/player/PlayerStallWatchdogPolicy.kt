@@ -9,6 +9,8 @@ import androidx.media3.common.C
 internal object PlayerStallWatchdogPolicy {
 
     const val SKIP_PAST_BUFFERED_MS = 250L
+    /** Nothing at all after a jump (Skip Intro, a seek): what was asked for isn't coming, as through a VPN that lost it. */
+    const val NOTHING_MS = 10_000L
 
     data class Input(
         val bufferedPositionMs: Long,
@@ -33,7 +35,8 @@ internal object PlayerStallWatchdogPolicy {
         if (input.isInBackground) {
             return Decision.ResetTimer
         }
-        if (input.stalledForMs < input.thresholdMs) {
+        val nothing = input.bufferedPositionMs <= input.playheadMs.coerceAtLeast(0L)
+        if (input.stalledForMs < if (nothing) minOf(NOTHING_MS, input.thresholdMs) else input.thresholdMs) {
             return Decision.KeepWaiting
         }
         val playheadMs = input.playheadMs.coerceAtLeast(0L)
