@@ -1,6 +1,6 @@
 name: Update check
 
-# Tells the last app built from this branch that it was just updated, in an emulator with Android 14, and has it finish the
+# Tells the last app built from this branch that it was just updated, in an emulator with Android 13, and has it finish the
 # update. It publishes and installs nothing.
 on:
   push:
@@ -46,7 +46,7 @@ jobs:
           export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"; mkdir -p "$ANDROID_AVD_HOME"
           # This image runs ARM programs too.
-          image="system-images;android-34;google_apis;x86_64"
+          image="system-images;android-33;google_apis;x86_64"
           yes | sdkmanager --install emulator platform-tools "$image" >/dev/null
           echo no | avdmanager create avd -n tv -k "$image" --force >/dev/null
           printf '%s\n' hw.lcd.width=1920 hw.lcd.height=1080 hw.lcd.density=280 hw.screen=no-touch hw.keyboard=yes hw.dPad=yes hw.ramSize=${{ matrix.ram }} hw.initialOrientation=landscape disk.dataPartition.size=8G >> "$ANDROID_AVD_HOME/tv.avd/config.ini"
@@ -56,7 +56,7 @@ jobs:
           adb shell 'head -1 /proc/meminfo; getprop ro.product.cpu.abilist; settings put system accelerometer_rotation 0; logcat -G 16M'
           adb install --abi ${{ matrix.abi }} -g "$RUNNER_TEMP/app.apk"
           dir=$(adb shell pm path com.tracegion.launcher | tr -d '\r' | sed 's/package://;s/base.apk//' | head -1)
-          python3 -u tools/tracegion/update-check/check.py
+          python3 -u tools/tracegion/update-check/check.py || { tail -25 "$SHOTS/emulator.txt"; exit 1; }
       - name: Pictures
         if: always()
         run: |
