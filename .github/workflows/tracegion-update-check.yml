@@ -1,6 +1,6 @@
 name: Update check
 
-# Tells the last app built from this branch that it was just updated, in an emulator with Android 13, and has it finish the
+# Tells the last app built from this branch that it was just updated, in an emulator with Android 12 and 14, and has it finish the
 # update. It publishes and installs nothing.
 on:
   push:
@@ -20,6 +20,7 @@ jobs:
       matrix:
         abi: [arm64-v8a]
         ram: [4096]
+        android: [31, 34]
     steps:
       - uses: actions/checkout@v4
       - name: The app
@@ -46,7 +47,7 @@ jobs:
           export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"; mkdir -p "$ANDROID_AVD_HOME"
           # This image runs ARM programs too.
-          image="system-images;android-33;google_apis;x86_64"
+          image="system-images;android-${{ matrix.android }};google_apis;x86_64"
           yes | sdkmanager --install emulator platform-tools "$image" >/dev/null
           echo no | avdmanager create avd -n tv -k "$image" --force >/dev/null
           printf '%s\n' hw.lcd.width=1920 hw.lcd.height=1080 hw.lcd.density=280 hw.screen=no-touch hw.keyboard=yes hw.dPad=yes hw.ramSize=${{ matrix.ram }} hw.initialOrientation=landscape disk.dataPartition.size=8G >> "$ANDROID_AVD_HOME/tv.avd/config.ini"
