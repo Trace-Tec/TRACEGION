@@ -59,6 +59,30 @@ class SportsRowsTest {
     }
 
     @Test
+    fun liveNowHasARowForEachMainLeagueThenTheRest() {
+        val games = listOf(
+            event("hockey", "hockey/nhl", now - hour, GameState.LIVE),
+            event("wnba", "basketball/wnba", now - 2 * hour, GameState.LIVE),
+            event("nba no channel", "basketball/nba", now - 2 * hour, GameState.LIVE),
+            event("nba", "basketball/nba", now - hour, GameState.LIVE),
+            event("nfl late", "football/nfl", now + 3 * hour),
+            event("college soon", "football/college-football", now + hour),
+            event("next week", "football/nfl", now + 7 * day),
+            event("over", "football/nfl", now - 5 * hour, GameState.POST),
+            event("golf all week", "golf/pga", now - day, GameState.LIVE, timed = false),
+            event("hockey later", "hockey/nhl", now + hour),
+            event("nfl", "football/nfl", now - hour, GameState.LIVE),
+        )
+        val rows = SportsLiveNow.rows(games, SportsCatalog.liveRank(SportsSettings(region = "UK")), emptyMap(), now, { false }, { it.id != "nba no channel" }, { false })
+        assertEquals(
+            listOf("football/nfl" to listOf("nfl"), "basketball/nba" to listOf("nba", "nba no channel"), "basketball/wnba" to listOf("wnba"),
+                null to listOf("college soon", "nfl late"), null to listOf("hockey")),
+            rows.map { it.league to it.events.map { e -> e.id } }
+        )
+        assertTrue(SportsLiveNow.rows(emptyList(), emptyMap(), emptyMap(), now, { false }, { false }, { false }).isEmpty())
+    }
+
+    @Test
     fun onlyTwoSidedGamesOutsideEventLeaguesSkipPosterLookups() {
         val league = SportsCatalog.league("football/nfl")
         assertFalse(SportsPosters.wants(event("teams"), league))

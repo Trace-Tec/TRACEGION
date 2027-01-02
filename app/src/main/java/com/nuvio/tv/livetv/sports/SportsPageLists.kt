@@ -56,7 +56,9 @@ internal class SportsPageData(
      * The picked league has no games this day: the day (offset from today) of its next games,
      * which the sections hold instead. Null when it has games this day, or none coming up.
      */
-    val nextDay: Int? = null
+    val nextDay: Int? = null,
+    /** The Live Now page's rows (on that page only). */
+    val liveNow: List<LiveNowRow> = emptyList()
 )
 
 /**
@@ -173,6 +175,11 @@ internal object SportsPageLists {
             .let { if (leagueView != null) it.take(12) else it }
         val liveCount = dayEvents.count { it.state == GameState.LIVE && (it.hasTime || airingNow(it)) }
         val rows = if (q.rowsPage) restoredRows ?: SportsRows.build(known, follows, now, q.rowsSport, main = main, liveUpcomingTitle = repo.liveUpcomingTitle()) { isMine(it, follows) } else null
-        return SportsPageData(q, dayEvents, allSports, allSport, DaySections(weekLong, live, upcoming, finished, liveCount), rows, sportLeagues, league, nextDay)
+        // Every live game counts here, also one that began before midnight.
+        val liveNow = if (q.chip != CHIP_LIVE) emptyList() else SportsLiveNow.rows(
+            listings.filter { it.leagueId in active && (!filterToChannels || isMine(it, follows) || matches[it.id]?.isNotEmpty() == true) },
+            SportsCatalog.liveRank(settings), leagueRank, now, { isMine(it, follows) }, { matches[it.id]?.isNotEmpty() == true }, ::airingNow
+        )
+        return SportsPageData(q, dayEvents, allSports, allSport, DaySections(weekLong, live, upcoming, finished, liveCount), rows, sportLeagues, league, nextDay, liveNow)
     }
 }

@@ -19,8 +19,10 @@ class SportsAutoplayTest {
         score, MatchReason.Legacy(""), null, null, false,
     )
 
-    @Test fun gamesStayOffUntilAModeIsPickedAndExplicitChoicesRoundTrip() {
-        assertEquals(SportsAutoplayMode.OFF, SportsSettings.fromJson("{}").gameAutoplay)
+    @Test fun aLiveGamePlaysAtOnceUntilAModeIsPickedAndExplicitChoicesRoundTrip() {
+        assertEquals(SportsAutoplayMode.IMMEDIATE, SportsSettings.fromJson("{}").gameAutoplay)
+        val off = SportsSettings(gameAutoplayChoice = SportsAutoplayMode.OFF)
+        assertEquals(SportsAutoplayMode.OFF, SportsSettings.fromJson(off.toJson()).gameAutoplay)
         val now = SportsSettings(gameAutoplayChoice = SportsAutoplayMode.IMMEDIATE)
         assertEquals(SportsAutoplayMode.IMMEDIATE, SportsSettings.fromJson(now.toJson()).gameAutoplay)
         // Not picked yet: nothing saved, so sync never carries this TV's default to the phone.

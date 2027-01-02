@@ -571,7 +571,11 @@ object SportsCatalog {
 
     /** The place of each main league, first is 0; the others have none. In your own order once you have moved one. */
     fun mainRank(s: SportsSettings): Map<String, Int> {
-        if (regionOf(s) in OTHER_FIRST) return emptyMap()
+        return if (regionOf(s) in OTHER_FIRST) emptyMap() else liveRank(s)
+    }
+
+    /** The same for the Live Now page, which starts with these leagues everywhere. */
+    fun liveRank(s: SportsSettings): Map<String, Int> {
         val ids = if (MAIN.none { it in s.leagueOrder }) MAIN else ordered(s).map { it.id }.filter { it in MAIN }
         return ids.withIndex().associate { (i, id) -> id to i }
     }

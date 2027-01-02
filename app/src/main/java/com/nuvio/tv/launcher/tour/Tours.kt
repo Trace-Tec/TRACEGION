@@ -132,12 +132,13 @@ internal object Tours {
     private val news = listOf(
         TourStep(Icons.Default.AutoAwesome, R.string.tour_news, R.string.tour_news_text, Screen.Home.route),
         TourStep(Icons.Default.Menu, R.string.tour_news_menu, R.string.tour_news_menu_text, Screen.Library.route, "menu"),
+        page(Icons.Default.EmojiEvents, R.string.tour_news_sports, R.string.tour_news_sports_text, Screen.Sports),
         TourStep(Icons.Default.Schedule, R.string.tour_news_clock, R.string.tour_news_clock_text, Screen.Home.route, "camera:clock", TourPlace.CAMERAS, cameras = true),
         TourStep(Icons.Default.Videocam, R.string.tour_news_buttons, R.string.tour_news_buttons_text, Screen.Home.route, "camera:buttons", TourPlace.CAMERA, cameras = true, high = true),
         TourStep(Icons.Default.NotificationsActive, R.string.tour_news_alerts, R.string.tour_news_alerts_text, Screen.Home.route, "camera:alerts", TourPlace.CAMERA, cameras = true, high = true),
         TourStep(Icons.Default.Videocam, R.string.tour_cameras, R.string.tour_news_cameras_text, Screen.Home.route, "home:CAMERAS", cameras = false),
         TourStep(Icons.Default.Speed, R.string.tour_news_faster, R.string.tour_news_faster_text, Screen.Home.route),
-        TourStep(Icons.Default.Settings, R.string.tour_news_tours, R.string.tour_news_tours_text, Screen.Settings.route),
+        page(Icons.Default.Settings, R.string.tour_news_tours, R.string.tour_news_tours_text, Screen.Settings),
         TourStep(Icons.Default.Celebration, R.string.tour_done, R.string.tour_news_done_text, Screen.Home.route)
     )
 }

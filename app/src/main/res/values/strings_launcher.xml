@@ -726,6 +726,12 @@
     <string name="camera_password">Password</string>
     <string name="guide_row_playing">Playing</string>
     <string name="camera_alerts">Alerts</string>
+    <string name="sports_live_soon">Coming Up</string>
+    <string name="sports_live_others">More Live Sports</string>
+    <string name="sports_live_hint">OK: watch a live game  ·  Hold OK: game info  ·  ◀ ▶ through a row</string>
+    <string name="sports_live_hint_touch">Tap: watch a live game  ·  Press and hold: game info</string>
+    <string name="sports_live_on_n">On %1$d of your channels  ·  Press OK to watch</string>
+    <string name="sports_live_on_n_touch">On %1$d of your channels  ·  Tap to watch</string>
     <string name="tour_skip">Skip Tour</string>
     <string name="tour_back">Back</string>
     <string name="tour_next">Next</string>
@@ -747,7 +753,7 @@
     <string name="tour_live">Live TV</string>
     <string name="tour_live_text">Your channels and the guide. Keep watching in the small picture while you look for what\'s on next.</string>
     <string name="tour_sports">Sports</string>
-    <string name="tour_sports_text">Today\'s games from your own channels. Pick one to watch it.</string>
+    <string name="tour_sports_text">Live games are right on top: NFL, college football, NBA, college basketball and WNBA first. Press OK on a game to watch it.</string>
     <string name="tour_music">Music</string>
     <string name="tour_music_text">Play your music here. It can keep playing while you do something else.</string>
     <string name="tour_cameras">Your Cameras</string>
@@ -767,10 +773,12 @@
     <string name="tour_news_alerts">See Who Was There</string>
     <string name="tour_news_alerts_text">When a camera has seen someone, Alerts is at the end of these buttons. Pick an alert to play what the camera recorded.</string>
     <string name="tour_news_cameras_text">Cameras have a clock, new buttons, and alerts you can play back. Add your cameras with this button.</string>
+    <string name="tour_news_sports">Live Games First</string>
+    <string name="tour_news_sports_text">Sports opens on what is on now: NFL, college football, NBA, college basketball and WNBA first. Press OK on a live game and it plays. Hold OK for the game\'s details.</string>
     <string name="tour_news_faster">Faster After an Update</string>
     <string name="tour_news_faster_text">When Monolith asks to finish an update, say yes. Live TV and everything else run much quicker after that.</string>
     <string name="tour_news_tours">Tours</string>
-    <string name="tour_news_tours_text">Open About here to take the Welcome Tour or this one again. After an update with new features, a new tour shows you around.</string>
+    <string name="tour_news_tours_text">In Settings, open About to take the Welcome Tour or this one again. After an update with new features, a new tour shows you around.</string>
     <string name="tour_news_done_text">That\'s everything new. Enjoy!</string>
     <string name="tour_welcome_row">Welcome Tour</string>
     <string name="tour_welcome_row_sub">A walk through the launcher, from the start</string>

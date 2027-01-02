@@ -36,12 +36,13 @@ import com.nuvio.tv.mobile.rememberIsMobileView
 import com.nuvio.tv.ui.components.TabLine
 
 /*
- * The top of the Sports page. One line of pages (My Sports, All Events, League Networks, Tables) with the page's
+ * The top of the Sports page. One line of pages (Live Now, My Sports, All Events, League Networks, Tables) with the page's
  * buttons at the end, and under it, on All Events only, a second line of the sports by name.
  */
 
-/** The four pages of Sports. A sport, a league and the UFC page are all part of All Events. */
+/** The pages of Sports; it opens on what is live. A sport, a league and the UFC page are all part of All Events. */
 internal enum class SportsTab(val label: Int) {
+    LIVE(R.string.iptv_sports_row_live_now),
     MINE(R.string.mui_my_sports),
     EVENTS(R.string.mui_all_events),
     NETWORKS(R.string.iptv_sports_league_networks),

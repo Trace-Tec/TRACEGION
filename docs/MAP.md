@@ -3054,7 +3054,8 @@ shared helpers: `docs/HELPERS.md`.
 - `MuiRecordGame.kt`: muiLengthLabel(), MuiRecordGameDialog()
 - `MuiScheduleRecording.kt`: MuiScheduleRecording()
 - `MuiSearch.kt`: MuiSearchTab, tabsFor(), muiSearchStartTab(), MuiSearchModel, rememberMuiSearch(), MuiSearchTabs(), MuiSearchSettingsPanel(), after()
-- `MuiSports.kt`: CARD_W, CARD_H, MuiSportsScreen(), rightEdgeFade(), Note(), sportVector(), LeagueDisc(), rememberLeagueLogo(), rememberTeamLogoUrl(), MuiTeamLogo(), +25
+- `MuiSports.kt`: CARD_W, CARD_H, MuiSportsScreen(), rightEdgeFade(), Note(), LeagueDisc(), rememberLeagueLogo(), rememberTeamLogoUrl(), MuiTeamLogo(), sportsGradient(), +24
+- `MuiSportsLive.kt`: liveNowGroups(), sportVector()
 - `MuiSportsPanel.kt`: MuiSportsSidePanel(), PanelScoreBand()
 - `MuiTheme.kt`: MuiSyncColors(), MuiTheme(), MuiSound, muiKeySound(), MuiPlayingBars(), MuiMarks, MuiLeagueMark(), officialLeagueColor(), lighter(), deepen(), +12
 - `MuiTitleHero.kt`: MuiTitleHero()
@@ -3247,6 +3248,7 @@ shared helpers: `docs/HELPERS.md`.
 - `SportsLeagueLogoResolver.kt`: LeagueLogoResolver
 - `SportsLeagueLogos.kt`: SportsLeagueLogos
 - `SportsLeagueNetworks.kt`: LeagueNetwork, NetworkTile, LeagueNetworks, LeagueNetworksPage()
+- `SportsLiveNow.kt`: LiveNowRow, SportsLiveNow
 - `SportsLiveTable.kt`: LiveTableRow, LiveTable, SportsLiveTable
 - `SportsLogoImage.kt`: SportsImages, SportsLogoImage(), LogoSkeleton
 - `SportsLogoResolver.kt`: SportsLogoResolver

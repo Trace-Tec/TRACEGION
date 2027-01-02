@@ -36,6 +36,7 @@ import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.sports.ChannelMatch
 import com.nuvio.tv.livetv.sports.GameState
 import com.nuvio.tv.livetv.sports.Sport
+import com.nuvio.tv.livetv.sports.SportsAutoplayMode
 import com.nuvio.tv.livetv.sports.SportsCatalog
 import com.nuvio.tv.livetv.sports.SportsEvent
 import com.nuvio.tv.livetv.sports.SportsFollows
@@ -139,7 +140,11 @@ private fun ColumnScope.PanelHighlight(
         PanelScoreBand(ev, now, use24h, hideScores)
         val mine = remember(matches, ev.id) { matches[ev.id].orEmpty().sortedByDescending { it.score } }
         if (mine.isNotEmpty() && ev.state != GameState.POST) {
-            MuiText(stringResource(com.nuvio.tv.mobile.touchHint(R.string.msp_on_n_channels_hold, R.string.sportsui_on_n_channels_hold_touch), mine.size), size = 14, color = Color(0xFFCFD5DF))
+            // OK plays a live game, unless Game Autoplay is off.
+            val plays = ev.state == GameState.LIVE && vm.settings.collectAsState().value.gameAutoplay != SportsAutoplayMode.OFF
+            val hint = if (plays) com.nuvio.tv.mobile.touchHint(R.string.sports_live_on_n, R.string.sports_live_on_n_touch)
+                else com.nuvio.tv.mobile.touchHint(R.string.msp_on_n_channels_hold, R.string.sportsui_on_n_channels_hold_touch)
+            MuiText(stringResource(hint, mine.size), size = 14, color = Color(0xFFCFD5DF))
         } else MuiText(ev.broadcasts.joinToString(" · "), size = 14, color = Color(0xFFCFD5DF)) // Its line stays when there are none, so the table doesn't move
         val league = SportsCatalog.league(ev.leagueId)
         val st = rememberSpotlightTable(vm, league, hideScores)
