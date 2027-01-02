@@ -43,6 +43,7 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.R
 import com.nuvio.tv.core.build.AppFeaturePolicy
+import com.nuvio.tv.launcher.tour.Tours
 import com.nuvio.tv.ui.components.MemberBrandWordmark
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 
@@ -139,6 +140,19 @@ fun AboutSettingsContent(
 
                             if (AppFeaturePolicy.inAppUpdatesEnabled) {
                                 UpdateChannelSettings(initialFocusRequester, modifier = firstRowModifier)
+                            }
+
+                            if (!com.nuvio.tv.mobile.rememberIsPhoneDevice()) {
+                                SettingsActionRow(
+                                    title = stringResource(R.string.tour_welcome_row),
+                                    subtitle = stringResource(R.string.tour_welcome_row_sub),
+                                    onClick = { Tours.start(context, Tours.Kind.WELCOME) }
+                                )
+                                SettingsActionRow(
+                                    title = stringResource(R.string.tour_news_row),
+                                    subtitle = stringResource(R.string.tour_news_row_sub),
+                                    onClick = { Tours.start(context, Tours.Kind.NEWS) }
+                                )
                             }
 
                             SettingsActionRow(

@@ -2,6 +2,7 @@ package com.nuvio.tv.updater
 
 import android.content.Context
 import android.util.Log
+import com.nuvio.tv.launcher.tour.Tours
 import com.nuvio.tv.livetv.data.BackgroundWork
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -33,8 +34,10 @@ internal object UpdateFinish {
     val step: StateFlow<Step> = _step.asStateFlow()
 
     suspend fun askIfDue(context: Context, preferences: UpdatePreferences) {
+        // The tour of what is new waits for it: until the update is finished everything is slow.
+        Tours.held = UpdateJobService.canInstallSilently(context) && UpdateOptimizeLater.isDue(preferences)
+        if (!Tours.held) return
         delay(AFTER_MS)
-        if (!UpdateJobService.canInstallSilently(context) || !UpdateOptimizeLater.isDue(preferences)) return
         if (BackgroundWork.onDemandPlaying.value) return
         finish = { install(context.applicationContext, preferences) }
         _step.value = Step.ASK

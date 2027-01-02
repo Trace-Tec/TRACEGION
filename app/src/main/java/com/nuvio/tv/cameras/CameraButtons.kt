@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.nuvio.tv.launcher.tour.tourSpot
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.ui.OnScreenClock
 import com.nuvio.tv.mobile.mobileRowScroll
@@ -53,7 +54,7 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 internal fun BoxScope.CameraClock() {
     val context = LocalContext.current
     val settings = remember { LiveTvSettings(use24HourClock = android.text.format.DateFormat.is24HourFormat(context)) }
-    OnScreenClock(settings, visible = true)
+    OnScreenClock(settings, visible = true, Modifier.tourSpot("camera:clock"))
 }
 
 /** What is under a full-screen camera: its name with [dot] in front, a line about it, and the [buttons] in one glass bar. */
@@ -74,6 +75,7 @@ internal fun CameraBar(name: String, dot: Color?, line: String?, buttons: @Compo
         if (line != null) Text(line, style = MaterialTheme.typography.bodyMedium, color = NuvioTheme.colors.TextSecondary, textAlign = TextAlign.Center)
         Row(
             Modifier
+                .tourSpot("camera:buttons")
                 .skinPanel(RoundedCornerShape(BAR_CORNER), kind = SkinPanelKind.OVER_VIDEO)
                 .mobileRowScroll()
                 .padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.md),

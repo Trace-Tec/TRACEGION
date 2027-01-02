@@ -26,7 +26,7 @@ import kotlinx.coroutines.delay
  * for hours (screen burn-in on OLED TVs).
  */
 @Composable
-internal fun BoxScope.OnScreenClock(settings: LiveTvSettings, visible: Boolean) {
+internal fun BoxScope.OnScreenClock(settings: LiveTvSettings, visible: Boolean, modifier: Modifier = Modifier) {
     if (settings.clockMode != "always" || !visible) return
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
@@ -61,6 +61,7 @@ internal fun BoxScope.OnScreenClock(settings: LiveTvSettings, visible: Boolean) 
             .align(alignment)
             .padding(horizontal = 36.dp, vertical = 28.dp)
             .offset(x = (if (left) dx else -dx).dp, y = (if (top) dy else -dy).dp)
+            .then(modifier)
             .alpha(settings.clockOpacity.coerceIn(10, 100) / 100f)
             .then(
                 if (settings.clockBackground) Modifier

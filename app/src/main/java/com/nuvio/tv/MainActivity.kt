@@ -416,6 +416,7 @@ open class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (com.nuvio.tv.core.launcher.LauncherSafeMode.redirect(this)) return // A start-up crash loop: safe mode instead
         if (com.nuvio.tv.core.launcher.OneLauncher.settle(this) { open, asked -> (open as? MainActivity)?.onNewIntent(asked) }) return
+        com.nuvio.tv.launcher.tour.Tours.noteStart(this)
         isFirstResumeAfterCreate = true
         window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
 
@@ -1412,7 +1413,7 @@ open class MainActivity : ComponentActivity() {
                     }
                     val updateBannerState = updateState.copy(
                         // Not over the first-run launcher setup: the banner used to sit on top of its screens.
-                        showBanner = updateState.showBanner &&
+                        showBanner = updateState.showBanner && com.nuvio.tv.launcher.tour.Tours.running == null &&
                             currentRoute != Screen.LiveTvMultiview.route && currentRoute != Screen.SportsMultiview.route &&
                             LauncherSetupWizardPrefs.isDone(this@MainActivity)
                     )
@@ -1531,6 +1532,10 @@ open class MainActivity : ComponentActivity() {
                                 }
                             }
 
+                            com.nuvio.tv.launcher.tour.TourHost(
+                                navController, actualRoute, drawerItems.mapTo(mutableSetOf()) { it.route },
+                                free = LauncherSetupWizardPrefs.isDone(this@MainActivity) && !(updateBannerState.showBanner && (updateState.update ?: updateState.installedUpdate) != null)
+                            )
                             com.nuvio.tv.mobile.MobileRotationCover(currentRoute) // Phone: hides the app while it turns back after a full-screen video
                             val autoNextOverlay by externalPlaybackTracker.autoNextOverlay.collectAsState()
                             autoNextOverlay?.let { ov ->

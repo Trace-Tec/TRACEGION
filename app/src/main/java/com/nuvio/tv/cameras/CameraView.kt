@@ -56,6 +56,8 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
+import com.nuvio.tv.launcher.tour.Tours
+import com.nuvio.tv.launcher.tour.tourSpot
 import com.nuvio.tv.livetv.ui.KeepScreenAwake
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -256,7 +258,7 @@ internal fun CameraFullScreen(player: CameraPlayer) {
         if (watching != null) { player.stopPlaying(); rests = true } else if (rests) { player.start(); rests = false }
     }
     LaunchedEffect(controls, pressed) {
-        if (!controls) return@LaunchedEffect
+        if (!controls || Tours.running != null) return@LaunchedEffect
         delay(CONTROLS_MS)
         controls = false
     }
@@ -358,7 +360,7 @@ internal fun CameraFullScreen(player: CameraPlayer) {
                             )
                         }
                         if (moments.isNotEmpty()) CameraButton(
-                            Icons.Default.NotificationsActive, stringResource(R.string.camera_alerts), onClick = { listing = true }
+                            Icons.Default.NotificationsActive, stringResource(R.string.camera_alerts), onClick = { listing = true }, modifier = Modifier.tourSpot("camera:alerts")
                         )
                         // A phone has no remote to change camera or leave with.
                         if (com.nuvio.tv.mobile.rememberIsPhoneDevice()) {

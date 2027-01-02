@@ -2881,6 +2881,11 @@ shared helpers: `docs/HELPERS.md`.
 - `AppIconActivities.kt`: AppIconDefault, AppIconArcticBlue, AppIconEmerald, AppIconRoseGold, AppIconCopper, AppIconGraphite
 - `AppIconManager.kt`: AppIconSettingsState, AppIconManager
 
+## tv/launcher/tour
+
+- `TourHost.kt`: TourHost()
+- `Tours.kt`: TourPlace, TourStep, Tours, tourSpot()
+
 ## tv/livetv/branding
 
 - `IptvIconActivities.kt`: IptvIconDefault, IptvIconArcticBlue, IptvIconEmerald, IptvIconRoseGold, IptvIconCopper, IptvIconGraphite

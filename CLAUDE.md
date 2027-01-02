@@ -15,6 +15,7 @@ These rules apply to everyone who changes the code, people and AI tools alike (`
 - UI follows `docs/THEME.md`: Nuvio's stock theme (the redesigned Live TV, Sports, On Demand, Recordings, Downloads, Calendar and Discover pages keep their layouts, drawn with Nuvio's colours, buttons and pop-ups), Nuvio's menus (`NuvioMenuDialog` + `NuvioMenuRow`) for every menu of actions, `NuvioDialog` for other dialogs. No hard-coded UI text, text sizes or colours: `python scripts/check_hardcoded.py` checks it (CI runs it); never raise its baseline to let new ones in. No home-made buttons, highlights, corners or fonts either: `python scripts/check_shared_parts.py`.
 - Nothing cut off or covered: a UI change isn't done until every button, menu, tile and setting it touches has been drawn and checked, highlighted and not (`docs/THEME.md`, "Nothing cut off or covered"). Run `python scripts/check_clipping.py`, and `assertNothingCutOff` in a test of the page.
 - A new shared helper gets a one-line KDoc (that's what HELPERS.md shows).
+- An update that adds something people can see or use also gets cards in its What's New Tour (`launcher/tour/Tours.kt`: `news`, and raise `NEWS`).
 - Delete code your change made unused. Don't leave old and new side by side.
 
 ## Hard rules

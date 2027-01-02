@@ -79,6 +79,8 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.ModalNavigationDrawer
 import androidx.tv.material3.rememberDrawerState
+import com.nuvio.tv.launcher.tour.Tours
+import com.nuvio.tv.launcher.tour.tourSpot
 import com.nuvio.tv.ui.components.ProfileAvatarCircle
 import com.nuvio.tv.ui.navigation.NuvioNavHost
 import com.nuvio.tv.ui.navigation.Screen
@@ -168,7 +170,7 @@ internal fun LegacySidebarScaffold(
     var menuStays by remember { mutableStateOf(false) }
     // Home keeps its menu beside it (not a phone, which has no room for it).
     val phone = com.nuvio.tv.mobile.rememberIsPhoneDevice()
-    val slides = sidebarCollapsed && (phone || currentRoute != Screen.Home.route)
+    val slides = sidebarCollapsed && (phone || currentRoute != Screen.Home.route) && Tours.running == null // A tour points at it
 
     BackHandler(
         enabled = currentRoute in rootRoutes &&
@@ -308,6 +310,7 @@ internal fun LegacySidebarScaffold(
                     modifier = Modifier
                         .fillMaxHeight()
                         .width(drawerWidth)
+                        .tourSpot("menu")
                         .graphicsLayer {
                             alpha = if (away.value >= 1f) 0f else legacySidebarPresence
                             val out = (1f - legacySidebarPresence) * 80.dp.toPx() + away.value * (size.width + SLIDE_CLEAR.toPx())
@@ -406,6 +409,7 @@ internal fun LegacySidebarScaffold(
                                         }
                                         .width(itemWidth)
                                         .offset(x = itemInset)
+                                        .tourSpot(Tours.MENU + item.route)
                                 )
                             }
                         }

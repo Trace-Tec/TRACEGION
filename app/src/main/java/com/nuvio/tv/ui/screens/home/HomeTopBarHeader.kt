@@ -51,6 +51,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import com.nuvio.tv.launcher.tour.tourSpot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -187,7 +188,7 @@ fun HomeTopBarHeader(
         shown.forEachIndexed { i, item ->
             androidx.compose.runtime.key(item) {
                 val before = shown.take(i).lastOrNull { empty[it] != true }
-                Box(Modifier.gapBeforeUnlessEmpty(barGap(before, item)).onSizeChanged { empty[item] = it.width == 0 }) {
+                Box(Modifier.gapBeforeUnlessEmpty(barGap(before, item)).tourSpot("home:${item.name}").onSizeChanged { empty[item] = it.width == 0 }) {
                     when (item) {
                         // What Spotify (or any other app) is playing, and your teams' score (HomeSportsCard).
                         HomeTopBarItem.NOW_PLAYING -> HomeTopBarPlayingSlot()
