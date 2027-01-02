@@ -418,6 +418,11 @@ shared helpers: `docs/HELPERS.md`.
 - `SherpaRuntime.kt`: SherpaRuntime
 - `SidebarPageMenu.kt`: SidebarPageMenuRequest, SidebarPageMenu(), sidebarCarried(), SidebarCarriedFocus()
 
+## tv/launcher/tour
+
+- `TourHost.kt`: TourHost()
+- `Tours.kt`: TourPlace, TourStep, Tours, tourSpot()
+
 ## tv/livetv/calendar
 
 - `CalendarHero.kt`: entryLine()
@@ -1417,6 +1422,10 @@ shared helpers: `docs/HELPERS.md`.
 - `NowPlayingControlsTest.kt`: NowPlayingControlsTest
 - `PipFrameTest.kt`: PipFrameTest
 - `PipWindowTest.kt`: PipWindowTest
+
+## app/src/test/java/com/nuvio/tv/launcher/tour
+
+- `ToursTest.kt`: ToursTest
 
 ## app/src/test/java/com/nuvio/tv/livetv
 
@@ -2880,11 +2889,6 @@ shared helpers: `docs/HELPERS.md`.
 
 - `AppIconActivities.kt`: AppIconDefault, AppIconArcticBlue, AppIconEmerald, AppIconRoseGold, AppIconCopper, AppIconGraphite
 - `AppIconManager.kt`: AppIconSettingsState, AppIconManager
-
-## tv/launcher/tour
-
-- `TourHost.kt`: TourHost()
-- `Tours.kt`: TourPlace, TourStep, Tours, tourSpot()
 
 ## tv/livetv/branding
 
